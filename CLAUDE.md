@@ -9,6 +9,7 @@ App de treino de hipertrofia, pessoal, instalável no celular (PWA) e que funcio
 - Toda mudança de tela segue a skill `ux-principles-skill`; regras do treino e do app estão na skill `regras-app-treino` (em `.claude/skills/`).
 - Edite as partes em `src/`, nunca o `index.html` direto (ele é gerado).
 - Depois de cada versão, atualize `docs/estado.md`. O andamento do app fica **só no repositório**.
+- **O usuário trabalha pelo celular** (Claude Code na nuvem). Ele não vê arquivos nem terminal: mostre o resultado visual enviando as capturas de tela (`testes/saida/`) na conversa, e explique em poucas linhas, sem comandos. Rode os testes você mesmo antes de dizer que algo funciona.
 
 ## Comandos
 - Montar: `scripts/montar.sh` (gera `index.html` a partir de `src/`)
