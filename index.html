@@ -12,9 +12,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<script>window.STANDALONE=true;</script>
 <title>Treino A/B</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -247,7 +245,6 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
     <div class="tbtns" id="tBtns" hidden><button type="button" id="tPlus">+15 s</button><button type="button" id="tSkip">Pular</button></div>
   </div>
 </div>
-
 <script>
 const mir=p=>[200-p[0],p[1]];
 const pts=a=>a.map(q=>q.join(',')).join(' ');
@@ -1085,7 +1082,7 @@ function notices(view){
   else if(!isWeekday(td)||hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:S.off.includes(td)?'Hoje marcado como folga. ':''}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
   if(!bwThisWeek())out.push(`<div class="ev up"><b>Pesagem da semana.</b> Anote o peso de segunda de manhã (em jejum). <span class="bwq"><input type="text" inputmode="decimal" id="bwQuick" placeholder="ex.: 85,2" aria-label="Peso em kg"> kg <button type="button" class="prim" data-act="bwsave" data-src="bwQuick">Salvar</button></span></div>`);
   if(!deloadOn()&&!(S.deloadSnooze&&td<S.deloadSnooze)){const n=stalledCount();if(n>=3)out.push(`<div class="ev down"><b>${n} exercícios estagnados ao mesmo tempo.</b> Isso costuma ser cansaço acumulado. Sugestão: uma semana leve (2 séries por exercício, mesma carga, parando 2 a 3 antes da falha) e depois volta ao normal. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="deloadyes">Fazer semana leve</button><button type="button" class="ghostbtn" data-act="deloadno">Agora não</button></span></div>`)}
-  if(!inClaude()){const ref=S.lastBackup||S.firstUse;if(ref&&diffD(ref,td)>=14&&Object.keys(S.exlog).length)out.push(`<div class="ev down"><b>Hora do backup.</b> ${S.lastBackup?`O último foi em ${br(S.lastBackup)}.`:'Você ainda não fez nenhum.'} Seus treinos ficam só neste celular. <button type="button" class="linkbtn" data-act="export">Fazer backup agora</button></div>`)}
+  {const ref=S.lastBackup||S.firstUse;if(ref&&diffD(ref,td)>=14&&Object.keys(S.exlog).length)out.push(`<div class="ev down"><b>Hora do backup.</b> ${S.lastBackup?`O último foi em ${br(S.lastBackup)}.`:'Você ainda não fez nenhum.'} Seus treinos ficam só neste celular. <button type="button" class="linkbtn" data-act="export">Fazer backup agora</button></div>`)}
   return out.join('');
 }
 function dayHTML(d){
@@ -1182,10 +1179,10 @@ function guideHTML(){
   <li>Quando o descanso zera, toca um bipe e vibra. A barra fica laranja e conta quanto tempo passou.</li>
   <li>Marcou sem querer? Toque no ✓ para desfazer.</li></ol>
   <p class="flag" style="margin-top:8px">O tempo continua certo se a tela apagar, mas o bipe só toca com o app aberto na tela.</p></div>
-  <div class="note"><h3>Backup</h3><p id="syncStatus">${syncText()}</p>
-  <p class="flag">${inClaude()?'O histórico de pesos e treinos é salvo na sua conta Claude automaticamente. Abrindo o app em outro celular com a mesma conta, ele volta. O treino em andamento fica só neste aparelho.':'No app instalado, tudo fica salvo neste celular. Faça um backup de vez em quando e guarde no WhatsApp, e-mail ou Google Drive.'}</p>
-  <div class="actions"><button type="button" class="prim" data-act="export">${inClaude()?'Baixar arquivo de backup':'Compartilhar backup'}</button><label class="ghostbtn" for="importFile" style="cursor:pointer">Restaurar de arquivo</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
-  <p class="flag" id="bkMsg" style="margin-top:6px">${inClaude()?'Para passar seus dados para o app instalado: baixe o backup aqui e use "Restaurar de arquivo" lá.':'Abre o menu de compartilhar do celular para você escolher onde guardar.'}</p></div>
+  <div class="note"><h3>Backup</h3>
+  <p class="flag">Tudo fica salvo só neste celular. Faça um backup de vez em quando e guarde no WhatsApp, e-mail ou Google Drive.${S.lastBackup?` Último backup: ${br(S.lastBackup)}.`:''}</p>
+  <div class="actions"><button type="button" class="prim" data-act="export">Compartilhar backup</button><label class="ghostbtn" for="importFile" style="cursor:pointer">Restaurar de arquivo</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  <p class="flag" id="bkMsg" style="margin-top:6px">Abre o menu de compartilhar do celular para você escolher onde guardar.</p></div>
   <div class="note"><h3>Alimentação</h3><ul>
   <li><b>Pão com ovo sem margarina:</b> ótima troca. Use 2 a 3 ovos.</li>
   <li><b>Lanche das 15h:</b> 1 a 2 bananas. Se tiver leite em casa, um copo junto ajuda na proteína.</li>
@@ -1266,38 +1263,15 @@ content.addEventListener('change',e=>{
     if(f==='w')setTimeout(()=>renderCard(d,i),0);else t.value=kg(v)}
 });
 content.addEventListener('focusin',e=>{if(e.target.matches('input[data-act]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
-// ---- conta Claude (histórico) e backup em arquivo ----
-let DB=null,DOC=null,syncState='off',syncAt=0,syncT=null;
+// ---- backup em arquivo (tudo fica salvo só neste celular) ----
 const SYNC=['figStyle','outfit','exlog','hist','varCount','order','debt','off','bw','deload','deloadSnooze','stallReset','win','wakeAt','rem','lastBackup','firstUse','prot','stallN'];
 const pickSync=()=>{const o={};SYNC.forEach(k=>o[k]=S[k]);return o};
 function applySync(o){SYNC.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.exlog=S.exlog||{};S.hist=S.hist||[];S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{}}
-function syncText(){if(!inClaude())return 'Salvo neste celular.';return syncState==='ok'?`Salvo na sua conta ✓${syncAt?' · '+new Date(syncAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}`:syncState==='saving'?'Salvando na sua conta…':syncState==='err'?'Não consegui salvar na conta agora. Seus dados continuam neste celular; baixe um backup.':'Salvo neste celular. A cópia na conta não está disponível agora.'}
-function showSync(){const el=$('syncStatus');el&&(el.textContent=syncText())}
-function touch(){S.updatedAt=Date.now();save();if(DOC){clearTimeout(syncT);syncT=setTimeout(push,1500)}}
-async function push(){if(!DOC)return;syncState='saving';showSync();
-  try{await DOC.set({data:JSON.stringify(pickSync()),stallN:STALL(),updatedAt:S.updatedAt});syncState='ok';syncAt=Date.now()}catch(e){syncState='err'}showSync()}
-(async()=>{try{
-  if(!window.claude||!claude.use)return;
-  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(!db||!user)return;const uid=await user.id();if(!uid)return;
-  DB=db;DOC=db.doc('data/users/'+uid+'/treino');
-  const snap=await Promise.race([DOC.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
-  const r=snap.exists?snap.data():null;
-  if(r&&(+r.updatedAt||0)>(S.updatedAt||0)){try{if(r.data)applySync(JSON.parse(r.data));else{S.exlog=JSON.parse(r.exlog||'{}');S.hist=JSON.parse(r.hist||'[]');S.varCount=JSON.parse(r.varCount||'{}')}if(r.stallN)S.stallN=+r.stallN;S.updatedAt=+r.updatedAt;save();render()}catch(e){}syncState='ok';syncAt=+r.updatedAt}
-  else if((S.updatedAt||0)>((r&&+r.updatedAt)||0))await push();
-  else{syncState='ok';syncAt=r?+r.updatedAt:0}
-  showSync();
-}catch(e){syncState=DOC?'err':'off';showSync()}})();
-const inClaude=()=>!window.STANDALONE;
+function touch(){S.updatedAt=Date.now();save()}
 async function exportFile(){
   const data=JSON.stringify({app:'treino-abcd',v:4,exportado:new Date().toISOString(),...pickSync(),updatedAt:S.updatedAt},null,1);
   const name='backup-treino-'+today()+'.json',msg=$('bkMsg');const okBackup=()=>{S.lastBackup=today();touch();if(S.view!=='G')render()};
-  if(inClaude()){
-    try{const dl=await window.claude.use('downloads');if(!dl){msg.textContent='Não dá para baixar arquivos nesta tela.';return}
-      await dl.save({filename:name,data});okBackup();msg&&(msg.textContent='Backup pronto.')}
-    catch(e){msg&&(msg.textContent=e&&e.code==='declined'?'Download cancelado.':'Não consegui gerar o arquivo agora. Tente de novo em instantes.')}
-    return}
-  // App instalado ou navegador: abre o menu de compartilhar do celular; se não houver, baixa o arquivo.
+  // Abre o menu de compartilhar do celular; se não houver, baixa o arquivo.
   try{const f=new File([data],name,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Backup do treino'});okBackup();msg&&(msg.textContent='Backup compartilhado.');return}}
   catch(e){if(e&&e.name==='AbortError'){msg&&(msg.textContent='Compartilhamento cancelado.');return}}
@@ -1362,7 +1336,7 @@ function remBlock(k){const r=REM[k],on=!!(S.rem[k]&&S.rem[k].on),saved=S.rem[k]&
   if(on){
     if(!valid)h+=`<p class="flag">Preencha o horário acima para criar o lembrete.</p>`;
     else{if(saved&&saved!==cur)h+=`<div class="ev down">O lembrete na agenda ainda está às ${saved}. Apague o antigo ("${r.name}") e crie o novo às ${cur}.</div>`;
-      h+=`<div class="actions" style="margin-top:6px"><a class="prim" href="${gcalLink(k)}" target="_blank" rel="noopener" data-remmade="${k}">Criar na Google Agenda ↗</a>${inClaude()?'':`<button type="button" class="ghostbtn" data-act="remics" data-k="${k}">Arquivo para outra agenda</button>`}</div>
+      h+=`<div class="actions" style="margin-top:6px"><a class="prim" href="${gcalLink(k)}" target="_blank" rel="noopener" data-remmade="${k}">Criar na Google Agenda ↗</a><button type="button" class="ghostbtn" data-act="remics" data-k="${k}">Arquivo para outra agenda</button></div>
       <p class="flag" id="remMsg-${k}">Precisa de internet só para criar. A Google Agenda costuma usar o aviso padrão dela (geralmente 30 min antes); ao salvar, mude a notificação para "No horário do evento".</p>`}
   }else if(saved)h+=`<div class="ev">Desligado no app. Para parar de receber, apague na agenda: abra o evento "<b>${r.name}</b>", toque em ⋮ (ou na lixeira), Excluir, "Todos os eventos". <button type="button" class="linkbtn" data-act="remclear" data-k="${k}">Já apaguei</button></div>`;
   return h+'</div>'}
@@ -1385,7 +1359,8 @@ autoClose();
 render();
 // Ao voltar para o app num novo dia, fecha treino esquecido e atualiza os avisos.
 let _day=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&today()!==_day){_day=today();autoClose();render()}});
-
+</script>
+<script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>

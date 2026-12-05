@@ -1,0 +1,56 @@
+# Decisões do usuário (valem sempre)
+
+## Processo
+- Só publicar o app com a frase **"Autorizo a montagem do aplicativo"**.
+- Dúvidas, adendos e sugestões em forma de quiz, com opções (botões).
+- Precisão acima de quantidade; marcar o que não foi confirmado.
+- Andamento registrado só no repositório (`docs/estado.md`).
+- Ambiente limpo: nada de arquivo sem necessidade.
+
+## Perfil e objetivo
+- Objetivo atual: hipertrofia (ganhar massa). Definição fica para depois.
+- Prioridade estética: parte de cima — abdômen definido e cintura fina, ombros grossos, costas largas, peito grande, braço e antebraço grossos.
+- Iniciante: cerca de 4 meses de academia em nov/2026.
+- Não conhece os exercícios pelo nome: todo exercício precisa de desenho e de "Como fazer".
+
+## Rotina
+- Academia de segunda a sexta, 55 min logo após o trabalho (16h). Sem fim de semana e feriados.
+- Depois do treino caminha cerca de 20 min: pernas nunca até a exaustão.
+- Domingo descanso total; sábado às vezes treino em casa; bike ergométrica de 30 min em ritmo moderado nos dias sem academia (não conta como dia de treino).
+- Em casa tem barra fixa na porta (faz 5 barras completas, nov/2026).
+
+## Treino
+- Divisão A/B alternada, corpo inteiro em cada sessão, cerca de 7 exercícios e 46 min.
+- Não troca de aparelho entre séries (academia pequena): todas as séries de um exercício seguidas.
+- Alternativas para aparelho ocupado, com e sem máquina; pelo menos 2 por exercício.
+- Removida a Remada Alta no cross (incomoda o ombro).
+- Prefere supino reto na máquina deitado e desenvolvimento articulado (carga alta com segurança).
+- O abdominal "remador" da academia não tem carga: principal é o abdominal na polia; remador fica como alternativa.
+- Falha só na última série dos exercícios seguros; pernas e lombar param 2–3 antes; halter perto do rosto para 1–2 antes.
+- Faixa de 8–12 repetições na maioria; abdômen 10–15.
+- Halteres de 1 em 1 kg; anilhas de 4, 5, 10, 15 e 20 kg (degrau de 2 kg nas máquinas de anilha).
+
+## Regras do app (escolhidas por ele)
+- Pesos e repetições por série; série seguinte repete o peso da anterior; 1ª série vem com a carga sugerida.
+- Histórico e exercício preferido separados por dia (A, B) e por exercício escolhido.
+- Preferido = o mais usado naquele lugar do treino, não o último.
+- Avisar troca (até 3 opções) por desequilíbrio na semana ou estagnação; nº de treinos para estagnação editável (padrão 3, recomendado 3–4).
+- Ordem do treino segue a última vez; exercício grande antes do pequeno do mesmo músculo.
+- Exercício pulado: compensa no próximo treino sem passar de 55 min.
+- Dia inteiro pulado: continua do treino em que parou, sem séries extras (detecta sozinho pela data).
+- Menos de 1/3 das séries: o treino não conta e se repete.
+- Volta após 7+ dias parado: cargas 10% menores no primeiro treino.
+- Aviso com 6 dias seguidos de treino (academia + casa).
+- Semana leve sugerida quando 3+ exercícios estagnam.
+- Pesagem semanal (segunda de manhã, em jejum); faixa de ganho 0,25–0,5 kg/semana.
+- Horário de treino em 24h ("00:00"); avisos só nesse horário. Lembretes na agenda com liga/desliga.
+- Backup a cada 2 semanas pelo menu de compartilhar.
+- Checklist de proteína (4 itens, meta 3).
+- Ao concluir um exercício: painel com 1°, 2° e 3° recomendados, 1° contornado.
+- Cronômetro grande ao lado do desenho e barra fixa com "faltam X exercícios · ~Y min".
+- Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
+- Nenhuma foto de pessoa real vai para o app.
+
+## Alimentação
+- Dieta simples e barata, sem whey. Lanche pré-treino: 1–2 bananas.
+- Não toma café (dependência); chás sem cafeína (camomila, erva-doce, hortelã, cidreira) com 1 colher de chá de açúcar, 1–2 canecas por dia.

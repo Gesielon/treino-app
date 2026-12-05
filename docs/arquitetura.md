@@ -1,0 +1,43 @@
+# Arquitetura
+
+## Arquivos
+- `src/topo.html` — início do documento: metatags, manifesto, ícones.
+- `src/corpo.html` — estilos (CSS com tokens de cor e tema escuro) e a estrutura da tela (abas, conteúdo, barra do cronômetro).
+- `src/desenhos-base.js` — exercícios (`EX`): nome, busca de vídeo, aparelho, poses inicial/final e dicas; funções de desenho em SVG.
+- `src/desenhos-extra.js` — alternativas e exercícios de casa (mesmo formato).
+- `src/personagem.js` — personagem (Chibi e Flat) gerada a partir das poses; animação do exercício atual.
+- `src/app.js` — treinos, plano do dia, progressão, cronômetro, avisos, Guia, backup.
+- `src/fim.html` — registro do service worker.
+- `index.html` — **gerado** por `scripts/montar.sh`. Não editar direto.
+- `sw.js` — cache para funcionar sem internet; a constante `VERSION` precisa subir a cada publicação.
+- `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` — instalação.
+
+## Dados (localStorage, chave `treino-abcd-v2`, só no celular)
+- `prog[dia]` — treino em andamento: séries feitas, pesos, repetições, variação escolhida, ordem feita (`seq`), plano congelado.
+- `exlog[exercício]` — histórico por exercício (data, dia, séries, avaliação, `deload`).
+- `hist` — treinos finalizados (dia, data).
+- `varCount` — contagem de uso de cada alternativa por dia (exercício preferido).
+- `order`, `debt` — ordem da última vez e compensação pendente.
+- `off`, `bw`, `deload`, `stallReset`, `win`, `wakeAt`, `rem`, `prot`, `lastBackup`, `figStyle`, `outfit`, `stallN`.
+- Backup: arquivo JSON com os campos de `SYNC` (em `app.js`).
+
+## Regras principais (em `app.js`)
+- `evaluate` — progressão dupla pela 1ª série; muito acima/abaixo da faixa usa Epley (estimativa, limitada a +50%/−30%).
+- `computePlan` — ordem (última vez + grande antes do pequeno), compensação (folga até 55 min, depois tira séries de exercícios pequenos), semana leve.
+- `rankNext` — 1°/2°/3° próximos.
+- `advise` — sugestão de troca (equilíbrio de 7 dias ou estagnação).
+- `finishCore`/`autoClose` — regra de 1/3 e fechamento automático.
+- Feriados nacionais calculados no app (Páscoa); Carnaval e Corpus Christi tratados como folga.
+
+## Testes
+`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos, funcionamento sem internet e erros de JavaScript.
+
+## Publicação
+1. Só com "Autorizo a montagem do aplicativo".
+2. `scripts/montar.sh --versao` e `testes/regressao.sh`.
+3. Commit, merge no `main`, push. O GitHub Pages publica o `main` (pasta raiz). O repositório precisa ficar público (plano grátis).
+4. O celular pega a versão nova ao abrir o app com internet e reabrir.
+
+## Play Store (futuro, não iniciado)
+- Gerar o pacote Android (Trusted Web Activity) pelo PWABuilder (pwabuilder.com) ou Bubblewrap, a partir do endereço do GitHub Pages.
+- Precisa de conta de desenvolvedor Google Play (taxa única; conferir valor atual) e política de privacidade (o app não envia dados).
