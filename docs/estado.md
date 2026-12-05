@@ -3,20 +3,13 @@
 Atualizado em 05/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Commit `d150fac` — "Personagem desenhada (Chibi e Flat) com animação no exercício atual".
-- Versão do cache (`sw.js`): `treino-v8`.
+- Versão do cache (`sw.js`): `treino-v9` — publicada em 05/12/2026 (commit "Publicar treino-v9"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
+- Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
+- A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
 
-## Em ramo, esperando autorização
-Ramo `preparar-claude-code`:
-- Código separado em `src/` + `scripts/montar.sh`; `index.html` passa a ser gerado.
-- Removido o código da versão que rodava dentro do Claude (salvar histórico na conta Claude e download pelo Claude). O app agora é só o instalado; o backup é por arquivo (menu de compartilhar).
-- `CLAUDE.md`, `docs/`, skills em `.claude/skills/`, testes em `testes/`.
-- Saiu o `LEIA-ME.txt` (conteúdo útil foi para `docs/arquitetura.md`).
-- Ao publicar: rodar `scripts/montar.sh --versao` (vai para `treino-v9`).
-
-## Versão antiga dentro do Claude
-A página do app no Claude (com histórico salvo na conta) ficou parada na versão da personagem. O usuário disse que já fez backup e quer o ambiente limpo; a exclusão dessa página depende da confirmação dele.
+## Em ramo
+- Nada pendente.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
