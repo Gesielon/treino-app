@@ -691,8 +691,8 @@ const tabsEl=$('tabs'),content=$('content');
 function render(){
   _pc={};
   const nx=nextGym();
-  {const g=$('bCfg');if(g){g.innerHTML=ICO_G;g.classList.toggle('on',S.view==='P');g.classList.toggle('dot',!pfPronto())}}
   tabsEl.innerHTML=[...DAYS.map(d=>({id:d.id,t:d.tab,s:'≈ '+estMin(d)+' min'})),{id:'G',t:'Guia',s:'evolução'}].map(t=>`<button type="button" class="tab" role="tab" id="tab-${t.id}" data-id="${t.id}" aria-selected="${S.view===t.id}">${t.t}<small>${t.id===nx?'<span class="nx">próximo</span>':t.s}</small></button>`).join('');
+  tabsEl.insertAdjacentHTML('beforeend',`<button type="button" class="gear${S.view==='P'?' on':''}${pfPronto()?'':' dot'}" id="bCfg" aria-label="Meu perfil de treino" aria-pressed="${S.view==='P'}">${ICO_G}</button>`);
   content.innerHTML=S.view==='P'?perfilHTML():S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
   document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
@@ -703,8 +703,9 @@ let armed=null;
 document.addEventListener('click',ensureAudio,{capture:true});
 // Toque fora fecha a caixa aberta.
 document.addEventListener('click',e=>{if(!_panel)return;if(e.target.closest('.fpop,[data-act=panel]'))return;_panel=null;render()});
-$('bCfg').addEventListener('click',()=>{_pq=null;S.view=S.view==='P'?(nextGym()):'P';save();render();window.scrollTo({top:0})});
-tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;_pq=null;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
+tabsEl.addEventListener('click',e=>{
+  if(e.target.closest('.gear')){_pq=null;S.view=S.view==='P'?nextGym():'P';save();render();window.scrollTo({top:0});return}
+  const b=e.target.closest('.tab');if(!b)return;_pq=null;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
 // Barra de baixo: som, vibração e atalho para o exercício em andamento.
 function tools(){
   const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];

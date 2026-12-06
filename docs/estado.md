@@ -30,7 +30,8 @@ Atualizado em 06/12/2026.
 - Troca de exercício na academia: 60 s (era 90 s).
 - Botões "+" e "−" ao lado do "Feita", só na última série: "+" faz uma série extra hoje; "−" encerra o exercício com menos séries. O cartão mostra o peso sugerido, o tempo novo do treino e um link para voltar ao plano.
 - Depois de 3 treinos com série extra no mesmo exercício, o app pergunta se quer fixar no plano.
-- **Meu perfil** (engrenagem no topo): questionário de personal trainer, 6 perguntas principais em formato de quiz (uma por tela, botões grandes) e 10 para afinar. As respostas definem a meta de séries por semana de cada músculo, tiram exercícios que pioram uma dor e acertam o degrau de carga pela anilha da academia. Nada muda sozinho: a página mostra o que mudaria e só aplica no botão.
+- **Meu perfil** (engrenagem quadrada no fim da linha das abas, que fica congelada no topo): questionário de personal trainer, 6 perguntas principais em formato de quiz (uma por tela, botões grandes) e 10 para afinar. As respostas definem a meta de séries por semana de cada músculo, tiram exercícios que pioram uma dor e acertam o degrau de carga pela anilha da academia. Nada muda sozinho: a página mostra o que mudaria e só aplica no botão.
+- Título numa linha só ("Treino A/B · corpo inteiro · 55 min"), que some ao rolar; as abas e a engrenagem continuam congeladas.
 - Séries de hoje calculadas pelo que falta na semana: o app conta as séries já feitas (segunda a domingo, incluindo o treino de casa) e distribui o que falta pelos dias de treino que restam, sem passar do tempo informado. Músculo que já bateu a meta sai do treino do dia, com explicação, e o app sugere trocar pelo músculo mais atrasado.
 - Exercício novo: Rosca Martelo na Polia (mantém o antebraço com o filtro "Só máquina").
 - Nenhum exercício repetido no mesmo dia, mesmo depois de filtros e trocas.

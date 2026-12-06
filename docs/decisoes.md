@@ -62,12 +62,13 @@
 - Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.
 - Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
 - Nenhuma foto de pessoa real vai para o app.
+- Título do app numa linha só, que some quando o usuário rola; só a linha das abas fica congelada.
 - Desenhos: só boneco de palito. Palito é o padrão; Rastro e Silhueta são opção, trocadas no Guia por um botão pequeno junto ao filtro, e a troca vale para todos os cartões.
 - A animação roda só nos desenhos que estão na tela, e pode ser desligada no Guia.
 - Nenhum exercício no chão (nem deitado, nem ajoelhado) no plano padrão.
 - Filtros de modo de execução combináveis (Recomendado / Só máquina / Sem máquina / Sem chão); "Só máquina" e "Sem máquina" juntos o app recusa. Valem na academia e em casa.
 - Botão "+" só aparece na última série. "+" acrescenta uma série só para hoje; "−" encerra o exercício com menos séries. Depois de 3 treinos repetindo o aumento, o app pergunta se quer fixar.
-- Página "Meu perfil" na engrenagem do topo, separada do Guia: questionário de anamnese que personaliza metas, exercícios e cargas. Começa pelas 6 perguntas essenciais, em formato de quiz (uma por tela); as demais ficam em "Para afinar o ajuste". Mudança de resposta nunca altera o plano sozinha: o app mostra o que muda e espera o botão Aplicar.
+- Página "Meu perfil" numa engrenagem quadrada no fim da linha das abas (congelada no topo), separada do Guia: questionário de anamnese que personaliza metas, exercícios e cargas. Começa pelas 6 perguntas essenciais, em formato de quiz (uma por tela); as demais ficam em "Para afinar o ajuste". Mudança de resposta nunca altera o plano sozinha: o app mostra o que muda e espera o botão Aplicar.
 - Meta semanal por músculo vem do perfil (tempo de treino, objetivo, dias, sono, rotina, idade, prioridade), com fator menor para músculos pequenos e teto pelo que o treino comporta.
 - As séries de cada dia saem do que falta para fechar a meta da semana, respeitando o tempo informado. O que já foi feito conta, inclusive o treino de casa.
 - Músculo que bateu a meta sai do treino do dia; o app manda para o músculo mais atrasado e, se nenhum estiver atrasado, para o mais longe da meta.
