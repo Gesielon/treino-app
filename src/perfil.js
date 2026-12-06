@@ -78,8 +78,15 @@ function metaVol(){
     t[g]=Math.max(6,Math.min(22,Math.round(Math.min(v,tetoDe(g)||99))))});
   return t;
 }
+// Mínimo a que dá para chegar sem mexer no treino dos outros músculos: os exercícios deste
+// músculo na menor dose útil (2 séries) e o resto como está. O trabalho indireto do supino e da
+// puxada não dá para tirar sem cortar peito e costas, então o alvo nunca fica abaixo disso.
+function pisoDe(g){const t={};
+  GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(GRP[it.ex]===g?2:baseSets(d,i))*WKF)));
+  return t[g]||0}
 // Alvo de séries por semana de um músculo: a meta do perfil, ou a faixa padrão de 10 a 20.
-function alvoDe(g){const m=metaVol();return m?{min:m[g]-1,max:m[g]+1,meta:m[g]}:{min:VMIN,max:VMAX,meta:null}}
+function alvoDe(g){const m=metaVol(),piso=pisoDe(g);
+  return m?{min:m[g]-1,max:Math.max(m[g]+1,piso),meta:m[g]}:{min:VMIN,max:Math.max(VMAX,piso),meta:null}}
 // Minutos que o treino leva com um número de séries diferente do plano.
 function minsCom(d,bs){let t=d.kind==='gym'?300:0;d.items.forEach((it,i)=>{const n=bs(d,i);t+=n*45+(n-1)*it.rest+(i?TRANS[d.kind]:0)});return Math.round(t/60)}
 // Quantos minutos você disse ter por treino.
@@ -100,7 +107,11 @@ const EVITA=()=>{const s=new Set();lesoesOn().forEach(l=>(LESAO[l]||[]).forEach(
 function porqueEvita(k){const out=[];lesoesOn().forEach(l=>{if((LESAO[l]||[]).includes(k))out.push(l==='lombar'?'lombar':l==='pescoco'?'pescoço':l)});return out}
 
 // ---- página ----
-const ICO_G='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H10a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V10a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
+// Ícone do perfil: cabeça e ombros dentro de um círculo (o modelo que o usuário escolheu),
+// desenhado em SVG para ficar nítido em qualquer tela.
+const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/>'+
+  '<circle cx="12" cy="9.4" r="3.9" fill="currentColor" stroke="none"/>'+
+  '<path d="M4.9 20.4a7.4 7.4 0 0 1 14.2 0" fill="currentColor" stroke="none"/></svg>';
 let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
 
 // Uma pergunta na tela, com botões grandes.
@@ -139,12 +150,12 @@ function perfilHTML(){
   if(fa.length)h+=`<div class="ev up"><b>${fa.length===ESS.length?'Vamos montar o seu treino.':`Faltam ${fa.length} perguntas.`}</b> São ${ESS.length} perguntas principais, uma por tela, com botões. Leva menos de 2 minutos.
     <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pqopen" data-id="${fa[0].id}">${fa.length===ESS.length?'Começar':'Continuar'}</button></span></div>`;
   else h+=pfDiffHTML();
-  if(m)h+=`<div class="note"><h3>Sua meta da semana</h3><p class="flag">Séries por músculo por semana, calculadas com as suas respostas.</p>
-    <ul class="vol">${Object.keys(m).map(g=>`<li><span>${cap(GN[g])}${(PF().prior||[]).includes(g)?' <small>prioridade</small>':''}</span><b class="ok">${m[g]}</b></li>`).join('')}</ul></div>`;
+  h+=bwHTML()+protHTML()+volHTML();
   const bloco=(tit,lista)=>`<div class="note"><h3>${tit}</h3><ul class="resp">${lista.map(p=>
     `<li><button type="button" class="respb" data-act="pqopen" data-id="${p.id}"><span>${p.q}<small>${pfTem(p.id)?pfTexto(p):'sem resposta'}</small></span><span class="chev">›</span></button></li>`).join('')}</ul></div>`;
   h+=bloco('Perguntas principais',ESS);
   h+=bloco('Para afinar o ajuste',MAIS);
+  h+=figPickHTML()+stallHTML()+remHTML()+bkHTML();
   h+=`<div class="note"><h3>Apagar o perfil</h3><p class="flag">Tira todas as respostas. O treino volta para a meta padrão de ${VMIN} a ${VMAX} séries por semana.</p>
     <span class="actions">${_pfDel?`<button type="button" class="prim" data-act="pfzerar2">Tem certeza? Apagar</button><button type="button" class="ghostbtn" data-act="pfnodel">Deixar como está</button>`
       :`<button type="button" class="ghostbtn" data-act="pfzerar">Apagar respostas</button>`}</span></div>`;

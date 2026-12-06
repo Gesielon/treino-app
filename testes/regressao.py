@@ -111,27 +111,37 @@ with sync_playwright() as p:
     # Guia e estilos de desenho em todos os exercícios
     m.click("#tab-G")
     m.wait_for_timeout(200)
-    ok(m.evaluate("!!document.getElementById('remBox')"), "Guia abre")
+    ok(m.evaluate("!!document.querySelector('.note h3')") and m.locator("[data-act=export]").count() == 0, "Guia abre só com evolução e explicações")
     for st in ("sil", "trail", "line"):
         n = m.evaluate(f"(()=>{{S.figStyle='{st}';let n=0;Object.keys(EX).forEach(k=>{{if(figSVG(k,false,1).startsWith('<svg'))n++}});return n}})()")
         ok(n == m.evaluate("Object.keys(EX).length"), f"desenhos no estilo {st}")
     m.screenshot(path=f"{OUT}/guia.png", full_page=True)
 
     # quadro do volume semanal no Guia
-    ok(m.evaluate("!!document.querySelector('ul.vol')"), "Guia mostra o volume da semana")
+    m.evaluate("S.view='P';_pq=null;render()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("!!document.querySelector('ul.vol')") and m.evaluate("!!document.getElementById('remBox')") and m.locator("[data-act=export]").count() == 1,
+       "o perfil reúne volume, pesagem, lembretes e backup")
+    m.evaluate("S.view='A';render()")
+    m.wait_for_timeout(200)
 
     # --- séries por semana, botões + e − da última série ---
     m.evaluate("S.fix={};S.xtra={};S.volSnooze='';_pc={};S.prog={};S.view='A';render()")
     m.wait_for_timeout(300)
     ok(m.evaluate("Math.abs(weekVol().shoulders-30)<.01 && Math.abs(weekVol().core-7.5)<.01"), "volume da semana calculado (2,5x cada treino)")
     ok(m.evaluate("weekVol().tri > dayById('A').items.filter(it=>GRP[it.ex]==='tri').length*3*2.5"), "séries indiretas contam meia para o músculo que trabalha junto")
-    ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "app avisa que o volume está fora da faixa")
+    ok(m.locator("[data-act=pqopen]").count() >= 1 and m.locator("[data-act=volok]").count() == 0, "sem perfil, o app pede o perfil em vez do ajuste de volume")
+    m.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "com o perfil pronto, o app avisa o volume fora da faixa")
     m.click("[data-act=volok]")
     m.wait_for_timeout(300)
-    ok(m.evaluate("weekVol().tri<=20.01 && weekVol().bi<=20.01 && weekVol().core>=9.99"), "Aplicar no plano traz o volume para a faixa")
+    ok(m.evaluate("(()=>{const v=weekVol();return Object.keys(v).every(g=>{const a=alvoDe(g);return v[g]>=a.min-.01&&v[g]<=a.max+.01})})()"), "Aplicar no plano traz todos os músculos para o alvo")
+    ok(m.evaluate("weekVol().core>=9.99"), "abdômen sobe para a meta")
+    ok(m.evaluate("alvoDe('tri').max > alvoDe('tri').meta+1"), "o alvo do braço respeita o trabalho indireto que não dá para tirar")
     ok(m.evaluate("volPlan()") is None, "o app para de sugerir quando não há mais ajuste possível")
     ok(m.locator("[data-act=volok]").count() == 0, "aviso some depois de aplicar")
-    m.evaluate("S.fix={};_pc={};S.prog={};render()")
+    m.evaluate("S.fix={};S.perfil={};_pc={};S.prog={};render()")
     m.wait_for_timeout(200)
 
     m.click("[data-act=warmok]")

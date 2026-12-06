@@ -35,6 +35,8 @@
 - `metaVol`/`alvoDe`/`tetoDe` (em `perfil.js`) — meta semanal de cada músculo a partir do perfil, com fator por tamanho do músculo e teto pelo que o treino comporta.
 - `feitoSemana`/`diasRestam`/`cotaHoje`/`grupoAtrasado` — séries já feitas na semana (inclusive casa e o treino em andamento) e quantas cabem hoje.
 - `LESAO`/`EVITA` — exercícios desaconselhados por dor; entram no mesmo filtro dos modos de execução.
+- `pisoDe` — mínimo que um músculo alcança sem mexer no treino dos outros; o alvo nunca fica abaixo disso.
+- `_xk`/`xkClear` — guarda a escolha de exercício de cada cartão até a próxima mudança de estado (a escolha depende das anteriores, para não repetir no dia).
 - `SEC`/`somaVol` — músculos que trabalham junto em cada exercício; cada série vale meia para eles.
 - `weekVol`/`volPlan` — séries por músculo na semana (cada treino roda 2,5 vezes em 5 dias úteis) e o ajuste proposto para a faixa de 10 a 20; `volHTML` mostra o quadro no Guia.
 - `EQ`/`CHAO`/`allowEx`/`optsOf` — classificação dos exercícios (máquina, peso livre, chão) e os filtros de modo de execução; sem alternativa que passe no filtro, o exercício fica como está.

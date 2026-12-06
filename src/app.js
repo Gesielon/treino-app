@@ -90,7 +90,7 @@ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='obje
 S.exlog=S.exlog||{};S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{};if(!S.firstUse)S.firstUse=new Date().toISOString().slice(0,10);
 // Treinos mudaram nesta versão: descarta treino em andamento da versão antiga (histórico fica).
 if(S.ver!==4){S.prog={};S.timer=null;S.ver=4}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{xkClear();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P_=id=>{const p=(S.prog[id]=S.prog[id]||{sets:{},vars:{},cur:0,warm:false,start:null});p.base=p.base||{};p.w=p.w||{};p.r=p.r||{};return p};
 const dayById=id=>DAYS.find(d=>d.id===id);
 function nextGym(){const h=[...S.hist].reverse().find(x=>ROT.includes(x.d));return h?ROT[(ROT.indexOf(h.d)+1)%ROT.length]:'A'}
@@ -313,7 +313,12 @@ const optsOf=d=>i=>{const all=allOpts(d)(i),usados=new Set();
   return livre.length?livre:all};
 const slot=(d,i)=>d.id+':'+d.items[i].ex;
 function prefKey(d,i){const o=optsOf(d)(i),c=S.varCount[slot(d,i)]||{};let best=o[0];o.forEach(k=>{if((c[k]||0)>(c[best]||0))best=k});return best}
-function exKey(d,i){const p=P_(d.id),o=optsOf(d)(i);let v=p.vars[i];if(typeof v==='number')v=o[v];
+// A escolha de cada exercício depende das anteriores (para não repetir no dia), então guardamos
+// o resultado até a próxima mudança de estado — sem isso a conta cresce muito a cada exercício do dia.
+let _xk={};
+const xkClear=()=>{_xk={}};
+function exKey(d,i){const ck=d.id+'|'+i;return _xk[ck]!==undefined?_xk[ck]:(_xk[ck]=exKey_(d,i))}
+function exKey_(d,i){const p=P_(d.id),o=optsOf(d)(i);let v=p.vars[i];if(typeof v==='number')v=o[v];
   // Já começou este exercício: o filtro não troca no meio do caminho.
   if(v&&(p.sets[i]||0)>0&&allOpts(d)(i).includes(v))return v;
   return v&&o.includes(v)?v:prefKey(d,i)}
@@ -583,7 +588,8 @@ function notices(view){
   else if(!isWeekday(td)||hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:S.off.includes(td)?'Hoje marcado como folga. ':''}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
   if(!bwThisWeek())out.push(`<div class="ev up"><b>Pesagem da semana.</b> Anote o peso de segunda de manhã (em jejum). <span class="bwq"><input type="text" inputmode="decimal" id="bwQuick" placeholder="ex.: 85,2" aria-label="Peso em kg"> kg <button type="button" class="prim" data-act="bwsave" data-src="bwQuick">Salvar</button></span></div>`);
   if(!deloadOn()&&!(S.deloadSnooze&&td<S.deloadSnooze)){const n=stalledCount();if(n>=3)out.push(`<div class="ev down"><b>${n} exercícios estagnados ao mesmo tempo.</b> Isso costuma ser cansaço acumulado. Sugestão: uma semana leve (2 séries por exercício, mesma carga, parando 2 a 3 antes da falha) e depois volta ao normal. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="deloadyes">Fazer semana leve</button><button type="button" class="ghostbtn" data-act="deloadno">Agora não</button></span></div>`)}
-  if(gym&&!(S.volSnooze&&td<S.volSnooze)){const v=volPlan();
+  if(gym&&!pfPronto())out.push(`<div class="ev up"><b>Monte o seu treino em 2 minutos.</b> São 6 perguntas com botões (tempo de treino, objetivo, dias, dores e músculo prioritário). Com elas o app calcula a sua meta de séries por semana, tira o que machuca e acerta os saltos de carga. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pqopen">Responder agora</button></span></div>`);
+  if(gym&&pfPronto()&&!(S.volSnooze&&td<S.volSnooze)){const v=volPlan();
     if(v)out.push(`<div class="ev swap"><b>Volume da semana fora da faixa</b><p class="fpn">Para crescer, cada músculo pede de ${VMIN} a ${VMAX} séries por semana. Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p><ul class="adj">${v.txt.map(t=>`<li>${t}</li>`).join('')}</ul><span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="volok">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="volno">Agora não</button></span></div>`)}
   {const ref=S.lastBackup||S.firstUse;if(ref&&diffD(ref,td)>=14&&Object.keys(S.exlog).length)out.push(`<div class="ev down"><b>Hora do backup.</b> ${S.lastBackup?`O último foi em ${br(S.lastBackup)}.`:'Você ainda não fez nenhum.'} Seus treinos ficam só neste celular. <button type="button" class="linkbtn" data-act="export">Fazer backup agora</button></div>`)}
   return out.join('');
@@ -618,12 +624,7 @@ function guideHTML(){
   const days=[['Seg','A/B',1],['Ter','A/B',1],['Qua','A/B',1],['Qui','A/B',1],['Sex','A/B',1],['Sáb','Casa + bike',0],['Dom','Descanso',0]];
   return `<section class="list"><div class="dayhead"><div><h2>Guia</h2><p>${last?`Último treino: ${last.d} em ${br(last.date)} · `:''}Próximo: ${nextGym()}</p></div></div>
   ${notices('G')}
-  ${figPickHTML()}
-  ${volHTML()}
-  ${protHTML()}
-  ${bwHTML()}
   ${evoHTML()}
-  ${remHTML()}
   <div class="note"><h3>Como o app ajusta a carga</h3><ul>
   <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque em <b>Feita</b>.</li>
   <li>Ao terminar a última série, o app olha a <b>1ª série</b>, que é a mais forte:
@@ -643,8 +644,7 @@ function guideHTML(){
   <div class="note"><h3>Quando o app sugere trocar</h3><ul>
   <li><b>Equilíbrio da semana:</b> se em 7 dias você não fez nenhum supino, nenhuma puxada ou nenhum stiff (por ter escolhido sempre uma alternativa), o cartão sugere voltar a ele e diz o motivo.</li>
   <li><b>Estagnou:</b> se um exercício passou o número de treinos abaixo, naquele dia, sem evoluir na carga nem nas repetições, o app sugere outra opção da lista por algumas semanas. Conta treinos daquele exercício, não dias do calendário.</li>
-  <li><div class="basew"><span>Treinos sem evoluir para sugerir troca</span>${(()=>{const n=STALL();return `<div class="stp" style="width:150px"><button type="button" data-act="stall-" aria-label="Diminuir">−</button><input type="text" id="stallN" value="${n}" readonly aria-label="Treinos sem evoluir"><span class="u">treinos</span><button type="button" data-act="stall+" aria-label="Aumentar">+</button></div>`})()}</div>
-   ${(()=>{const [lv,t]=stallAdvice(STALL());return `<div class="ev ${lv==='ok'?'up':'down'}" style="margin-top:6px">${t}</div>`})()}</li>
+  <li>O número de treinos sem evoluir para o app sugerir a troca é ajustável em <b>Meu perfil</b> (engrenagem no topo).</li>
   <li>É só uma sugestão: a escolha continua sendo sua, e o ★ preferido só muda se você usar a outra opção mais vezes.</li>
   <li><b>Semana leve:</b> se 3 ou mais exercícios estagnarem ao mesmo tempo, o app sugere uma semana mais leve. Muitos treinadores usam isso; os estudos ainda não são conclusivos. Depois dela, a contagem de estagnação recomeça do zero.</li></ul></div>
   <div class="note"><h3>Repetições demais ou de menos</h3><ul>
@@ -684,10 +684,7 @@ function guideHTML(){
   <li>Quando o descanso zera, toca um bipe e vibra. A barra fica laranja e conta quanto tempo passou.</li>
   <li>Marcou sem querer? Toque no ✓ para desfazer.</li></ol>
   <p class="flag" style="margin-top:8px">O tempo continua certo se a tela apagar, mas o bipe só toca com o app aberto na tela.</p></div>
-  <div class="note"><h3>Backup</h3>
-  <p class="flag">Tudo fica salvo só neste celular. Faça um backup de vez em quando e guarde no WhatsApp, e-mail ou Google Drive.${S.lastBackup?` Último backup: ${br(S.lastBackup)}.`:''}</p>
-  <div class="actions"><button type="button" class="prim" data-act="export">Compartilhar backup</button><label class="ghostbtn" for="importFile" style="cursor:pointer">Restaurar de arquivo</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
-  <p class="flag" id="bkMsg" style="margin-top:6px">Abre o menu de compartilhar do celular para você escolher onde guardar.</p></div>
+  ${""}
   <div class="note"><h3>Alimentação</h3><ul>
   <li><b>Pão com ovo sem margarina:</b> ótima troca. Use 2 a 3 ovos.</li>
   <li><b>Lanche das 15h:</b> 1 a 2 bananas. Se tiver leite em casa, um copo junto ajuda na proteína.</li>
@@ -703,7 +700,7 @@ const tabsEl=$('tabs'),content=$('content');
 // Mede as abas e a barra de baixo: o encaixe da rolagem desconta essas alturas para o cartão caber inteiro.
 {const rs=document.documentElement.style,m=()=>{rs.setProperty('--tabsh',$('tabs').offsetHeight+'px');rs.setProperty('--barh',$('timer').offsetHeight+'px')};
  m();if(window.ResizeObserver){const ro=new ResizeObserver(m);ro.observe($('tabs'));ro.observe($('timer'))}else addEventListener('resize',m)}
-function render(){
+function render(){xkClear();
   _pc={};
   const nx=nextGym();
   tabsEl.innerHTML=[...DAYS.map(d=>({id:d.id,t:d.tab,s:'≈ '+estMin(d)+' min'})),{id:'G',t:'Guia',s:'evolução'}].map(t=>`<button type="button" class="tab" role="tab" id="tab-${t.id}" data-id="${t.id}" aria-selected="${S.view===t.id}">${t.t}<small>${t.id===nx?'<span class="nx">próximo</span>':t.s}</small></button>`).join('');
@@ -836,6 +833,17 @@ document.addEventListener('change',e=>{if(e.target.id!=='importFile')return;cons
 
 // ---- escolha do desenho ----
 // Quadro do volume semanal: quantas séries cada músculo recebe por semana.
+// Ajuste de quando o app sugere trocar um exercício parado.
+function stallHTML(){
+  return `<div class="note"><h3>Sugerir troca por estagnação</h3>
+  <p class="flag">Depois de quantos treinos seguidos sem evoluir (nem carga, nem repetições) o app sugere trocar o exercício.</p>
+  <div class="basew"><span>Treinos sem evoluir para sugerir troca</span>${(()=>{const n=STALL();return `<div class="stp" style="width:150px"><button type="button" data-act="stall-" aria-label="Diminuir">−</button><input type="text" id="stallN" value="${n}" readonly aria-label="Treinos sem evoluir"><span class="u">treinos</span><button type="button" data-act="stall+" aria-label="Aumentar">+</button></div>`})()}</div>
+   ${(()=>{const [lv,t]=stallAdvice(STALL());return `<div class="ev ${lv==='ok'?'up':'down'}" style="margin-top:6px">${t}</div>`})()}</div>`;
+}
+function bkHTML(){return `<div class="note"><h3>Backup</h3>
+  <p class="flag">Tudo fica salvo só neste celular. Faça um backup de vez em quando e guarde no WhatsApp, e-mail ou Google Drive.${S.lastBackup?` Último backup: ${br(S.lastBackup)}.`:''}</p>
+  <div class="actions"><button type="button" class="prim" data-act="export">Compartilhar backup</button><label class="ghostbtn" for="importFile" style="cursor:pointer">Restaurar de arquivo</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  <p class="flag" id="bkMsg" style="margin-top:6px">Abre o menu de compartilhar do celular para você escolher onde guardar.</p></div>`}
 function volHTML(){
   const v=weekVol(),ks=Object.keys(v).sort((a,b)=>v[b]-v[a]),fora=ks.filter(g=>v[g]>alvoDe(g).max+.01||v[g]<alvoDe(g).min-.01),m=metaVol();
   return `<div class="note"><h3>Volume da semana</h3>

@@ -68,7 +68,9 @@
 - Nenhum exercício no chão (nem deitado, nem ajoelhado) no plano padrão.
 - Filtros de modo de execução combináveis (Recomendado / Só máquina / Sem máquina / Sem chão); "Só máquina" e "Sem máquina" juntos o app recusa. Valem na academia e em casa.
 - Botão "+" só aparece na última série. "+" acrescenta uma série só para hoje; "−" encerra o exercício com menos séries. Depois de 3 treinos repetindo o aumento, o app pergunta se quer fixar.
-- Página "Meu perfil" numa engrenagem quadrada no fim da linha das abas (congelada no topo), separada do Guia: questionário de anamnese que personaliza metas, exercícios e cargas. Começa pelas 6 perguntas essenciais, em formato de quiz (uma por tela); as demais ficam em "Para afinar o ajuste". Mudança de resposta nunca altera o plano sozinha: o app mostra o que muda e espera o botão Aplicar.
+- Página "Meu perfil" num botão com ícone de pessoa (cabeça e ombros num círculo, escolhido pelo usuário) no fim da linha das abas (congelada no topo), separada do Guia: questionário de anamnese que personaliza metas, exercícios e cargas. Começa pelas 6 perguntas essenciais, em formato de quiz (uma por tela); as demais ficam em "Para afinar o ajuste". Mudança de resposta nunca altera o plano sozinha: o app mostra o que muda e espera o botão Aplicar.
+- Divisão das telas: o Guia é só evolução e explicações; tudo que o usuário responde, marca ou configura fica em Meu perfil.
+- Com o perfil vazio, o app pede o perfil antes de sugerir ajuste de volume.
 - Volume indireto conta meia série (supino conta meia para tríceps e ombro; puxada, meia para bíceps).
 - Toda pergunta do perfil precisa ter efeito visível no app; pergunta que não muda nada sai do questionário.
 - Apagar o perfil pede confirmação.
