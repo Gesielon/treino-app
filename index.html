@@ -872,6 +872,7 @@ function metaVol(){
   if(P.sono==='-6')b-=2;
   if(P.rotina==='pesado')b-=2;
   if(P.idade==='50')b-=2;else if(P.idade==='40')b-=1;
+  b+={'0':-2,'1':-1,'2':0,'3':2}[P.falha]??0;   // treinar até a falha pede menos séries; parar longe pede mais
   const pr=(P.prior||[]).filter(x=>x!=='nada'),t={};
   Object.keys(GN).forEach(g=>{
     let v=b*(GFAT[g]??1)+(pr.includes(g)?4:0);
@@ -901,7 +902,7 @@ function porqueEvita(k){const out=[];lesoesOn().forEach(l=>{if((LESAO[l]||[]).in
 
 // ---- página ----
 const ICO_G='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H10a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V10a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
-let _pq=null; // pergunta aberta no passo a passo
+let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
 
 // Uma pergunta na tela, com botões grandes.
 function pergHTML(p,n,tot){
@@ -923,6 +924,10 @@ function pfDiffHTML(){
   const P=PF();
   if(P.pref&&P.pref!=='misto')lin.push(`<li><b>Modo de execução:</b> ${P.pref==='maq'?'só máquina':'sem máquina'}</li>`);
   if(P.chao==='nao')lin.push('<li><b>Sem chão:</b> nada deitado nem ajoelhado</li>');
+  if(P.falha)lin.push(`<li><b>Até onde ir na série:</b> ${opLabel(PERG.find(x=>x.id==='falha'),P.falha).toLowerCase()}</li>`);
+  if(P.onde==='simples'&&(!P.pref||P.pref==='misto'))lin.push('<li><b>Academia simples:</b> liga o modo sem máquina</li>');
+  if(P.barra&&P.barra!=='?')lin.push(`<li><b>Barra de ${P.barra} kg:</b> é a carga inicial da rosca direta</li>`);
+  if(P.dicas==='sim')lin.push('<li><b>"Como fazer":</b> já aberto nos exercícios</li>');
   if(!lin.length)return `<div class="ev up"><b>Tudo certo.</b> Com as suas respostas, o treino de hoje já está do jeito que eu montaria.</div>`;
   return `<div class="ev swap"><b>O que muda com as suas respostas</b><ul class="adj">${lin.join('')}</ul>
    <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pfaplicar">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="pqclose">Agora não</button></span></div>`;
@@ -942,14 +947,15 @@ function perfilHTML(){
   h+=bloco('Perguntas principais',ESS);
   h+=bloco('Para afinar o ajuste',MAIS);
   h+=`<div class="note"><h3>Apagar o perfil</h3><p class="flag">Tira todas as respostas. O treino volta para a meta padrão de ${VMIN} a ${VMAX} séries por semana.</p>
-    <span class="actions"><button type="button" class="ghostbtn" data-act="pfzerar">Apagar respostas</button></span></div>`;
+    <span class="actions">${_pfDel?`<button type="button" class="prim" data-act="pfzerar2">Tem certeza? Apagar</button><button type="button" class="ghostbtn" data-act="pfnodel">Deixar como está</button>`
+      :`<button type="button" class="ghostbtn" data-act="pfzerar">Apagar respostas</button>`}</span></div>`;
   return h+'</section>';
 }
 // Aplica o perfil: metas de volume, filtros e exercícios a evitar.
 function pfAplicar(){
   const m=metaVol();if(!m)return;
   const P=PF(),f=F_();
-  f.maq=P.pref==='maq';f.livre=P.pref==='livre';f.chao=P.chao==='nao';
+  f.maq=P.pref==='maq';f.livre=P.pref==='livre'||(!P.pref||P.pref==='misto')&&P.onde==='simples';f.chao=P.chao==='nao';
   const v=volPlan();if(v)Object.assign(S.fix,v.prop);
   _pc={};touch();
   S.flash='<b>Plano ajustado ao seu perfil.</b> '+(v?v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries`).join('; ')+'.':'As metas já valem para os avisos da semana.');
@@ -960,7 +966,7 @@ function pfAplicar(){
 // o que foi feito, foi feito. Soma também as séries do treino que está em andamento agora.
 function feitoSemana(){
   const seg=monday(today()),t={};
-  const add=(k,n)=>{const g=GRP[k]||MUS[k];if(g)t[g]=(t[g]||0)+n};
+  const add=(k,n)=>somaVol(t,k,n);
   Object.keys(S.exlog||{}).forEach(k=>(S.exlog[k]||[]).forEach(x=>{if(x.date>=seg)add(k,(x.sets||[]).length)}));
   DAYS.forEach(d=>{const p=S.prog[d.id];if(!p||!p.start)return;
     if(S.hist.some(h=>h.d===d.id&&h.date===today()))return;      // já finalizado: está no histórico
@@ -1059,7 +1065,12 @@ const FAILTXT={
  '1-2':['Pare 1–2 antes da falha','Halter perto do rosto ou do peito sem ajudante: falhar no meio da repetição é arriscado.'],
  '2-3':['Pare 2–3 antes da falha','Perna pesada ou lombar envolvida: a falha aqui cansa demais e aumenta o risco. Também garante a caminhada depois do treino.'],
  'casa':['Pare 3 antes da falha','Treino de casa é para manter o corpo ativo sem atrapalhar a academia.']};
-const failOf=(k,d)=>d.kind==='home'?'casa':(typeof deloadOn==='function'&&deloadOn())?'2-3':(FAIL[k]||'sim');
+const FORD=['sim','1-2','2-3','casa'];   // do mais perto da falha para o mais longe
+const FPREF={'0':'sim','1':'1-2','2':'1-2','3':'2-3'};
+// Limite do exercício e o seu limite, o que for mais conservador.
+const failOf=(k,d)=>{const base=d.kind==='home'?'casa':(typeof deloadOn==='function'&&deloadOn())?'2-3':(FAIL[k]||'sim');
+  const meu=FPREF[(S.perfil||{}).falha];
+  return meu&&FORD.indexOf(meu)>FORD.indexOf(base)?meu:base};
 
 const range=s=>{const m=s.match(/(\d+)(?:–(\d+))?/);return [+m[1],+(m[2]||m[1])]};
 const isSec=s=>/s$/.test(s);
@@ -1212,7 +1223,9 @@ function evaluate(key,it,sets,pre){
 // Histórico separado por dia e por exercício escolhido: o Peck Deck no A tem a própria carga, diferente do Peck Deck no B.
 // Se ainda não houver registro naquele dia, usa o do outro dia como ponto de partida.
 const lastLog=(key,day,strict)=>{const l=S.exlog[key]||[];for(let j=l.length-1;j>=0;j--)if(l[j].day===day)return l[j];return strict||!l.length?null:l[l.length-1]};
-function sugW(key,day){const l=lastLog(key,day);let w=(l&&l.ev&&l.ev.w!==''&&l.ev.w!=null)?l.ev.w:(START[key]??'');
+const BARRA=['rosca'];
+function sugW(key,day){const l=lastLog(key,day),bq=+((S.perfil||{}).barra)||0;
+  let w=(l&&l.ev&&l.ev.w!==''&&l.ev.w!=null)?l.ev.w:(BARRA.includes(key)&&bq?bq:(START[key]??''));
   if(w!==''&&l&&returnMode())w=Math.max(0,roundStep(key,+w*0.9));return w}
 // Peso da série: o que você digitou; senão, o da série anterior; na 1ª, a carga sugerida.
 function wAt(p,i,s,key,day){for(let k=s;k>=0;k--){const v=p.w[i]?.[k];if(v!==undefined)return v}return sugW(key,day)}
@@ -1329,14 +1342,22 @@ function setSets(d,i,v){
 }
 // ---- volume da semana: séries por músculo ----
 // Em 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada. Faixa de crescimento: 10 a 20 séries por semana.
-const WKF=2.5,VMIN=10,VMAX=20;
+const WKF=2.5,VMIN=10,VMAX=20,IND=.5;
+// Músculos que trabalham junto no exercício. Cada série vale meia para eles.
+const SEC={};
+'supino supMaq supinc supHal flexao flexaoMesa'.split(' ').forEach(k=>SEC[k]=['tri','shoulders']);
+'pulley pulleySup remada serrote cavalinho remCurvHal barraFixa barraSup barraNeg remMochila'.split(' ').forEach(k=>SEC[k]=['bi']);
+'desenv desenvHal arnold'.split(' ').forEach(k=>SEC[k]=['tri']);
+// Soma as séries de um exercício na conta do músculo principal e dos que trabalham junto.
+function somaVol(t,k,n){const g=GRP[k]||MUS[k];if(g)t[g]=(t[g]||0)+n;
+  (SEC[k]||[]).forEach(x=>{if(x!==g)t[x]=(t[x]||0)+n*IND})}
 const GYMS=()=>DAYS.filter(d=>d.kind==='gym');
-function weekVol(get){const t={};GYMS().forEach(d=>d.items.forEach((it,i)=>{const g=GRP[it.ex];t[g]=(t[g]||0)+(get?get(d,i):baseSets(d,i))*WKF}));return t}
+function weekVol(get){const t={};GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(get?get(d,i):baseSets(d,i))*WKF)));return t}
 // Monta o ajuste: tira séries de quem passou de 20 (primeiro dos exercícios isolados) e põe em quem está abaixo de 10.
 function volPlan(){
   const prop={},gy=GYMS();
   const bs=(d,i)=>{const k=fixKey(d,i);return prop[k]!==undefined?prop[k]:baseSets(d,i)};
-  const vol=g=>{let t=0;gy.forEach(d=>d.items.forEach((it,i)=>{if(GRP[it.ex]===g)t+=bs(d,i)*WKF}));return t};
+  const vol=g=>{const t={};gy.forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),bs(d,i)*WKF)));return t[g]||0};
   const list=g=>{const o=[];gy.forEach(d=>d.items.forEach((it,i)=>{if(GRP[it.ex]===g)o.push([d,i])}));return o};
   const gs={};gy.forEach(d=>d.items.forEach(it=>gs[GRP[it.ex]]=1));
   const cmp=x=>isComp(x[0].items[x[1]].ex)?1:0,moves=[];
@@ -1537,7 +1558,7 @@ function card(d,i){
       <button type="button" class="adjb" data-act="cutset" data-i="${i}" aria-label="Terminar este exercício com ${Math.max(1,it.sets-1)} séries" title="Menos uma série">−</button>
       <button type="button" class="adjb" data-act="addset" data-i="${i}" ${it.sets>=6?'disabled':''} aria-label="Fazer uma série extra hoje: ${it.sets+1} no total" title="Mais uma série">+</button></div>`;
   }
-  h+=`</div><details class="tips"><summary>Como fazer</summary><ul>${e.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="flag">${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a></details>`;
+  h+=`</div><details class="tips"${(S.perfil||{}).dicas==='sim'?' open':''}><summary>Como fazer</summary><ul>${e.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="flag">${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a></details>`;
   return h+'</article>';
 }
 // ---- avisos (aparecem dentro do seu horário de treino) ----
@@ -1751,7 +1772,9 @@ content.addEventListener('click',e=>{
     _pc={};touch();render();window.scrollTo({top:0});return}
   if(act==='pqnext'){const fa=essFalta();_pq=fa.length?fa[0].id:null;touch();render();window.scrollTo({top:0});return}
   if(act==='pfaplicar'){pfAplicar();render();window.scrollTo({top:0});return}
-  if(act==='pfzerar'){S.perfil={};_pq=null;_pc={};touch();render();return}
+  if(act==='pfzerar'){_pfDel=true;render();return}
+  if(act==='pfnodel'){_pfDel=false;render();return}
+  if(act==='pfzerar2'){S.perfil={};_pq=null;_pfDel=false;_pc={};touch();render();return}
   if(act==='addset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets+1);return}
   if(act==='cutset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets-1);return}
   if(act==='undoadj'){const d=dayById(S.view);if(d)setSets(d,i,baseSets(d,i));return}

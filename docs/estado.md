@@ -32,6 +32,9 @@ Atualizado em 06/12/2026.
 - Depois de 3 treinos com série extra no mesmo exercício, o app pergunta se quer fixar no plano.
 - **Meu perfil** (engrenagem quadrada no fim da linha das abas, que fica congelada no topo): questionário de personal trainer, 6 perguntas principais em formato de quiz (uma por tela, botões grandes) e 10 para afinar. As respostas definem a meta de séries por semana de cada músculo, tiram exercícios que pioram uma dor e acertam o degrau de carga pela anilha da academia. Nada muda sozinho: a página mostra o que mudaria e só aplica no botão.
 - Título numa linha só ("Treino A/B · corpo inteiro · 55 min"), que some ao rolar; as abas e a engrenagem continuam congeladas.
+- Todas as 16 perguntas do perfil têm efeito: "até onde leva a série" entra no aviso de falha e na meta; o peso da barra vira a carga inicial da rosca direta; "academia simples" liga o modo sem máquina; "Como fazer" abre sozinho se você pedir.
+- Volume indireto: cada série conta meia para o músculo que trabalha junto (supino dá meia para tríceps e ombro; puxada dá meia para bíceps). Com isso, ombros apareciam em 30 séries por semana, tríceps 26 e bíceps 22,5 — o app corta para a faixa.
+- Apagar o perfil pede confirmação.
 - Séries de hoje calculadas pelo que falta na semana: o app conta as séries já feitas (segunda a domingo, incluindo o treino de casa) e distribui o que falta pelos dias de treino que restam, sem passar do tempo informado. Músculo que já bateu a meta sai do treino do dia, com explicação, e o app sugere trocar pelo músculo mais atrasado.
 - Exercício novo: Rosca Martelo na Polia (mantém o antebraço com o filtro "Só máquina").
 - Nenhum exercício repetido no mesmo dia, mesmo depois de filtros e trocas.

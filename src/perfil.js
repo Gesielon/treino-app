@@ -71,6 +71,7 @@ function metaVol(){
   if(P.sono==='-6')b-=2;
   if(P.rotina==='pesado')b-=2;
   if(P.idade==='50')b-=2;else if(P.idade==='40')b-=1;
+  b+={'0':-2,'1':-1,'2':0,'3':2}[P.falha]??0;   // treinar até a falha pede menos séries; parar longe pede mais
   const pr=(P.prior||[]).filter(x=>x!=='nada'),t={};
   Object.keys(GN).forEach(g=>{
     let v=b*(GFAT[g]??1)+(pr.includes(g)?4:0);
@@ -100,7 +101,7 @@ function porqueEvita(k){const out=[];lesoesOn().forEach(l=>{if((LESAO[l]||[]).in
 
 // ---- página ----
 const ICO_G='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H10a1.6 1.6 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V10a1.6 1.6 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
-let _pq=null; // pergunta aberta no passo a passo
+let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
 
 // Uma pergunta na tela, com botões grandes.
 function pergHTML(p,n,tot){
@@ -122,6 +123,10 @@ function pfDiffHTML(){
   const P=PF();
   if(P.pref&&P.pref!=='misto')lin.push(`<li><b>Modo de execução:</b> ${P.pref==='maq'?'só máquina':'sem máquina'}</li>`);
   if(P.chao==='nao')lin.push('<li><b>Sem chão:</b> nada deitado nem ajoelhado</li>');
+  if(P.falha)lin.push(`<li><b>Até onde ir na série:</b> ${opLabel(PERG.find(x=>x.id==='falha'),P.falha).toLowerCase()}</li>`);
+  if(P.onde==='simples'&&(!P.pref||P.pref==='misto'))lin.push('<li><b>Academia simples:</b> liga o modo sem máquina</li>');
+  if(P.barra&&P.barra!=='?')lin.push(`<li><b>Barra de ${P.barra} kg:</b> é a carga inicial da rosca direta</li>`);
+  if(P.dicas==='sim')lin.push('<li><b>"Como fazer":</b> já aberto nos exercícios</li>');
   if(!lin.length)return `<div class="ev up"><b>Tudo certo.</b> Com as suas respostas, o treino de hoje já está do jeito que eu montaria.</div>`;
   return `<div class="ev swap"><b>O que muda com as suas respostas</b><ul class="adj">${lin.join('')}</ul>
    <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pfaplicar">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="pqclose">Agora não</button></span></div>`;
@@ -141,14 +146,15 @@ function perfilHTML(){
   h+=bloco('Perguntas principais',ESS);
   h+=bloco('Para afinar o ajuste',MAIS);
   h+=`<div class="note"><h3>Apagar o perfil</h3><p class="flag">Tira todas as respostas. O treino volta para a meta padrão de ${VMIN} a ${VMAX} séries por semana.</p>
-    <span class="actions"><button type="button" class="ghostbtn" data-act="pfzerar">Apagar respostas</button></span></div>`;
+    <span class="actions">${_pfDel?`<button type="button" class="prim" data-act="pfzerar2">Tem certeza? Apagar</button><button type="button" class="ghostbtn" data-act="pfnodel">Deixar como está</button>`
+      :`<button type="button" class="ghostbtn" data-act="pfzerar">Apagar respostas</button>`}</span></div>`;
   return h+'</section>';
 }
 // Aplica o perfil: metas de volume, filtros e exercícios a evitar.
 function pfAplicar(){
   const m=metaVol();if(!m)return;
   const P=PF(),f=F_();
-  f.maq=P.pref==='maq';f.livre=P.pref==='livre';f.chao=P.chao==='nao';
+  f.maq=P.pref==='maq';f.livre=P.pref==='livre'||(!P.pref||P.pref==='misto')&&P.onde==='simples';f.chao=P.chao==='nao';
   const v=volPlan();if(v)Object.assign(S.fix,v.prop);
   _pc={};touch();
   S.flash='<b>Plano ajustado ao seu perfil.</b> '+(v?v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries`).join('; ')+'.':'As metas já valem para os avisos da semana.');
@@ -159,7 +165,7 @@ function pfAplicar(){
 // o que foi feito, foi feito. Soma também as séries do treino que está em andamento agora.
 function feitoSemana(){
   const seg=monday(today()),t={};
-  const add=(k,n)=>{const g=GRP[k]||MUS[k];if(g)t[g]=(t[g]||0)+n};
+  const add=(k,n)=>somaVol(t,k,n);
   Object.keys(S.exlog||{}).forEach(k=>(S.exlog[k]||[]).forEach(x=>{if(x.date>=seg)add(k,(x.sets||[]).length)}));
   DAYS.forEach(d=>{const p=S.prog[d.id];if(!p||!p.start)return;
     if(S.hist.some(h=>h.d===d.id&&h.date===today()))return;      // já finalizado: está no histórico

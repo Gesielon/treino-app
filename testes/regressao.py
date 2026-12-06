@@ -123,11 +123,13 @@ with sync_playwright() as p:
     # --- séries por semana, botões + e − da última série ---
     m.evaluate("S.fix={};S.xtra={};S.volSnooze='';_pc={};S.prog={};S.view='A';render()")
     m.wait_for_timeout(300)
-    ok(m.evaluate("Math.abs(weekVol().shoulders-22.5)<.01 && Math.abs(weekVol().core-7.5)<.01"), "volume da semana calculado (2,5x cada treino)")
+    ok(m.evaluate("Math.abs(weekVol().shoulders-30)<.01 && Math.abs(weekVol().core-7.5)<.01"), "volume da semana calculado (2,5x cada treino)")
+    ok(m.evaluate("weekVol().tri > dayById('A').items.filter(it=>GRP[it.ex]==='tri').length*3*2.5"), "séries indiretas contam meia para o músculo que trabalha junto")
     ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "app avisa que o volume está fora da faixa")
     m.click("[data-act=volok]")
     m.wait_for_timeout(300)
-    ok(m.evaluate("weekVol().shoulders<=20.01 && weekVol().core>=9.99"), "Aplicar no plano traz o volume para 10–20")
+    ok(m.evaluate("weekVol().tri<=20.01 && weekVol().bi<=20.01 && weekVol().core>=9.99"), "Aplicar no plano traz o volume para a faixa")
+    ok(m.evaluate("volPlan()") is None, "o app para de sugerir quando não há mais ajuste possível")
     ok(m.locator("[data-act=volok]").count() == 0, "aviso some depois de aplicar")
     m.evaluate("S.fix={};_pc={};S.prog={};render()")
     m.wait_for_timeout(200)
@@ -173,6 +175,19 @@ with sync_playwright() as p:
     m.evaluate("S.filters={};_panel=null;render()")
     m.wait_for_timeout(200)
 
+    # --- as respostas do perfil que faltavam fazer efeito ---
+    m.evaluate("S.perfil={falha:'3',barra:'20',dicas:'sim',onde:'simples',pref:'misto'};delete S.exlog.rosca;_pc={};S.view='A';render()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("failOf('legpress',dayById('A'))") == "2-3" and m.evaluate("failOf('tricorda',dayById('A'))") == "2-3", "parar longe da falha vale para todos os exercícios")
+    ok(m.evaluate("sugW('rosca','B')") == 20, "o peso da barra vira a carga inicial da rosca direta")
+    ok(m.evaluate("(()=>{S.perfil.barra='10';return sugW('rosca','B')})()") == 10, "barra mais leve muda a carga inicial")
+    ok(m.locator(".card details.tips[open]").count() > 0, '"Como fazer" abre sozinho quando você pede')
+    m.evaluate("S.perfil.falha='0';render()")
+    m.wait_for_timeout(200)
+    ok(m.evaluate("failOf('legpress',dayById('A'))") == "2-3", "ir até a falha não passa por cima do limite do exercício")
+    m.evaluate("S.perfil={};_pc={};render()")
+    m.wait_for_timeout(200)
+
     # --- perfil de treino (engrenagem) ---
     m.evaluate("S.perfil={};S.fix={};_pc={};S.prog={};S.filters={};render()")
     m.wait_for_timeout(300)
@@ -208,6 +223,12 @@ with sync_playwright() as p:
     m.evaluate("S.perfil.anilha='1.25';render()")
     m.wait_for_timeout(200)
     ok(m.evaluate("STEP('legpress')") == 2.5, "anilha informada muda o degrau de carga")
+    m.click("[data-act=pfzerar]")
+    m.wait_for_timeout(200)
+    ok(m.locator("[data-act=pfzerar2]").count() == 1 and m.evaluate("pfPronto()"), "apagar o perfil pede confirmação")
+    m.click("[data-act=pfnodel]")
+    m.wait_for_timeout(200)
+    ok(m.evaluate("pfPronto()"), "dá para desistir de apagar")
 
     # --- séries de hoje a partir do que falta na semana (numa terça-feira) ---
     ctx2 = b.new_context(viewport={"width": 400, "height": 860})
