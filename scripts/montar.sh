@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
   cat src/topo.html
   cat src/corpo.html
   echo "<script>"
-  cat src/desenhos-base.js src/desenhos-extra.js src/personagem.js src/app.js
+  cat src/desenhos-base.js src/desenhos-extra.js src/personagem.js src/perfil.js src/app.js
   echo "</script>"
   cat src/fim.html
 } > index.html

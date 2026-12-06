@@ -158,6 +158,13 @@ EX.roscaPolia={n:'Rosca na Polia Baixa',q:'rosca direta polia baixa execução',
   b:P([106,32],[...sideBody,[[102,46],[100,70],[118,56]]],L(119,55,168,126,1.5)+C(119,55,4)),
   arr:[A(116,98,128,58,138,86)],
   t:['Em pé de frente para a polia baixa, barra ou corda nas mãos, cotovelos colados ao corpo.','Suba até perto dos ombros e desça devagar, sem balançar o tronco.','Na polia o músculo fica sob tensão o tempo todo, inclusive na descida.']};
+// Martelo na polia: mantém o antebraço quando o filtro "Só máquina" está ligado.
+EX.marteloPolia={n:'Rosca Martelo na Polia (corda)',q:'rosca martelo corda polia baixa execução',
+  eq:ER(164,0,10,143)+`<circle cx="168" cy="126" r="5" class="eq"/>`+ground,
+  a:P([106,32],[...sideBody,[[102,46],[100,70],[102,92]]],L(103,95,168,126,1.5)+R(100,90,6,10)),
+  b:P([106,32],[...sideBody,[[102,46],[100,70],[118,56]]],L(119,55,168,126,1.5)+R(116,50,6,10)),
+  arr:[A(116,98,128,58,138,86)],
+  t:['Em pé de frente para a polia baixa, corda nas mãos, palmas viradas uma para a outra.','Suba sem girar os punhos e desça devagar, cotovelos colados ao corpo.','A pegada neutra pega o antebraço junto com o bíceps, igual à rosca martelo com halteres.']};
 // ---- opções em pé, para quem não quer exercício no chão ----
 const mesaEq=ER(16,64,76,5)+ER(20,69,5,74)+ER(82,69,5,74)+ground;
 EX.flexaoMesa={n:'Flexão na Mesa (em pé)',q:'flexão inclinada na mesa execução',eq:mesaEq,

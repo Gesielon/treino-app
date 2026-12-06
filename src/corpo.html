@@ -40,6 +40,23 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
   padding-block:16px calc(175px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.gear{width:42px;height:42px;flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.gear.dot::after{content:"";position:absolute;margin:-26px 0 0 26px;width:9px;height:9px;border-radius:50%;background:var(--over);border:2px solid var(--surface)}
+.quiz .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.qn{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.qops{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.qop{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:11px;padding:12px 11px;font-size:.95rem;font-weight:600;color:var(--ink)}
+.qop .mk{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--accent);display:grid;place-items:center;font-size:.8rem;color:var(--on-accent);background:var(--surface)}
+.qop.on{border-color:var(--accent);background:var(--accent-soft)} .qop.on .mk{background:var(--accent)}
+.qop small{display:block;font-weight:500;font-size:.75rem;color:var(--muted);margin-top:1px}
+.qop.on small{color:var(--accent)}
+ul.resp{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.respb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 11px;font-size:.86rem;font-weight:600;color:var(--ink)}
+.respb small{display:block;font-weight:500;font-size:.76rem;color:var(--muted);margin-top:2px}
+.respb .chev{color:var(--muted);font-size:1.2rem;line-height:1}
+ul.vol b small{font-weight:600;font-size:.72rem;color:var(--muted)}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 h1{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;margin:0;text-transform:uppercase}
 .sub{color:var(--muted);margin:4px 0 0;font-size:.85rem}
@@ -283,6 +300,7 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 <div class="wrap">
   <div class="top snap">
     <div><h1>Treino A/B</h1><p class="sub">Corpo inteiro · 55 min · peso e repetições de cada série</p></div>
+    <button type="button" class="gear" id="bCfg" data-act="pqopen" aria-label="Meu perfil de treino"></button>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main id="content"></main>

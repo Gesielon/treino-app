@@ -2,8 +2,8 @@
 // Alternativas para quando o aparelho estiver ocupado (a 1ª da lista do cartão é a principal)
 const ALT={legpress:['hack','legpressAlto','goblet'],stiff:['flexora','legpressAlto','ponte'],
  supMaq:['supino','supHal','peck','flexao'],supinc:['supHal','supMaq','supino','peck','cruciHal'],pulley:['pulleySup','serrote','remada'],remada:['cavalinho','serrote','remCurvHal'],
- desenv:['desenvHal','arnold'],elev:['elevCabo','elevSent'],crucinv:['facepull','crucInvHal'],
- tricorda:['tripulley','triFrances','triTesta'],tripulley:['tricorda','triFrances','triTesta'],rosca:['roscaPolia','roscaAlt','roscaHal','martelo'],martelo:['roscaPolia','roscaHal','rosca','roscaAlt'],
+ desenv:['desenvHal','arnold','facepull','crucinv'],elev:['elevCabo','elevSent','facepull','crucinv'],crucinv:['facepull','crucInvHal'],
+ tricorda:['tripulley','triFrances','triTesta'],tripulley:['tricorda','triFrances','triTesta'],rosca:['roscaPolia','roscaAlt','roscaHal','martelo'],martelo:['marteloPolia','roscaHal','rosca','roscaAlt','roscaPolia'],
  abCaboPe:['abCabo','abd','elevPerna','abdChao'],abCabo:['abCaboPe','abd','elevPerna','abdChao'],agachLivre:['afundo'],barraFixa:['barraSup','barraNeg','remMochila'],
  flexao:['flexaoMesa','supHal','cruciHal'],ponte:['afundo','agachLivre','stiff'],prancha:['joelhoBarra','elevPerna','abdChao']};
 const X=(ex,sets,reps,rest)=>({ex,sets,reps,rest});
@@ -21,14 +21,14 @@ const DAYS=[
 ];
 // Grupo muscular de cada lugar do treino, e quais grupos os exercícios grandes também cansam.
 const GRP={legpress:'legs',stiff:'legs',supMaq:'chest',supinc:'chest',pulley:'back',remada:'back',desenv:'shoulders',elev:'shoulders',crucinv:'shoulders',
- tricorda:'tri',tripulley:'tri',martelo:'bi',rosca:'bi',abCaboPe:'core',roscaPolia:'bi',flexaoMesa:'chest',joelhoBarra:'core',abCabo:'core',agachLivre:'legs',barraFixa:'back',flexao:'chest',ponte:'legs',prancha:'core'};
+ tricorda:'tri',tripulley:'tri',martelo:'bi',rosca:'bi',abCaboPe:'core',roscaPolia:'bi',marteloPolia:'bi',flexaoMesa:'chest',joelhoBarra:'core',abCabo:'core',agachLivre:'legs',barraFixa:'back',flexao:'chest',ponte:'legs',prancha:'core'};
 const HITS={legpress:['legs'],stiff:['legs'],supMaq:['chest','tri','shoulders'],supinc:['chest','tri','shoulders'],pulley:['back','bi'],remada:['back','bi'],desenv:['shoulders','tri']};
 const GN={legs:'pernas',chest:'peito',back:'costas',shoulders:'ombros',tri:'tríceps',bi:'bíceps',core:'abdômen'};
 const DONOR=['core','bi','tri','shoulders'];
 const isComp=ex=>!!HITS[ex];
 // Equipamento de cada exercício e quais pedem para deitar ou ajoelhar no chão.
 const EQ={};
-'supino remada peck desenv pulley pulleySup tricorda tripulley hack legpress legpressAlto extensora flexora adutora abdutora pant cavalinho crucinv abd facepull elevCabo supMaq abCabo abCaboPe roscaPolia'
+'supino remada peck desenv pulley pulleySup tricorda tripulley hack legpress legpressAlto extensora flexora adutora abdutora pant cavalinho crucinv abd facepull elevCabo supMaq abCabo abCaboPe roscaPolia marteloPolia'
   .split(' ').forEach(k=>EQ[k]='maq');
 'elev elevSent rosca roscaAlt roscaHal martelo supinc supHal cruciHal serrote remCurvHal desenvHal arnold encolh stiff goblet afundo triFrances triTesta pantDegrau flexao prancha abdChao ponte agachLivre elevPerna remMochila barraFixa barraSup barraNeg crucInvHal flexaoMesa joelhoBarra'
   .split(' ').forEach(k=>EQ[k]='livre');
@@ -37,6 +37,7 @@ const CHAO=new Set(['flexao','prancha','abdChao','ponte','elevPerna','abCabo']);
 const FILT=[['maq','Só máquina','aparelhos e polias'],['livre','Sem máquina','halteres, barra e peso do corpo'],['chao','Sem chão','nada deitado ou ajoelhado']];
 const F_=()=>(S.filters=S.filters||{});
 function allowEx(k){const f=F_();
+  if(EVITA().has(k))return false;
   if(f.chao&&CHAO.has(k))return false;
   if(f.maq&&EQ[k]!=='maq')return false;
   if(f.livre&&EQ[k]!=='livre')return false;
@@ -51,7 +52,8 @@ const START={supMaq:30,supino:30,peck:60,remada:50,pulley:50,cavalinho:24,rosca:
 const DUMB=['elev','supinc','supHal','cruciHal','serrote','remCurvHal','desenvHal','triFrances','triTesta','roscaHal','martelo','roscaAlt','goblet','afundo','stiff','pantDegrau','rosca','arnold','elevSent','crucInvHal'];
 const PLATE=['legpress','legpressAlto','hack','supino','supMaq','desenv','cavalinho'];
 // Supino na máquina: anilhas nas laterais (2 kg). Polias e máquinas de pino: 5 kg.
-const STEP=k=>DUMB.includes(k)?1:PLATE.includes(k)?2:5;
+const STEP=k=>{const a=+((S.perfil||{}).anilha)||0;
+  return DUMB.includes(k)?1:PLATE.includes(k)?(a?Math.max(1,a*2):2):5};
 // Aumento sugerido: cerca de 5% da carga, arredondado ao degrau (no mínimo 1 degrau).
 const INC=(k,w)=>{const st=STEP(k);return Math.max(st,Math.round(w*0.05/st)*st)};
 // Exercícios só com o peso do corpo (sem campo de carga)
@@ -78,16 +80,16 @@ function estMin(d){const pl=planOf(d);let t=d.kind==='gym'?300:0;d.items.forEach
 
 // ---- estado (salvo só neste aparelho) ----
 const KEY='treino-abcd-v2';
-let S={prog:{},hist:[],exlog:{},varCount:{},order:{},debt:null,off:[],bw:[],deload:null,deloadSnooze:'',stallReset:'',win:null,wakeAt:'06:30',rem:{},lastBackup:'',firstUse:'',prot:{},fix:{},xtra:{},volSnooze:'',figStyle:'line',anim:true,sound:true,vib:true,timer:null,view:null,updatedAt:0,ver:4};
+let S={prog:{},hist:[],exlog:{},varCount:{},order:{},debt:null,off:[],bw:[],deload:null,deloadSnooze:'',stallReset:'',win:null,wakeAt:'06:30',rem:{},lastBackup:'',firstUse:'',prot:{},perfil:{},fix:{},xtra:{},volSnooze:'',figStyle:'line',anim:true,sound:true,vib:true,timer:null,view:null,updatedAt:0,ver:4};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
-S.exlog=S.exlog||{};S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};if(!S.firstUse)S.firstUse=new Date().toISOString().slice(0,10);
+S.exlog=S.exlog||{};S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{};if(!S.firstUse)S.firstUse=new Date().toISOString().slice(0,10);
 // Treinos mudaram nesta versão: descarta treino em andamento da versão antiga (histórico fica).
 if(S.ver!==4){S.prog={};S.timer=null;S.ver=4}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P_=id=>{const p=(S.prog[id]=S.prog[id]||{sets:{},vars:{},cur:0,warm:false,start:null});p.base=p.base||{};p.w=p.w||{};p.r=p.r||{};return p};
 const dayById=id=>DAYS.find(d=>d.id===id);
 function nextGym(){const h=[...S.hist].reverse().find(x=>ROT.includes(x.d));return h?ROT[(ROT.indexOf(h.d)+1)%ROT.length]:'A'}
-if(!S.view||!dayById(S.view)&&S.view!=='G'){const act=Object.keys(S.prog).find(k=>dayById(k)&&S.prog[k].start);S.view=act||nextGym()}
+if(!S.view||!dayById(S.view)&&S.view!=='G'&&S.view!=='P'){const act=Object.keys(S.prog).find(k=>dayById(k)&&S.prog[k].start);S.view=act||nextGym()}
 
 // ---- datas, feriados e dias de treino (segunda a sexta) ----
 const pISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -131,6 +133,23 @@ function computePlan(d){
   let order=[...Array(n).keys()];
   const last=S.order[d.id];
   if(last&&last.length){const pos=ex=>{const k=last.indexOf(ex);return k<0?999:k};order.sort((a,b)=>pos(d.items[a].ex)-pos(d.items[b].ex)||a-b)}
+  // Com o perfil respondido, as séries de hoje saem do que ainda falta para fechar a meta da semana.
+  if(metaVol()&&d.kind==='gym'){
+    d.items.forEach((it,k)=>{const c=cotaHoje(d,k);if(c!==null)sets[k]=c});
+    // Não passar do tempo que você disse ter: corta séries dos exercícios pequenos até caber.
+    let g2=0,cort=0;const bs=(x,k)=>sets[k];
+    while(minsCom(d,bs)>minDisp()&&g2++<24){
+      const liv=d.items.map((it,k)=>k).filter(k=>sets[k]>2),peq=liv.filter(k=>!isComp(d.items[k].ex));
+      const k=(peq.length?peq:liv).sort((a,b)=>sets[b]-sets[a])[0];
+      if(k===undefined)break;sets[k]--;cort++}
+    const sub=[],zer=[];
+    d.items.forEach((it,k)=>{const b=baseSets(d,k);
+      if(sets[k]===0)zer.push(k);else if(sets[k]!==b)sub.push([k,b,sets[k]])});
+    sub.forEach(([k,de,para])=>notes.push(`<b>${EX[exKey(d,k)].n}: ${para} série${para>1?'s':''}</b> hoje (o plano tem ${de}), para ${GN[GRP[d.items[k].ex]]} fechar a meta da semana sem passar dela.`));
+    if(cort)notes.push(`<b>Cortei ${cort} série${cort>1?'s':''}</b> para o treino caber nos ${minDisp()} minutos que você tem. O que faltar entra nos próximos dias da semana.`);
+    if(zer.length){const gps=zer.map(k=>GN[GRP[d.items[k].ex]]).filter((v,j,a)=>a.indexOf(v)===j);
+      notes.push(`<b>Meta da semana já batida:</b> ${gps.join(', ')}. ${zer.map(k=>EX[exKey(d,k)].n).join(' e ')} ${zer.length>1?'saem':'sai'} do treino de hoje; mais séries aí não fazem crescer e atrapalham a recuperação.`);
+      order=order.filter(k=>!zer.includes(k))}}
   if(d.kind==='gym'&&deloadOn()){d.items.forEach((it,k)=>{sets[k]=Math.min(2,sets[k])});notes.push(`<b>Semana leve até ${br(addD(S.deload.until,-1))}:</b> 2 séries por exercício, mesma carga, parando 2 a 3 repetições antes da falha.`)}
   const debt=d.kind==='gym'&&S.debt&&!deloadOn()?S.debt.items:[],tot={},front=[],noSlot=[],noTime=[];
   debt.forEach(x=>{tot[x.g]=(tot[x.g]||0)+x.miss});
@@ -278,7 +297,13 @@ $('tSkip').onclick=stopTimer;
 // Exercício preferido = o que você mais usou em séries feitas naquele lugar do treino (empate: o principal).
 const allOpts=d=>i=>[d.items[i].ex,...(ALT[d.items[i].ex]||[])];
 // Se o filtro não deixar nenhuma opção, usa a lista inteira (melhor fazer do que ficar sem exercício).
-const optsOf=d=>i=>{const all=allOpts(d)(i),ok=all.filter(allowEx);return ok.length?ok:all};
+// Também não deixa o mesmo exercício aparecer duas vezes no dia (dois cartões iguais).
+const optsOf=d=>i=>{const all=allOpts(d)(i),usados=new Set();
+  for(let j=0;j<i;j++)usados.add(exKey(d,j));
+  const ok=all.filter(k=>allowEx(k)&&!usados.has(k));
+  if(ok.length)return ok;
+  const livre=all.filter(k=>!usados.has(k));
+  return livre.length?livre:all};
 const slot=(d,i)=>d.id+':'+d.items[i].ex;
 function prefKey(d,i){const o=optsOf(d)(i),c=S.varCount[slot(d,i)]||{};let best=o[0];o.forEach(k=>{if((c[k]||0)>(c[best]||0))best=k});return best}
 function exKey(d,i){const p=P_(d.id),o=optsOf(d)(i);let v=p.vars[i];if(typeof v==='number')v=o[v];
@@ -324,19 +349,20 @@ function volPlan(){
   const gs={};gy.forEach(d=>d.items.forEach(it=>gs[GRP[it.ex]]=1));
   const cmp=x=>isComp(x[0].items[x[1]].ex)?1:0,moves=[];
   Object.keys(gs).forEach(g=>{let guard=0;
-    while(vol(g)>VMAX+0.01&&guard++<8){
+    const al=alvoDe(g);
+    while(vol(g)>al.max+0.01&&guard++<8){
       const c=list(g).filter(x=>bs(x[0],x[1])>2).sort((a,b)=>cmp(a)-cmp(b)||bs(b[0],b[1])-bs(a[0],a[1]))[0];
       if(!c)break;prop[fixKey(c[0],c[1])]=bs(c[0],c[1])-1}
-    while(vol(g)<VMIN-0.01&&guard++<8){
-      const c=list(g).filter(x=>bs(x[0],x[1])<5).sort((a,b)=>cmp(b)-cmp(a)||bs(a[0],a[1])-bs(b[0],b[1]))[0];
+    while(vol(g)<al.min-0.01&&guard++<8){
+      const c=list(g).filter(x=>bs(x[0],x[1])<5&&minsCom(x[0],bs)<minDisp()).sort((a,b)=>cmp(b)-cmp(a)||bs(a[0],a[1])-bs(b[0],b[1]))[0];
       if(!c)break;prop[fixKey(c[0],c[1])]=bs(c[0],c[1])+1}});
   if(!Object.keys(prop).length)return null;
   gy.forEach(d=>d.items.forEach((it,i)=>{const k=fixKey(d,i);if(prop[k]!==undefined&&prop[k]!==baseSets(d,i))moves.push({d,i,de:baseSets(d,i),para:prop[k]})}));
   if(!moves.length)return null;
   const before=weekVol(),after=weekVol(bs),txt=[];
   Object.keys(gs).forEach(g=>{if(Math.abs((before[g]||0)-(after[g]||0))<0.01)return;
-    const m=moves.filter(x=>GRP[x.d.items[x.i].ex]===g);
-    txt.push(`<b>${cap(GN[g])}:</b> ${n1(before[g])} séries por semana (${before[g]>VMAX?'acima de '+VMAX:'abaixo de '+VMIN}). `+
+    const m=moves.filter(x=>GRP[x.d.items[x.i].ex]===g),al=alvoDe(g);
+    txt.push(`<b>${cap(GN[g])}:</b> ${n1(before[g])} séries por semana (${before[g]>al.max?'acima de '+(al.meta??VMAX):'abaixo de '+(al.meta??VMIN)}). `+
       m.map(x=>`${x.para>x.de?'+':'−'}1 série em ${EX[exKey(x.d,x.i)].n} (Treino ${x.d.id})`).join(', ')+` → ${n1(after[g])}.`)});
   return {prop,moves,txt,after}
 }
@@ -434,6 +460,11 @@ function stallAdvice(n){const sem=(n/2.5).toLocaleString('pt-BR',{maximumFractio
 function advise(d,i){
   if(d.kind!=='gym')return null;
   const o=optsOf(d)(i),cur=exKey(d,i),since=daysAgo(6),others=o.filter(k=>k!==cur);
+  // Meta da semana batida neste músculo: manda para o que está mais atrasado.
+  {const m=metaVol(),g=GRP[d.items[i].ex];
+   if(m&&m[g]&&(feitoSemana()[g]||0)>=m[g]){const at=grupoAtrasado(g);
+     if(at){const c=[];GYMS().forEach(x=>x.items.forEach((it,j)=>{if(GRP[it.ex]===at)optsOf(x)(j).forEach(k=>{if(!c.includes(k))c.push(k)})}));
+       if(c.length)return {to:c.slice(0,3),why:`${cap(GN[g])} já fechou a meta da semana (${n1(feitoSemana()[g])} de ${m[g]} séries). ${cap(GN[at])} é quem está mais atrás: troque para lá hoje.`}}}}
   for(const need in NEED){
     if(TAG[cur]===need||didTag(need,since))continue;
     const c=others.filter(k=>TAG[k]===need);
@@ -543,7 +574,7 @@ function notices(view){
   return out.join('');
 }
 function dayHTML(d){
-  const p=P_(d.id),pl=planOf(d),total=d.items.length,doneN=d.items.filter((it,i)=>(p.sets[i]||0)>=pl.sets[i]).length;
+  const p=P_(d.id),pl=planOf(d),total=pl.order.length,doneN=pl.order.filter(i=>(p.sets[i]||0)>=pl.sets[i]).length;
   let h=`<section class="list"><div class="snap topframe"><div class="dayhead"><div><h2>${d.title}</h2><p>${d.kind==='gym'?'Corpo inteiro · ':'Dias sem academia · '}≈ ${estMin(d)} min · ${doneN} de ${total} feitos</p></div><span class="sess" id="sessClock"></span></div>`;
   h+=notices(d.id);
   if(d.kind==='gym')h+=`<div class="legend"><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>`;
@@ -660,10 +691,11 @@ const tabsEl=$('tabs'),content=$('content');
 function render(){
   _pc={};
   const nx=nextGym();
+  {const g=$('bCfg');if(g){g.innerHTML=ICO_G;g.classList.toggle('on',S.view==='P');g.classList.toggle('dot',!pfPronto())}}
   tabsEl.innerHTML=[...DAYS.map(d=>({id:d.id,t:d.tab,s:'≈ '+estMin(d)+' min'})),{id:'G',t:'Guia',s:'evolução'}].map(t=>`<button type="button" class="tab" role="tab" id="tab-${t.id}" data-id="${t.id}" aria-selected="${S.view===t.id}">${t.t}<small>${t.id===nx?'<span class="nx">próximo</span>':t.s}</small></button>`).join('');
-  content.innerHTML=S.view==='G'?guideHTML():dayHTML(dayById(S.view));
+  content.innerHTML=S.view==='P'?perfilHTML():S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
-  document.documentElement.classList.toggle('snapon',S.view!=='G');
+  document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
   tools();armAnim();
   tick();
 }
@@ -671,7 +703,8 @@ let armed=null;
 document.addEventListener('click',ensureAudio,{capture:true});
 // Toque fora fecha a caixa aberta.
 document.addEventListener('click',e=>{if(!_panel)return;if(e.target.closest('.fpop,[data-act=panel]'))return;_panel=null;render()});
-tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
+$('bCfg').addEventListener('click',()=>{_pq=null;S.view=S.view==='P'?(nextGym()):'P';save();render();window.scrollTo({top:0})});
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;_pq=null;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
 // Barra de baixo: som, vibração e atalho para o exercício em andamento.
 function tools(){
   const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];
@@ -713,6 +746,19 @@ content.addEventListener('click',e=>{
   if(act==='deloadno'){S.deloadSnooze=addD(today(),7);touch();render();return}
   if(act==='deloadstop'){S.deload=null;touch();render();return}
   if(act==='prot'){const t=today(),k=+b.dataset.k,a2=(S.prot[t]=S.prot[t]||[0,0,0,0]);a2[k]=a2[k]?0:1;const ks=Object.keys(S.prot).sort();if(ks.length>60)delete S.prot[ks[0]];touch();renderProt();return}
+  if(act==='pqopen'){_pq=b.dataset.id;S.view='P';save();render();window.scrollTo({top:0});return}
+  if(act==='pqclose'){_pq=null;render();window.scrollTo({top:0});return}
+  if(act==='pqset'){const id=b.dataset.id,v=b.dataset.v,p=PERG.find(x=>x.id===id);
+    if(p.multi){let cur=(S.perfil[id]||[]).slice();
+      if(v==='nada')cur=['nada'];
+      else{cur=cur.filter(x=>x!=='nada');cur.includes(v)?cur=cur.filter(x=>x!==v):cur.push(v);
+        if(p.max&&cur.length>p.max)cur=cur.slice(-p.max)}
+      S.perfil[id]=cur}
+    else{S.perfil[id]=v;const fa=essFalta();_pq=p.ess&&fa.length?fa[0].id:null}
+    _pc={};touch();render();window.scrollTo({top:0});return}
+  if(act==='pqnext'){const fa=essFalta();_pq=fa.length?fa[0].id:null;touch();render();window.scrollTo({top:0});return}
+  if(act==='pfaplicar'){pfAplicar();render();window.scrollTo({top:0});return}
+  if(act==='pfzerar'){S.perfil={};_pq=null;_pc={};touch();render();return}
   if(act==='addset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets+1);return}
   if(act==='cutset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets-1);return}
   if(act==='undoadj'){const d=dayById(S.view);if(d)setSets(d,i,baseSets(d,i));return}
@@ -752,9 +798,9 @@ content.addEventListener('change',e=>{
 });
 content.addEventListener('focusin',e=>{if(e.target.matches('input[data-act]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
 // ---- backup em arquivo (tudo fica salvo só neste celular) ----
-const SYNC=['figStyle','anim','filters','exlog','hist','varCount','order','debt','off','bw','deload','deloadSnooze','stallReset','win','wakeAt','rem','lastBackup','firstUse','prot','stallN','fix','xtra','volSnooze'];
+const SYNC=['figStyle','anim','filters','exlog','hist','varCount','order','debt','off','bw','deload','deloadSnooze','stallReset','win','wakeAt','rem','lastBackup','firstUse','prot','stallN','fix','xtra','volSnooze','perfil'];
 const pickSync=()=>{const o={};SYNC.forEach(k=>o[k]=S[k]);return o};
-function applySync(o){SYNC.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.exlog=S.exlog||{};S.hist=S.hist||[];S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{}}
+function applySync(o){SYNC.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.exlog=S.exlog||{};S.hist=S.hist||[];S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{}}
 function touch(){S.updatedAt=Date.now();save()}
 async function exportFile(){
   const data=JSON.stringify({app:'treino-abcd',v:4,exportado:new Date().toISOString(),...pickSync(),updatedAt:S.updatedAt},null,1);
@@ -773,12 +819,12 @@ document.addEventListener('change',e=>{if(e.target.id!=='importFile')return;cons
 // ---- escolha do desenho ----
 // Quadro do volume semanal: quantas séries cada músculo recebe por semana.
 function volHTML(){
-  const v=weekVol(),ks=Object.keys(v).sort((a,b)=>v[b]-v[a]),fora=ks.filter(g=>v[g]>VMAX+.01||v[g]<VMIN-.01);
+  const v=weekVol(),ks=Object.keys(v).sort((a,b)=>v[b]-v[a]),fora=ks.filter(g=>v[g]>alvoDe(g).max+.01||v[g]<alvoDe(g).min-.01),m=metaVol();
   return `<div class="note"><h3>Volume da semana</h3>
-  <p class="flag">Séries por músculo em uma semana. Para crescer, cada um pede de ${VMIN} a ${VMAX}. Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p>
-  <ul class="vol">${ks.map(g=>{const x=v[g],ok=x>=VMIN-.01&&x<=VMAX+.01;
-    return `<li><span>${cap(GN[g])}</span><b class="${ok?'ok':'no'}">${n1(x)}</b></li>`}).join('')}</ul>
-  <p class="flag">${fora.length?`Fora da faixa: ${fora.map(g=>GN[g]).join(', ')}. O app sugere o ajuste na tela do treino.`:'Tudo dentro da faixa.'} Os botões + e − da última série mudam só o treino de hoje; depois de 3 treinos seguidos, o app pergunta se quer fixar.</p></div>`;
+  <p class="flag">Séries por músculo em uma semana. ${m?'A meta de cada um vem do seu perfil.':`Para crescer, cada um pede de ${VMIN} a ${VMAX}.`} Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p>
+  <ul class="vol">${ks.map(g=>{const al=alvoDe(g),ok=x=>x>=al.min-.01&&x<=al.max+.01,x=v[g];
+    return `<li><span>${cap(GN[g])}</span><b class="${ok(x)?'ok':'no'}">${n1(x)}${al.meta?` <small>meta ${al.meta}</small>`:''}</b></li>`}).join('')}</ul>
+  <p class="flag">${m?'':'<b>Responda o seu perfil</b> (engrenagem no topo) para o app calcular a meta certa para você. '}${fora.length?`Fora da faixa: ${fora.map(g=>GN[g]).join(', ')}. O app sugere o ajuste na tela do treino.`:'Tudo dentro da faixa.'} Os botões + e − da última série mudam só o treino de hoje; depois de 3 treinos seguidos, o app pergunta se quer fixar.</p></div>`;
 }
 function figPickHTML(){const st=stNow();
   const opt=(v,n,d)=>`<button type="button" class="vbtn" data-act="figst" data-v="${v}" aria-pressed="${st===v}">${n}<small>${d}</small></button>`;

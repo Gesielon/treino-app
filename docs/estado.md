@@ -30,6 +30,10 @@ Atualizado em 06/12/2026.
 - Troca de exercício na academia: 60 s (era 90 s).
 - Botões "+" e "−" ao lado do "Feita", só na última série: "+" faz uma série extra hoje; "−" encerra o exercício com menos séries. O cartão mostra o peso sugerido, o tempo novo do treino e um link para voltar ao plano.
 - Depois de 3 treinos com série extra no mesmo exercício, o app pergunta se quer fixar no plano.
+- **Meu perfil** (engrenagem no topo): questionário de personal trainer, 6 perguntas principais em formato de quiz (uma por tela, botões grandes) e 10 para afinar. As respostas definem a meta de séries por semana de cada músculo, tiram exercícios que pioram uma dor e acertam o degrau de carga pela anilha da academia. Nada muda sozinho: a página mostra o que mudaria e só aplica no botão.
+- Séries de hoje calculadas pelo que falta na semana: o app conta as séries já feitas (segunda a domingo, incluindo o treino de casa) e distribui o que falta pelos dias de treino que restam, sem passar do tempo informado. Músculo que já bateu a meta sai do treino do dia, com explicação, e o app sugere trocar pelo músculo mais atrasado.
+- Exercício novo: Rosca Martelo na Polia (mantém o antebraço com o filtro "Só máquina").
+- Nenhum exercício repetido no mesmo dia, mesmo depois de filtros e trocas.
 - Volume da semana: o app avisa quando um músculo sai da faixa de 10 a 20 séries por semana e oferece o ajuste com o botão "Aplicar no plano" (hoje: ombros 22,5 → 20 e abdômen 7,5 → 10). Quadro com o volume de cada músculo no Guia.
 
 ## Próximas etapas
@@ -38,6 +42,8 @@ Atualizado em 06/12/2026.
 
 ## Não confirmado
 - Fluidez da animação dos desenhos com vários cartões na tela, em celular de verdade.
+- As listas de exercícios a evitar por dor (ombro, joelho, lombar, punho, cotovelo, pescoço) são as recomendações gerais mais comuns; não passaram por um fisioterapeuta.
+- O cálculo semanal foi testado com data fixa numa terça-feira; o comportamento em semanas com feriado no meio não foi conferido na prática.
 - Se o desenho da Flexão na Mesa fica claro o bastante em tela pequena (foi conferido só em captura).
 - Encaixe da rolagem com o dedo em celular de verdade (testado só com roda do mouse no navegador automático).
 - Cartão com vários avisos ao mesmo tempo (troca sugerida + último treino + ajuste de carga) em tela baixa pode passar da tela e rolar por dentro.

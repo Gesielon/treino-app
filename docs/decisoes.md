@@ -67,7 +67,14 @@
 - Nenhum exercício no chão (nem deitado, nem ajoelhado) no plano padrão.
 - Filtros de modo de execução combináveis (Recomendado / Só máquina / Sem máquina / Sem chão); "Só máquina" e "Sem máquina" juntos o app recusa. Valem na academia e em casa.
 - Botão "+" só aparece na última série. "+" acrescenta uma série só para hoje; "−" encerra o exercício com menos séries. Depois de 3 treinos repetindo o aumento, o app pergunta se quer fixar.
-- Volume alvo: 10 a 20 séries por semana para cada músculo (A e B rodam cerca de 2,5 vezes por semana cada). O app sugere o ajuste e só muda o plano com o botão "Aplicar".
+- Página "Meu perfil" na engrenagem do topo, separada do Guia: questionário de anamnese que personaliza metas, exercícios e cargas. Começa pelas 6 perguntas essenciais, em formato de quiz (uma por tela); as demais ficam em "Para afinar o ajuste". Mudança de resposta nunca altera o plano sozinha: o app mostra o que muda e espera o botão Aplicar.
+- Meta semanal por músculo vem do perfil (tempo de treino, objetivo, dias, sono, rotina, idade, prioridade), com fator menor para músculos pequenos e teto pelo que o treino comporta.
+- As séries de cada dia saem do que falta para fechar a meta da semana, respeitando o tempo informado. O que já foi feito conta, inclusive o treino de casa.
+- Músculo que bateu a meta sai do treino do dia; o app manda para o músculo mais atrasado e, se nenhum estiver atrasado, para o mais longe da meta.
+- Recuperar atraso: até +2 séries por treino, dentro do tempo disponível; o resto fica para o próximo.
+- Abdômen fica com 4 séries no Treino B (não entra no Treino A).
+- Com o filtro "Só máquina" tudo vira máquina, inclusive a rosca martelo (virou Rosca Martelo na Polia).
+- Volume alvo sem perfil: 10 a 20 séries por semana para cada músculo (A e B rodam cerca de 2,5 vezes por semana cada). O app sugere o ajuste e só muda o plano com o botão "Aplicar".
 
 ## Alimentação
 - Dieta simples e barata, sem whey. Lanche pré-treino: 1–2 bananas.

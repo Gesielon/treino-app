@@ -7,7 +7,7 @@ const MUS={};
  ['chest','supMaq supino supHal supinc peck cruciHal flexao flexaoMesa'],
  ['back','pulley pulleySup serrote remada cavalinho remCurvHal barraFixa barraSup barraNeg remMochila'],
  ['shoulders','desenv desenvHal arnold elev elevCabo elevSent crucinv facepull crucInvHal encolh'],
- ['bi','rosca roscaAlt roscaHal martelo roscaPolia'],['tri','tricorda tripulley triFrances triTesta'],
+ ['bi','rosca roscaAlt roscaHal martelo roscaPolia marteloPolia'],['tri','tricorda tripulley triFrances triTesta'],
  ['core','abd abCabo abCaboPe abdChao elevPerna prancha joelhoBarra']].forEach(([g,ks])=>ks.split(' ').forEach(k=>MUS[k]=g));
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function classify(pose){
