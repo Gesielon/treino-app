@@ -35,8 +35,12 @@
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent}
 button,input,select,label,a,summary{touch-action:manipulation}
-/* Cartões fora da tela não são desenhados até chegar perto: rolagem mais leve */
-.card{content-visibility:auto;contain-intrinsic-size:auto 620px}
+/* Encaixe: ao rolar, a tela para sempre no início de um quadro (topo, cada exercício, escolha, fim).
+   --tabsh e --barh são medidos pelo app (altura das abas e da barra de baixo). */
+html.snapon{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--tabsh,62px) + env(safe-area-inset-top,0px));scroll-padding-bottom:var(--barh,120px)}
+.snap{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+html.snapon body{padding-bottom:calc(100vh - var(--barh,120px))}
+html.snapon .card,html.snapon .pick{max-height:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
 .timer{contain:layout paint;transform:translateZ(0)}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -66,7 +70,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .list{display:flex;flex-direction:column;gap:10px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;flex:none}
+.topframe{display:flex;flex-direction:column;gap:14px}
 .card.cur{border:2px solid var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .card.done{background:transparent}
 .card.done h3{color:var(--done);text-decoration:line-through;text-decoration-thickness:2px}
@@ -135,6 +140,10 @@ details.tips ul{margin-top:6px}
 .row{padding:5px;border-radius:10px;border:1px solid transparent}
 .row.next{border-color:var(--accent);background:var(--accent-soft)}
 .row.ok{opacity:.8}
+.sethead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sethead b{font-family:var(--display);font-size:1.15rem;text-transform:uppercase}
+.setsum{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rhead.bw{grid-template-columns:22px minmax(0,1fr) 52px}
 .sn{font-weight:700;font-size:.85rem;color:var(--muted);text-align:center}
 .stp{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden;min-width:0}
 .stp button{border:0;background:var(--bg);width:26px;flex:none;font-size:1.15rem;font-weight:700;color:var(--accent)}
@@ -174,24 +183,34 @@ a.prim{text-decoration:none;display:inline-block}
 .figrow .fig{max-width:220px;justify-self:center}
 .bigt{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent);min-width:3.3ch;text-align:right}
 .bigt.idle{color:var(--ghost)} .bigt.over{color:var(--over)}
-.pick{scroll-margin-top:70px;border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.pick{flex:none;border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 .pickhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pickhead b{font-family:var(--display);font-size:1.3rem;text-transform:uppercase}
 .pickhead .bigt{font-size:2.8rem}
 .pickrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pcard{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:22px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pcard{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.pmain{border:0;background:none;padding:22px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+.flip{border:0;border-top:1px solid var(--line);background:var(--surface);min-height:44px;font-size:.74rem;font-weight:700;color:var(--accent);padding:4px 2px;line-height:1.15}
+.flip small{display:block;font-weight:600;color:var(--muted);font-size:.66rem}
+@media (prefers-reduced-motion: no-preference){.pcard.flipped{animation:flipin .35s ease-out}@keyframes flipin{from{transform:perspective(600px) rotateY(90deg)}to{transform:none}}}
 .pcard .fig{max-width:100%}
 .pcard .ord{position:absolute;top:6px;left:8px;font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--muted)}
 .pcard .pn{font-size:.78rem;font-weight:700;text-align:center;line-height:1.2;text-wrap:balance}
 .pcard .pr{font-size:.66rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
-.pcard.best{border:3px solid var(--accent);background:var(--accent-soft)} .pcard.best .ord{color:var(--accent)}
+.pcard.best{border:3px solid var(--accent);background:var(--accent-soft)} .pcard.best .flip{background:var(--accent-soft);border-top-color:var(--accent)} .pcard.best .ord{color:var(--accent)}
 .cfig .fl2{color:#3d3d3d}
 .figopts{display:flex;flex-wrap:wrap;gap:12px}
 .figopts .flag{display:block;margin-bottom:4px;font-weight:600}
 .figprev{max-width:220px;margin-top:8px}
 /* cronômetro */
-.trem{max-width:720px;margin:0 auto 6px;font-size:.8rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em}
+.tool{max-width:720px;margin:0 auto 6px;display:flex;align-items:center;gap:6px}
+.trem{flex:1;min-width:0;font-size:.8rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trem.late{color:var(--over)}
+.tb{flex:none;min-width:48px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 5px;color:var(--accent)}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb small{font-size:.6rem;font-weight:700;line-height:1;color:var(--ink);white-space:nowrap}
+.tb.off{color:var(--muted)} .tb.off small{color:var(--muted)} .tb .x{display:none} .tb.off .x{display:inline}
+.tb.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)} .tb.go small{color:var(--on-accent)}
 .pill.plus{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .pill.minus{background:var(--over-soft);color:var(--over);border-color:transparent}
 ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
@@ -229,16 +248,19 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
 
 <div class="wrap">
-  <div class="top">
+  <div class="top snap">
     <div><h1>Treino A/B</h1><p class="sub">Corpo inteiro · 55 min · peso e repetições de cada série</p></div>
-    <button class="ghostbtn" id="soundBtn" type="button">Som: ligado</button>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main id="content"></main>
 </div>
 
 <div class="timer idle" id="timer" aria-live="polite">
-  <div class="trem" id="tRem"></div>
+  <div class="tool"><div class="trem" id="tRem"></div>
+    <button type="button" class="tb go" id="bGo" hidden aria-label="Ir até o exercício em andamento"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><small>Ir ao atual</small></button>
+    <button type="button" class="tb" id="bSound" aria-pressed="true" aria-label="Som do alarme do descanso"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg><small>Som</small></button>
+    <button type="button" class="tb" id="bVib" aria-pressed="true" aria-label="Vibração do alarme do descanso"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/><path class="x" d="M3 3l18 18"/></svg><small>Vibrar</small></button>
+  </div>
   <div class="tin">
     <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub">Terminou uma série? Toque nela para o descanso começar.</div><div class="tbar"><i id="tBar"></i></div></div>
     <div class="tbig" id="tBig">--:--</div>
@@ -733,7 +755,7 @@ function estMin(d){const pl=planOf(d);let t=d.kind==='gym'?300:0;d.items.forEach
 
 // ---- estado (salvo só neste aparelho) ----
 const KEY='treino-abcd-v2';
-let S={prog:{},hist:[],exlog:{},varCount:{},order:{},debt:null,off:[],bw:[],deload:null,deloadSnooze:'',stallReset:'',win:null,wakeAt:'06:30',rem:{},lastBackup:'',firstUse:'',prot:{},figStyle:'chibi',outfit:'calca',sound:true,timer:null,view:null,updatedAt:0,ver:4};
+let S={prog:{},hist:[],exlog:{},varCount:{},order:{},debt:null,off:[],bw:[],deload:null,deloadSnooze:'',stallReset:'',win:null,wakeAt:'06:30',rem:{},lastBackup:'',firstUse:'',prot:{},figStyle:'chibi',outfit:'calca',sound:true,vib:true,timer:null,view:null,updatedAt:0,ver:4};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
 S.exlog=S.exlog||{};S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};if(!S.firstUse)S.firstUse=new Date().toISOString().slice(0,10);
 // Treinos mudaram nesta versão: descarta treino em andamento da versão antiga (histórico fica).
@@ -874,7 +896,7 @@ function logExercise(d,i){
 let ac=null,wl=null;
 function ensureAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(){
-  try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
+  try{S.vib!==false&&navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
   if(!S.sound||!ac)return;
   try{[0,.28,.56].forEach((o,k)=>{const os=ac.createOscillator(),g=ac.createGain();os.type='square';os.frequency.value=k===2?1320:880;
     g.gain.setValueAtTime(.0001,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+o+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+o+.22);
@@ -931,7 +953,7 @@ function exKey(d,i){const p=P_(d.id),o=optsOf(d)(i);let v=p.vars[i];if(typeof v=
 function countVar(d,i,delta){const sl=slot(d,i),k=exKey(d,i),c=(S.varCount[sl]=S.varCount[sl]||{});c[k]=Math.max(0,(c[k]||0)+delta)}
 function tapSet(d,i,s){
   const p=P_(d.id),it=itemOf(d,i),n=p.sets[i]||0;
-  if(s<n){for(let q=s;q<n;q++)countVar(d,i,-1);if(n>=it.sets&&p.seq)p.seq=p.seq.filter(x=>x!==i);p.sets[i]=s;p.cur=i;stopTimer();save();render();return}
+  if(s<n){for(let q=s;q<n;q++)countVar(d,i,-1);if(n>=it.sets&&p.seq)p.seq=p.seq.filter(x=>x!==i);p.sets[i]=s;p.cur=i;p.awaitPick=false;stopTimer();save();render();scrollToEl('ex-'+i);return}
   if(s!==n)return;
   startSession(d);
   p.sets[i]=n+1;p.cur=i;p.awaitPick=false;countVar(d,i,1);
@@ -940,11 +962,13 @@ function tapSet(d,i,s){
     logExercise(d,i);(p.seq=p.seq||[]).includes(i)||p.seq.push(i);
     const pl=planOf(d),ord=pl.order,ps=ord.indexOf(i);
     let j=-1;for(let k=1;k<=ord.length;k++){const c=ord[(ps+k)%ord.length];if((p.sets[c]||0)<pl.sets[c]){j=c;break}}
-    if(j>=0){const rk=rankNext(d);j=rk.length?rk[0]:j;p.cur=j;p.awaitPick=true;startTimer(TRANS[d.kind],'Troca de exercício','Recomendado: '+EX[exKey(d,j)].n)}
+    // Só falta um exercício: não há o que escolher, vai direto para ele.
+    if(j>=0){const rk=rankNext(d);j=rk.length?rk[0]:j;p.cur=j;p.awaitPick=rk.length>1;startTimer(TRANS[d.kind],'Troca de exercício',(p.awaitPick?'Recomendado: ':'Último: ')+EX[exKey(d,j)].n)}
     else{p.cur=-1;p.awaitPick=false;stopTimer()}
   }
   save();render();
-  if(n+1>=it.sets&&p.cur>=0)scrollToEl('pickBox');
+  // Mantém na tela o exercício que você está fazendo (o redesenho não pode pular para outro cartão).
+  scrollToEl(p.awaitPick?'pickBox':p.cur>=0?'ex-'+p.cur:'finishBox');
 }
 // ---- próximos exercícios recomendados (1°, 2°, 3°) ----
 // Prioridade: séries de compensação > grande antes do pequeno do mesmo músculo > não repetir o músculo que acabou de trabalhar > sua ordem de costume.
@@ -960,13 +984,23 @@ function rankNext(d){
     return s-pl.order.indexOf(i)};
   return left.map(i=>[i,score(i)]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
 }
+// Ordem para virar o cartão: o preferido primeiro, depois os mais usados por você; empate segue a lista de alternativas.
+function flipOrder(d,i){const o=optsOf(d)(i),c=S.varCount[slot(d,i)]||{},pf=prefKey(d,i);
+  return o.map((k,j)=>[k,(k===pf?1e9:0)+(c[k]||0)*100-j]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function pcardHTML(d,i,k){const p=P_(d.id),key=exKey(d,i),fo=flipOrder(d,i),pos=fo.indexOf(key),canFlip=fo.length>1&&!(p.sets[i]||0);
+  return `<div class="pcard${k===0?' best':''}" id="pc-${i}"><button type="button" class="pmain" data-act="pick" data-i="${i}" aria-label="Fazer agora: ${EX[key].n}"><span class="ord">${k+1}°</span>${figSVG(key,false)}<span class="pn">${EX[key].n}</span>${k===0?'<span class="pr">mais recomendado</span>':''}</button>${canFlip?`<button type="button" class="flip" data-act="flip" data-i="${i}" aria-label="Aparelho ocupado: mostrar a opção ${(pos+1)%fo.length+1} de ${fo.length}">↻ Outra opção <small>${pos+1}/${fo.length}</small></button>`:''}</div>`}
 function pickHTML(d){
-  const p=P_(d.id);if(!p.awaitPick)return '';const r=rankNext(d).slice(0,3);if(!r.length)return '';
-  return `<div class="pick" id="pickBox"><div class="pickhead"><b>${r.length>1?'Escolha o próximo':'Último exercício'}</b><span class="bigt" id="bigT"></span></div>
-  <div class="pickrow">${r.map((i,k)=>`<button type="button" class="pcard${k===0?' best':''}" data-act="pick" data-i="${i}"><span class="ord">${k+1}°</span>${figSVG(exKey(d,i),false)}<span class="pn">${EX[exKey(d,i)].n}</span>${k===0?'<span class="pr">mais recomendado</span>':''}</button>`).join('')}</div></div>`;
+  const p=P_(d.id);if(!p.awaitPick)return '';const r=rankNext(d).slice(0,3);if(r.length<2)return '';
+  return `<div class="pick snap" id="pickBox"><div class="pickhead"><b>Escolha o próximo</b><span class="bigt" id="bigT"></span></div>
+  <div class="pickrow">${r.map((i,k)=>pcardHTML(d,i,k)).join('')}</div><p class="flag">Aparelho ocupado? Toque em ↻ para ver a próxima opção daquele exercício.</p></div>`;
 }
+function flipCard(d,i){const p=P_(d.id);if(p.sets[i])return;const fo=flipOrder(d,i),nx=fo[(fo.indexOf(exKey(d,i))+1)%fo.length];
+  p.vars[i]=nx;delete p.w[i];save();
+  const k=rankNext(d).slice(0,3).indexOf(i),el=$('pc-'+i);if(el&&k>=0){el.outerHTML=pcardHTML(d,i,k);const n=$('pc-'+i);n&&n.classList.add('flipped')}
+  const c=$('ex-'+i);if(c)c.outerHTML=card(d,i);
+  if(S.timer&&k===0){S.timer.sub='Recomendado: '+EX[nx].n;save();tick()}}
 // Rola até o elemento depois que a tela termina de se desenhar (os cartões fora da tela só são desenhados ao chegar perto).
-function scrollToEl(id){let k=0;const go=()=>{const el=$(id);if(!el)return;el.scrollIntoView({block:'start'});if(++k<4)requestAnimationFrame(go)};requestAnimationFrame(go)}
+function scrollToEl(id,smooth){let k=0;const go=()=>{const el=$(id);if(!el)return;el.scrollIntoView({block:'start',behavior:smooth&&!k&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});if(!smooth&&++k<4)requestAnimationFrame(go)};requestAnimationFrame(go)}
 function renderCard(d,i){const el=$('ex-'+i);if(el){el.outerHTML=card(d,i);delete _t['bigTtextContent'];delete _t['bigTclassName']}else render()}
 // Ao finalizar: guarda a ordem que você fez e o que ficou faltando (para compensar no próximo treino).
 // Fecha o treino. Gym: com menos de 1/3 das séries feitas, o treino não conta e o próximo é o mesmo.
@@ -1037,7 +1071,7 @@ function card(d,i){
   const p=P_(d.id),it=itemOf(d,i),n=p.sets[i]||0,done=n>=it.sets,cur=p.cur===i&&!done,key=exKey(d,i),pref=prefKey(d,i),e=EX[key],pos=planOf(d).order.indexOf(i)+1,extra=it.sets-d.items[i].sets;
   const opts=[it.ex,...(ALT[it.ex]||[])],bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps);
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
-  let h=`<article class="card${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
+  let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
   h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span></div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
@@ -1053,9 +1087,12 @@ function card(d,i){
     if(w0!==''&&(r0>=mx+3||r0<=mn-3)){const up=r0>=mx+3,nw=estW(key,+w0,r0,up?(mn+mx)/2:mn+1),cur=wAt(p,i,n,key,d.id);
       if(+cur!==nw)h+=`<div class="ev ${up?'up':'down'}"><b>${up?'⬆ Repetições demais':'⬇ Poucas repetições'}</b> na série ${n} (${r0}; faixa ${mn}–${mx}). Na próxima série, tente cerca de ${kg(nw)} kg. <button type="button" class="linkbtn" data-act="usew" data-i="${i}" data-s="${n}" data-w="${nw}">Usar ${kg(nw)} kg</button></div>`}}
   if(last)h+=`<div class="ev ${last.ev.dir}"><b>${DIR[last.ev.dir][0]} Último (${br(last.date)}${last.day!==d.id?`, no Treino ${last.day==='H'?'em casa':last.day}`:''}):</b> ${last.sets.map(s=>(bw?'':kg(s.w)+'×')+s.r).join(' · ')}<br>${last.ev.msg}</div>`;
-  h+=`<div class="rows"><div class="rhead"><span></span>${bw?'':'<span>Peso (kg)</span>'}<span>${sec?'Tempo':'Repetições'}</span><span></span></div>`;
-  for(let s=0;s<it.sets;s++){
-    const ok=s<n,nx=s===n,w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
+  // Uma série por vez: só a próxima fica na tela; as feitas viram um resumo.
+  h+=`<div class="rows"><div class="sethead"><b>Série ${n+1} de ${it.sets}</b>${n?`<button type="button" class="linkbtn" data-act="set" data-i="${i}" data-s="${n-1}">Desfazer série ${n}</button>`:''}</div>`;
+  if(n)h+=`<div class="setsum">Feitas: ${Array.from({length:n},(_,s)=>(bw?'':kg(wAt(p,i,s,key,d.id))+' kg × ')+(p.r[i]?.[s]??mn)+(sec?' s':'')).join(' · ')}</div>`;
+  h+=`<div class="rhead${bw?' bw':''}"><span></span>${bw?'':'<span>Peso (kg)</span>'}<span>${sec?'Tempo':'Repetições'}</span><span></span></div>`;
+  for(let s=n;s<=n;s++){
+    const ok=false,nx=true,w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
     h+=`<div class="row${ok?' ok':nx?' next':''}${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" ${!ok&&!nx?'disabled':''} aria-label="${ok?'Série '+(s+1)+' feita. Toque para desfazer':'Marcar série '+(s+1)+' como feita'}">${ok?'✓':nx?'Feita':'·'}</button></div>`;
   }
   h+=`</div><details class="tips"><summary>Como fazer</summary><ul>${e.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="flag">${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a></details>`;
@@ -1087,15 +1124,16 @@ function notices(view){
 }
 function dayHTML(d){
   const p=P_(d.id),pl=planOf(d),total=d.items.length,doneN=d.items.filter((it,i)=>(p.sets[i]||0)>=pl.sets[i]).length;
-  let h=`<section class="list"><div class="dayhead"><div><h2>${d.title}</h2><p>${d.kind==='gym'?'Corpo inteiro · ':'Dias sem academia · '}≈ ${estMin(d)} min · ${doneN} de ${total} feitos</p></div><span class="sess" id="sessClock"></span></div>`;
+  let h=`<section class="list"><div class="snap topframe"><div class="dayhead"><div><h2>${d.title}</h2><p>${d.kind==='gym'?'Corpo inteiro · ':'Dias sem academia · '}≈ ${estMin(d)} min · ${doneN} de ${total} feitos</p></div><span class="sess" id="sessClock"></span></div>`;
   h+=notices(d.id);
   if(d.kind==='gym')h+=`<div class="legend"><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>`;
   if(d.kind==='gym')h+=`<div class="warm${p.warm?' ok':''}"><span><b>Aquecimento · 5 min</b><br>Bike ou esteira leve + 1 série leve do 1º exercício.</span>${p.warm?'<span class="badge ok">✓ Feito</span>':`<span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button></span>`}</div>`;
   if(pl.notes.length)h+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  h+='</div>';
   {const lastJ=(p.seq||[]).length?p.seq[p.seq.length-1]:null,ph=pickHTML(d);let put_=false;
-   pl.order.forEach(i=>{h+=card(d,i);if(i===lastJ&&ph){h+=ph;put_=true}});if(ph&&!put_)h=h.replace('<div class="legend">',ph+'<div class="legend">')}
-  if(doneN===total)h+=`<div class="finish"><b>Treino concluído</b><span>Toque em finalizar para o app sugerir o próximo treino.</span><button type="button" class="prim" data-act="finish">Finalizar treino</button></div>`;
-  else h+=`<div class="actions"><button type="button" class="ghostbtn" data-act="finish">Finalizar mesmo incompleto</button><button type="button" class="ghostbtn" data-act="reset" id="resetBtn">Zerar este treino</button></div>`;
+   pl.order.forEach(i=>{h+=card(d,i);if(i===lastJ&&ph){h+=ph;put_=true}});if(ph&&!put_)h=h.replace('<article','PH_'+'<article').replace('PH_',ph)}
+  if(doneN===total)h+=`<div class="finish snap" id="finishBox"><b>Treino concluído</b><span>Toque em finalizar para o app sugerir o próximo treino.</span><button type="button" class="prim" data-act="finish">Finalizar treino</button></div>`;
+  else h+=`<div class="actions snap" id="finishBox"><button type="button" class="ghostbtn" data-act="finish">Finalizar mesmo incompleto</button><button type="button" class="ghostbtn" data-act="reset" id="resetBtn">Zerar este treino</button></div>`;
   return h+'</section>';
 }
 function evoHTML(){
@@ -1195,19 +1233,34 @@ function guideHTML(){
 }
 
 const tabsEl=$('tabs'),content=$('content');
+// Mede as abas e a barra de baixo: o encaixe da rolagem desconta essas alturas para o cartão caber inteiro.
+{const rs=document.documentElement.style,m=()=>{rs.setProperty('--tabsh',$('tabs').offsetHeight+'px');rs.setProperty('--barh',$('timer').offsetHeight+'px')};
+ m();if(window.ResizeObserver){const ro=new ResizeObserver(m);ro.observe($('tabs'));ro.observe($('timer'))}else addEventListener('resize',m)}
 function render(){
   _pc={};
   const nx=nextGym();
   tabsEl.innerHTML=[...DAYS.map(d=>({id:d.id,t:d.tab,s:'≈ '+estMin(d)+' min'})),{id:'G',t:'Guia',s:'evolução'}].map(t=>`<button type="button" class="tab" role="tab" id="tab-${t.id}" data-id="${t.id}" aria-selected="${S.view===t.id}">${t.t}<small>${t.id===nx?'<span class="nx">próximo</span>':t.s}</small></button>`).join('');
   content.innerHTML=S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
-  $('soundBtn').textContent='Som: '+(S.sound?'ligado':'desligado');
+  document.documentElement.classList.toggle('snapon',S.view!=='G');
+  tools();
   tick();
 }
 let armed=null;
 document.addEventListener('click',ensureAudio,{capture:true});
 tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
-$('soundBtn').onclick=()=>{S.sound=!S.sound;save();render()};
+// Barra de baixo: som, vibração e atalho para o exercício em andamento.
+function tools(){
+  const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];
+  sb.setAttribute('aria-pressed',!!S.sound);sb.classList.toggle('off',!S.sound);sb.querySelector('small').textContent=S.sound?'Som':'Sem som';
+  vb.setAttribute('aria-pressed',S.vib!==false);vb.classList.toggle('off',S.vib===false);vb.querySelector('small').textContent=S.vib!==false?'Vibrar':'Sem vibrar';
+  gb.hidden=!goTarget();
+}
+function goTarget(){const d=dayById(S.view);if(!d)return null;const p=S.prog[d.id];if(!p||!p.start)return null;
+  if(p.awaitPick&&$('pickBox'))return 'pickBox';return p.cur>=0&&$('ex-'+p.cur)?'ex-'+p.cur:null}
+$('bSound').onclick=()=>{S.sound=!S.sound;save();tools();if(S.sound){ensureAudio()}};
+$('bVib').onclick=()=>{S.vib=S.vib===false;save();tools();if(S.vib)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}};
+$('bGo').onclick=()=>{const t=goTarget();if(t)scrollToEl(t,true)};
 
 function setVal(d,act,i,s,v){
   const p=P_(d.id);
@@ -1245,6 +1298,7 @@ content.addEventListener('click',e=>{
   if(act==='swap'){P_(d.id).vars[i]=b.dataset.k;delete P_(d.id).w[i];save();renderCard(d,i);return}
   if(act==='usew'){const p=P_(d.id);p.w[i]=p.w[i]||{};p.w[i][s]=+b.dataset.w;save();renderCard(d,i);return}
   if(act==='set')tapSet(d,i,s);
+  else if(act==='flip')flipCard(d,i);
   else if(act==='cur'||act==='pick'){const p=P_(d.id);p.cur=i;p.awaitPick=false;save();render();scrollToEl('ex-'+i)}
   else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render()}
   else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render()}
