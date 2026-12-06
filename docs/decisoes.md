@@ -51,6 +51,9 @@
 - Uma série por vez no cartão; as feitas aparecem em resumo numa linha.
 - Falta só um exercício: o app vai direto para ele.
 - Painel dos próximos: cada cartão vira para a próxima alternativa (preferido primeiro, depois as mais usadas).
+- Fim do descanso: a tela volta sozinha ao exercício já começado (1+ série feita).
+- Na escolha do próximo, o sugerido aparece como "Recomendado".
+- Tela baixa: o desenho encolhe para o cartão caber inteiro.
 - Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.
 - Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
 - Nenhuma foto de pessoa real vai para o app.

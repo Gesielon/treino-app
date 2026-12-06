@@ -36,6 +36,7 @@ with sync_playwright() as p:
         m.click(f'#ex-0 button.chk[data-s="{s}"]')
     m.wait_for_timeout(500)
     ok(m.evaluate("!!document.getElementById('pickBox')"), "painel dos próximos 3 aparece")
+    ok(m.evaluate("!!document.querySelector('.card .badge.ok')&&!document.querySelector('.badge.now')"), "recomendado não aparece como 'fazendo agora'")
     ok(m.evaluate("(S.exlog.legpress||[]).length") == 1, "exercício gravado no histórico")
     i = m.evaluate("+document.querySelector('.pcard.best .flip').dataset.i")
     antes = m.evaluate(f"exKey(dayById('A'),{i})")
@@ -66,6 +67,23 @@ with sync_playwright() as p:
     # cartões cabem na tela
     livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
     ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), "cada cartão cabe inteiro na tela")
+
+    # fim do descanso: volta sozinho ao exercício já começado
+    m.evaluate(f"(()=>{{const d=dayById('A');tapSet(d,{i},P_('A').sets[{i}]||0)}})()")
+    m.wait_for_timeout(300)
+    m.evaluate("scrollTo(0,0)")
+    m.wait_for_timeout(400)
+    m.evaluate("S.timer.end=Date.now()-1000;tick()")
+    m.wait_for_timeout(900)
+    ok(abs(m.evaluate(f"document.getElementById('ex-{i}').getBoundingClientRect().top-document.getElementById('tabs').getBoundingClientRect().bottom")) < 8, "fim do descanso volta ao exercício")
+
+    # celular menor: cartões continuam cabendo
+    for w, h in ((360, 740), (375, 667)):
+        m.set_viewport_size({"width": w, "height": h})
+        m.wait_for_timeout(400)
+        livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
+        ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), f"cartões cabem em {w}x{h}")
+    m.set_viewport_size({"width": 400, "height": 860})
 
     # regra de 1/3: só 3 de 21 séries -> não conta
     m.click("[data-act=finish]")

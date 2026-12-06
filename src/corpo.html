@@ -25,6 +25,8 @@ button,input,select,label,a,summary{touch-action:manipulation}
    --tabsh e --barh são medidos pelo app (altura das abas e da barra de baixo). */
 html.snapon{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--tabsh,62px) + env(safe-area-inset-top,0px));scroll-padding-bottom:var(--barh,120px)}
 .snap{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+/* Tela baixa: o desenho encolhe para o cartão caber inteiro (o resto do cartão ocupa uns 400 px). */
+html.snapon .card .fig{max-height:max(90px,calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 400px))}
 html.snapon body{padding-bottom:calc(100vh - var(--barh,120px))}
 html.snapon .card,html.snapon .pick{max-height:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
 .timer{contain:layout paint;transform:translateZ(0)}
@@ -190,7 +192,7 @@ a.prim{text-decoration:none;display:inline-block}
 .figprev{max-width:220px;margin-top:8px}
 /* cronômetro */
 .tool{max-width:720px;margin:0 auto 6px;display:flex;align-items:center;gap:6px}
-.trem{flex:1;min-width:0;font-size:.8rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trem{flex:1;min-width:0;font-size:.8rem;font-weight:700;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .trem.late{color:var(--over)}
 .tb{flex:none;min-width:48px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 5px;color:var(--accent)}
 .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

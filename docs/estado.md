@@ -14,6 +14,9 @@ Atualizado em 06/12/2026.
 - Falta só um exercício: abre direto, sem painel de escolha.
 - Painel dos 3 próximos: botão "↻ Outra opção" vira o cartão para a próxima alternativa (preferido primeiro, depois as mais usadas).
 - Rolagem encaixa um quadro por vez (topo, cada exercício, escolha, fim).
+- Na escolha, o exercício sugerido mostra "Recomendado" (não "Fazendo agora").
+- Fim do descanso: volta sozinho ao exercício já começado (com 1+ série feita).
+- Tela baixa: o desenho encolhe para o cartão caber (testado em 360×740 e 375×667).
 - Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
 
 ## Próximas etapas
@@ -22,7 +25,7 @@ Atualizado em 06/12/2026.
 
 ## Não confirmado
 - Encaixe da rolagem com o dedo em celular de verdade (testado só com roda do mouse no navegador automático).
-- Em telas mais baixas que ~800 px, o cartão do exercício pode não caber inteiro; aí ele rola por dentro.
+- Cartão com vários avisos ao mesmo tempo (troca sugerida + último treino + ajuste de carga) em tela baixa pode passar da tela e rolar por dentro.
 - Fluidez da rolagem e do desenho animado em celular de verdade (só testado em navegador automático).
 - Se a Google Agenda do celular aceita mudar a notificação para "no horário do evento" no lembrete criado pelo link.
 - Em celulares bem estreitos (360 px), peso com vírgula e 3 dígitos (ex.: 142,5) pode ficar apertado no campo.

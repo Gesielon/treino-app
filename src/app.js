@@ -244,7 +244,11 @@ function tick(){
   const rem=(t.end-Date.now())/1000;
   if(rem>0){put('timer','timer','className');put('tLabel',t.label);put('tSub',t.sub);put('tBig',fmt(Math.ceil(rem)));
     const tf='scaleX('+Math.min(1,Math.max(0,1-rem/t.dur)).toFixed(3)+')';if(_t.bar!==tf){_t.bar=tf;$('tBar').style.transform=tf}put('tSkip','Pular')}
-  else{if(!t.beeped){t.beeped=true;save();beep()}
+  else{if(!t.beeped){t.beeped=true;save();beep();
+      // Acabou o descanso entre séries: se você está noutro ponto da tela, volta ao exercício já começado.
+      const d=dayById(S.view),p=d&&S.prog[d.id],a=document.activeElement;
+      if(p&&!p.awaitPick&&p.cur>=0&&(p.sets[p.cur]||0)>=1&&!(a&&a.matches&&a.matches('input,select'))){const el=$('ex-'+p.cur);
+        if(el&&Math.abs(el.getBoundingClientRect().top-$('tabs').getBoundingClientRect().bottom)>8)scrollToEl('ex-'+p.cur,true)}}
     put('timer','timer over','className');put('tLabel','Passou do descanso');put('tSub',t.sub);put('tBig','+'+fmt(-rem));if(_t.bar!=='scaleX(1)'){_t.bar='scaleX(1)';$('tBar').style.transform='scaleX(1)'}put('tSkip','Parar')}
 }
 setInterval(()=>{if(document.visibilityState==='visible')tick()},250);
@@ -375,10 +379,10 @@ function stepper(act,i,s,val,unit,lbl){
   return `<div class="stp" role="group" aria-label="${lbl}"><button type="button" data-act="${act}-" data-i="${i}" data-s="${s}" aria-label="Diminuir ${lbl}">−</button><input type="text" inputmode="decimal" id="${act}-${i}-${s}" data-act="${act}" data-i="${i}" data-s="${s}" value="${kg(val)}" aria-label="${lbl}"><span class="u">${unit}</span><button type="button" data-act="${act}+" data-i="${i}" data-s="${s}" aria-label="Aumentar ${lbl}">+</button></div>`;
 }
 function card(d,i){
-  const p=P_(d.id),it=itemOf(d,i),n=p.sets[i]||0,done=n>=it.sets,cur=p.cur===i&&!done,key=exKey(d,i),pref=prefKey(d,i),e=EX[key],pos=planOf(d).order.indexOf(i)+1,extra=it.sets-d.items[i].sets;
+  const p=P_(d.id),it=itemOf(d,i),n=p.sets[i]||0,done=n>=it.sets,cur=p.cur===i&&!done&&!p.awaitPick,rec=p.cur===i&&!done&&p.awaitPick,key=exKey(d,i),pref=prefKey(d,i),e=EX[key],pos=planOf(d).order.indexOf(i)+1,extra=it.sets-d.items[i].sets;
   const opts=[it.ex,...(ALT[it.ex]||[])],bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps);
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
-  let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
+  let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
   h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span></div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
@@ -386,7 +390,7 @@ function card(d,i){
     h+=`<div class="crow"><button type="button" class="linkbtn" data-act="set" data-i="${i}" data-s="${it.sets-1}">Desfazer última série</button></div>`;
     return h+'</article>';
   }
-  h+=cur&&!p.awaitPick?`<div class="figrow">${figSVG(key,true,.6)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,false);
+  h+=cur?`<div class="figrow">${figSVG(key,true,.6)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,false);
   const adv=!n?advise(d,i):null;
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
   if(opts.length>1)h+=`<label class="varsel"><span>Aparelho ocupado? Trocar por:</span><select data-act="var" data-i="${i}" id="var-${d.id}-${i}" ${n?'disabled title="Já começou este exercício"':''}>${opts.map((o,j)=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★ preferido':''}${adv&&adv.to.includes(o)?' ↻ sugerido hoje':''}</option>`).join('')}</select></label>`;
