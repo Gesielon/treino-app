@@ -378,12 +378,15 @@ const DIR={up:['⬆','Aumentar'],keep:['=','Manter'],down:['⬇','Diminuir']};
 function stepper(act,i,s,val,unit,lbl){
   return `<div class="stp" role="group" aria-label="${lbl}"><button type="button" data-act="${act}-" data-i="${i}" data-s="${s}" aria-label="Diminuir ${lbl}">−</button><input type="text" inputmode="decimal" id="${act}-${i}-${s}" data-act="${act}" data-i="${i}" data-s="${s}" value="${kg(val)}" aria-label="${lbl}"><span class="u">${unit}</span><button type="button" data-act="${act}+" data-i="${i}" data-s="${s}" aria-label="Aumentar ${lbl}">+</button></div>`;
 }
+// Troca de aparelho num controle só: toque em "↻" = próxima opção (preferido primeiro); "☰" abre a lista com todas. Some depois da 1ª série.
+function swapCtl(d,i,key,n){const fo=flipOrder(d,i);if(fo.length<2||n)return '';const ps=fo.indexOf(key),pref=prefKey(d,i);
+  return `<span class="swapc"><button type="button" class="flipc" data-act="flip" data-i="${i}" aria-label="Aparelho ocupado: mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻ Trocar <small>${ps+1}/${fo.length}</small></button><label class="lsel" title="Ver todas as opções">☰<select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Ver todas as opções de aparelho">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}</option>`).join('')}</select></label></span>`}
 function card(d,i){
   const p=P_(d.id),it=itemOf(d,i),n=p.sets[i]||0,done=n>=it.sets,cur=p.cur===i&&!done&&!p.awaitPick,rec=p.cur===i&&!done&&p.awaitPick,key=exKey(d,i),pref=prefKey(d,i),e=EX[key],pos=planOf(d).order.indexOf(i)+1,extra=it.sets-d.items[i].sets;
   const opts=[it.ex,...(ALT[it.ex]||[])],bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps);
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
   let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
-  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span></div>`;
+  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
@@ -393,11 +396,6 @@ function card(d,i){
   h+=cur?`<div class="figrow">${figSVG(key,true,.6)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,false);
   const adv=!n?advise(d,i):null;
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
-  // Troca de aparelho: botão rápido (mesma ordem do painel de escolha) + lista com todas as opções. Some depois da 1ª série.
-  if(opts.length>1&&!n){const fo=flipOrder(d,i),ps=fo.indexOf(key);
-    h+=`<div class="varbox"><span>Aparelho ocupado?</span><div class="varrow"><button type="button" class="vbtn flipc" data-act="flip" data-i="${i}" aria-label="Mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻ Outra opção <small>${ps+1}/${fo.length}</small></button>
-    <button type="button" class="linkbtn allbtn" data-act="allopt" data-i="${i}" aria-expanded="false" aria-controls="vl-${i}">Ver todas</button></div>
-    <div class="allopt" id="vl-${i}" hidden><select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Escolher a opção">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}${adv&&adv.to.includes(o)?' ↻ sugerido':''}</option>`).join('')}</select></div></div>`}
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
     if(w0!==''&&(r0>=mx+3||r0<=mn-3)){const up=r0>=mx+3,nw=estW(key,+w0,r0,up?(mn+mx)/2:mn+1),cur=wAt(p,i,n,key,d.id);
       if(+cur!==nw)h+=`<div class="ev ${up?'up':'down'}"><b>${up?'⬆ Repetições demais':'⬇ Poucas repetições'}</b> na série ${n} (${r0}; faixa ${mn}–${mx}). Na próxima série, tente cerca de ${kg(nw)} kg. <button type="button" class="linkbtn" data-act="usew" data-i="${i}" data-s="${n}" data-w="${nw}">Usar ${kg(nw)} kg</button></div>`}}
@@ -614,7 +612,6 @@ content.addEventListener('click',e=>{
   if(act==='usew'){const p=P_(d.id);p.w[i]=p.w[i]||{};p.w[i][s]=+b.dataset.w;save();renderCard(d,i);return}
   if(act==='set')tapSet(d,i,s);
   else if(act==='flip')flipCard(d,i);
-  else if(act==='allopt'){const el=$('vl-'+i);if(el){el.hidden=!el.hidden;b.setAttribute('aria-expanded',!el.hidden);b.textContent=el.hidden?'Ver todas':'Fechar lista';if(!el.hidden)el.querySelector('select').focus()}}
   else if(act==='cur'||act==='pick'){const p=P_(d.id);p.cur=i;p.awaitPick=false;save();render();scrollToEl('ex-'+i)}
   else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render()}
   else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render()}

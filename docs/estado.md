@@ -17,7 +17,8 @@ Atualizado em 06/12/2026.
 - Na escolha, o exercício sugerido mostra "Recomendado" (não "Fazendo agora").
 - Fim do descanso: volta sozinho ao exercício já começado (com 1+ série feita).
 - Tela baixa: o desenho encolhe para o cartão caber (testado em 360×740 e 375×667).
-- No cartão, a troca de aparelho virou botão "↻ Outra opção" + "Ver todas" (lista); some depois da 1ª série.
+- No cartão, a troca de aparelho é um botão só: "↻ Trocar" (próxima opção) + "☰" (lista); some depois da 1ª série.
+- O cartão ocupa a tela que sobra e o desenho cresce até preencher o espaço livre.
 - Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
 
 ## Próximas etapas
