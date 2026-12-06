@@ -135,6 +135,13 @@ EX.abCabo={n:'Abdominal na Polia (ajoelhado)',q:'abdominal na polia alta ajoelha
   b:P([62,110],[[[100,104],[74,98]],[[100,104],[100,140],[130,140]],[[74,98],[78,110],[70,100]]],L(70,100,168,14,1.5)+C(70,100,3)),
   arr:[A(56,56,46,112,36,82)],
   t:['Ajoelhado de frente para a polia alta, segure a corda ao lado da cabeça.','Enrole o tronco levando os cotovelos em direção às coxas; o quadril fica parado.','Volte devagar. Aqui dá para colocar carga, então o abdômen progride como os outros músculos.']};
+// Abdominal na polia em pé: mesma carga do ajoelhado, sem precisar ir ao chão.
+EX.abCaboPe={n:'Abdominal na Polia em Pé',q:'abdominal na polia alta em pé corda execução',
+  eq:ER(164,0,10,143)+`<circle cx="168" cy="14" r="5" class="eq"/>`+ground,
+  a:P([100,46],[[[100,100],[100,58]],[[100,100],[99,120],[98,140]],[[108,100],[107,120],[106,140]],[[100,58],[92,70],[98,58]]],L(98,58,168,14,1.5)+C(98,58,3)),
+  b:P([84,66],[[[100,100],[82,78]],[[100,100],[99,120],[98,140]],[[108,100],[107,120],[106,140]],[[82,78],[76,90],[84,80]]],L(84,80,168,14,1.5)+C(84,80,3)),
+  arr:[A(70,58,66,96,60,76)],
+  t:['Em pé de costas para a polia alta, segure a corda ao lado da cabeça.','Enrole o tronco para a frente levando os cotovelos para as coxas; o quadril fica parado.','Volte devagar. Dá para pôr carga, então o abdômen progride como os outros músculos.']};
 EX.abd={...EX.abd,n:'Abdominal Remador (máquina, sem carga)'};
 const doorEq=ER(36,0,8,143)+ER(156,0,8,143)+EL(36,16,164,16,4)+ground;
 const hang=(y)=>[[[84,y+44],[116,y+44]],[[100,y+38],[100,y+84]],[[92,y+84],[108,y+84]],[[92,y+84],[88,y+106],[96,y+120]],[[108,y+84],[112,y+106],[104,y+120]]];
@@ -144,6 +151,26 @@ EX.barraFixa={n:'Barra Fixa (na porta)',q:'barra fixa pull up iniciante execuç�
   arr:[A(146,96,146,40)],
   t:['Mãos um pouco mais abertas que os ombros, palmas para a frente.','Puxe até o queixo passar da barra, levando os cotovelos para baixo; desça até quase esticar os braços.','Antes de usar, confira o peso máximo que a sua barra aguenta e se ela está bem presa no batente.'],
   easy:'Negativa na Barra'};
+// Bíceps na polia: a opção de máquina para quem escolhe "só máquina".
+EX.roscaPolia={n:'Rosca na Polia Baixa',q:'rosca direta polia baixa execução',
+  eq:ER(164,0,10,143)+`<circle cx="168" cy="126" r="5" class="eq"/>`+ground,
+  a:P([106,32],[...sideBody,[[102,46],[100,70],[102,92]]],L(103,95,168,126,1.5)+C(103,95,4)),
+  b:P([106,32],[...sideBody,[[102,46],[100,70],[118,56]]],L(119,55,168,126,1.5)+C(119,55,4)),
+  arr:[A(116,98,128,58,138,86)],
+  t:['Em pé de frente para a polia baixa, barra ou corda nas mãos, cotovelos colados ao corpo.','Suba até perto dos ombros e desça devagar, sem balançar o tronco.','Na polia o músculo fica sob tensão o tempo todo, inclusive na descida.']};
+// ---- opções em pé, para quem não quer exercício no chão ----
+const mesaEq=ER(16,64,76,5)+ER(20,69,5,74)+ER(82,69,5,74)+ground;
+EX.flexaoMesa={n:'Flexão na Mesa (em pé)',q:'flexão inclinada na mesa execução',eq:mesaEq,
+  a:P([54,66],[[[64,76],[108,114]],[[108,114],[126,127],[144,140]],[[64,76],[52,70],[42,64]]],''),
+  b:P([42,70],[[[53,80],[102,118]],[[102,118],[123,129],[144,140]],[[53,80],[46,62],[42,64]]],''),
+  arr:[A(30,70,30,96)],
+  t:['Mãos na beirada de uma mesa firme, um pouco mais abertas que os ombros; corpo reto da cabeça aos pés, em pé e inclinado.','Desça o peito até perto da mesa e empurre de volta.','Quanto mais alto o apoio, mais fácil. Ficou fácil demais? Use algo mais baixo (um banco).'],
+  easy:'apoio mais alto'};
+EX.joelhoBarra={n:'Elevação de Joelhos na Barra',q:'elevação de joelhos barra fixa abdominal execução',eq:doorEq,
+  a:P([100,48],[...hang(16),[[84,60],[80,38],[84,16]],[[116,60],[120,38],[116,16]]]),
+  b:P([100,48],[[[84,60],[116,60]],[[100,54],[100,100]],[[92,100],[108,100]],[[92,100],[84,84],[94,74]],[[108,100],[116,84],[106,74]],[[84,60],[80,38],[84,16]],[[116,60],[120,38],[116,16]]]),
+  arr:[A(140,120,140,80)],
+  t:['Pendurado na barra da porta, braços esticados, corpo parado.','Suba os joelhos até a altura do quadril, enrolando a bacia; desça devagar, sem balançar.','Confira o peso máximo que a sua barra aguenta. Ficou fácil? Suba os joelhos mais alto e desça em 3 segundos.']};
 EX.barraSup={...EX.barraFixa,n:'Barra Fixa Supinada',q:'barra fixa supinada chin up execução',
   t:['Palmas viradas para você, mãos na largura dos ombros.','Puxe até o queixo passar da barra. Costuma ser um pouco mais fácil e trabalha mais o bíceps.','Confira o peso máximo que a sua barra aguenta.'],easy:'Negativa na Barra'};
 EX.barraNeg={...EX.barraFixa,n:'Negativa na Barra',q:'barra fixa negativa excêntrica iniciante',

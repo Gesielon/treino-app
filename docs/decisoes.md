@@ -62,6 +62,12 @@
 - Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.
 - Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
 - Nenhuma foto de pessoa real vai para o app.
+- Desenhos: só boneco de palito. Palito é o padrão; Rastro e Silhueta são opção, trocadas no Guia por um botão pequeno junto ao filtro, e a troca vale para todos os cartões.
+- A animação roda só nos desenhos que estão na tela, e pode ser desligada no Guia.
+- Nenhum exercício no chão (nem deitado, nem ajoelhado) no plano padrão.
+- Filtros de modo de execução combináveis (Recomendado / Só máquina / Sem máquina / Sem chão); "Só máquina" e "Sem máquina" juntos o app recusa. Valem na academia e em casa.
+- Botão "+" só aparece na última série. "+" acrescenta uma série só para hoje; "−" encerra o exercício com menos séries. Depois de 3 treinos repetindo o aumento, o app pergunta se quer fixar.
+- Volume alvo: 10 a 20 séries por semana para cada músculo (A e B rodam cerca de 2,5 vezes por semana cada). O app sugere o ajuste e só muda o plano com o botão "Aplicar".
 
 ## Alimentação
 - Dieta simples e barata, sem whey. Lanche pré-treino: 1–2 bananas.

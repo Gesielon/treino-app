@@ -5,7 +5,7 @@
 - `src/corpo.html` — estilos (CSS com tokens de cor e tema escuro) e a estrutura da tela (abas, conteúdo, barra do cronômetro).
 - `src/desenhos-base.js` — exercícios (`EX`): nome, busca de vídeo, aparelho, poses inicial/final e dicas; funções de desenho em SVG.
 - `src/desenhos-extra.js` — alternativas e exercícios de casa (mesmo formato).
-- `src/personagem.js` — personagem (Chibi e Flat) gerada a partir das poses; animação do exercício atual.
+- `src/personagem.js` — desenho do boneco de palito em três acabamentos (Palito, Rastro, Silhueta) a partir das poses; músculo que acende; animação só dos desenhos que estão na tela (IntersectionObserver, no máximo 2 por vez).
 - `src/app.js` — treinos, plano do dia, progressão, cronômetro, avisos, Guia, backup.
 - `src/fim.html` — registro do service worker.
 - `index.html` — **gerado** por `scripts/montar.sh`. Não editar direto.
@@ -18,7 +18,10 @@
 - `hist` — treinos finalizados (dia, data).
 - `varCount` — contagem de uso de cada alternativa por dia (exercício preferido).
 - `order`, `debt` — ordem da última vez e compensação pendente.
-- `off`, `bw`, `deload`, `stallReset`, `win`, `wakeAt`, `rem`, `prot`, `lastBackup`, `figStyle`, `outfit`, `stallN`, `sound`, `vib`.
+- `fix` — séries fixadas pelo usuário por exercício e dia (`"A|elev": 2`); entram como base em `computePlan`.
+- `xtra` — quantas vezes seguidas o usuário aumentou as séries de um exercício (para o app perguntar se quer fixar).
+- `filters` — modo de execução escolhido (`maq`, `livre`, `chao`); `volSnooze` adia o aviso de volume por 30 dias.
+- `off`, `bw`, `deload`, `stallReset`, `win`, `wakeAt`, `rem`, `prot`, `lastBackup`, `figStyle`, `anim`, `stallN`, `sound`, `vib`.
 - Backup: arquivo JSON com os campos de `SYNC` (em `app.js`).
 
 ## Regras principais (em `app.js`)
@@ -26,11 +29,14 @@
 - `computePlan` — ordem (última vez + grande antes do pequeno), compensação (folga até 55 min, depois tira séries de exercícios pequenos), semana leve.
 - `rankNext` — 1°/2°/3° próximos.
 - `advise` — sugestão de troca (equilíbrio de 7 dias ou estagnação).
+- `baseSets`/`setSets`/`finishEx` — séries de base (plano + o que o usuário fixou) e os botões "+" e "−" da última série (1 a 6 séries, nunca abaixo do que já foi feito).
+- `weekVol`/`volPlan` — séries por músculo na semana (cada treino roda 2,5 vezes em 5 dias úteis) e o ajuste proposto para a faixa de 10 a 20; `volHTML` mostra o quadro no Guia.
+- `EQ`/`CHAO`/`allowEx`/`optsOf` — classificação dos exercícios (máquina, peso livre, chão) e os filtros de modo de execução; sem alternativa que passe no filtro, o exercício fica como está.
 - `finishCore`/`autoClose` — regra de 1/3 e fechamento automático.
 - Feriados nacionais calculados no app (Páscoa); Carnaval e Corpus Christi tratados como folga.
 
 ## Testes
-`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos, funcionamento sem internet e erros de JavaScript.
+`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos (Palito, Rastro, Silhueta), botões "+" e "−", volume da semana, filtros de modo de execução, funcionamento sem internet e erros de JavaScript.
 
 ## Publicação
 1. Só com "Autorizo a montagem do aplicativo".

@@ -112,10 +112,66 @@ with sync_playwright() as p:
     m.click("#tab-G")
     m.wait_for_timeout(200)
     ok(m.evaluate("!!document.getElementById('remBox')"), "Guia abre")
-    for st in ("chibi", "flat", "line"):
+    for st in ("sil", "trail", "line"):
         n = m.evaluate(f"(()=>{{S.figStyle='{st}';let n=0;Object.keys(EX).forEach(k=>{{if(figSVG(k,false,1).startsWith('<svg'))n++}});return n}})()")
         ok(n == m.evaluate("Object.keys(EX).length"), f"desenhos no estilo {st}")
     m.screenshot(path=f"{OUT}/guia.png", full_page=True)
+
+    # quadro do volume semanal no Guia
+    ok(m.evaluate("!!document.querySelector('ul.vol')"), "Guia mostra o volume da semana")
+
+    # --- séries por semana, botões + e − da última série ---
+    m.evaluate("S.fix={};S.xtra={};S.volSnooze='';_pc={};S.prog={};S.view='A';render()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("Math.abs(weekVol().shoulders-22.5)<.01 && Math.abs(weekVol().core-7.5)<.01"), "volume da semana calculado (2,5x cada treino)")
+    ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "app avisa que o volume está fora da faixa")
+    m.click("[data-act=volok]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("weekVol().shoulders<=20.01 && weekVol().core>=9.99"), "Aplicar no plano traz o volume para 10–20")
+    ok(m.locator("[data-act=volok]").count() == 0, "aviso some depois de aplicar")
+    m.evaluate("S.fix={};_pc={};S.prog={};render()")
+    m.wait_for_timeout(200)
+
+    m.click("[data-act=warmok]")
+    m.wait_for_timeout(200)
+    i0 = m.evaluate("planOf(dayById('A')).order[0]")
+    ok(m.locator(f"#ex-{i0} .setadj").count() == 0, "+ e − não aparecem antes da última série")
+    for _ in range(2):
+        m.click(f"#ex-{i0} .chk")
+        m.wait_for_timeout(150)
+        m.evaluate("stopTimer()")
+    ok(m.locator(f"#ex-{i0} .setadj").count() == 1, "+ e − aparecem na última série")
+    m.click(f"#ex-{i0} [data-act=addset]")
+    m.wait_for_timeout(250)
+    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 4 and m.locator(f"#ex-{i0} .pill.plus").count() == 1, "+ põe uma série extra só hoje")
+    ok(m.evaluate(f"baseSets(dayById('A'),{i0})") == 3, "a série extra não muda o plano")
+    m.click(f"#ex-{i0} [data-act=undoadj]")
+    m.wait_for_timeout(250)
+    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 3, "dá para voltar ao número de séries do plano")
+    m.click(f"#ex-{i0} [data-act=cutset]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 2 and "done" in (m.locator(f"#ex-{i0}").get_attribute("class") or ""), "− encerra o exercício com menos séries")
+    m.evaluate("S.prog={};S.fix={};S.xtra={};_pc={};render()")
+    m.wait_for_timeout(200)
+
+    # --- filtros de modo de execução ---
+    m.evaluate("S.filters={};S.view='A';render()")
+    m.wait_for_timeout(200)
+    ok(m.locator("#ex-0 [data-act=panel][data-p=filt]").count() == 1 and m.locator("#ex-0 [data-act=panel][data-p=fig]").count() == 1, "cartão tem os dois botões pequenos")
+    m.click("#ex-0 [data-act=panel][data-p=filt]")
+    m.wait_for_timeout(200)
+    ok(m.locator(".fpop [data-act=filt]").count() == 3, "caixas de seleção abrem")
+    m.click(".fpop [data-act=filt][data-k=maq]")
+    m.wait_for_timeout(250)
+    ok(m.evaluate("planOf(dayById('B')).order.every(i=>EQ[exKey(dayById('B'),i)]==='maq')"), "só máquina troca os exercícios livres")
+    ok(m.locator(".fpop [data-act=filt][data-k=livre]").is_disabled(), "sem máquina fica bloqueado junto com só máquina")
+    m.click(".fpop [data-act=filtbase]")
+    m.wait_for_timeout(250)
+    m.click(".fpop [data-act=filt][data-k=chao]")
+    m.wait_for_timeout(250)
+    ok(m.evaluate("DAYS.every(d=>planOf(d).order.every(i=>!CHAO.has(exKey(d,i))))"), "sem chão tira os exercícios no chão (academia e casa)")
+    m.evaluate("S.filters={};_panel=null;render()")
+    m.wait_for_timeout(200)
 
     # sem internet
     m.evaluate("navigator.serviceWorker.ready.then(()=>1)")

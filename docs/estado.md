@@ -22,12 +22,23 @@ Atualizado em 06/12/2026.
 - Saiu o botão "Fazer este agora": marcar a série já define o exercício atual.
 - Exercício em andamento: tempo grande numa plaquinha sobre o desenho (desenho na largura toda).
 - Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
+- Desenhos: três acabamentos de palito (Palito, Rastro, Silhueta), Palito como padrão, troca no Guia e vale para todos os cartões. Animação só nos desenhos que estão na tela (no máximo 2 por vez), com liga/desliga no Guia e respeito a "reduzir animações" do celular.
+- Dois botões pequenos no canto do desenho: modo de execução (filtros) e estilo do desenho.
+- Filtros combináveis, valem na academia e em casa: Recomendado, Só máquina, Sem máquina, Sem chão. "Só máquina" e "Sem máquina" não podem ficar juntos (o app desliga um deles). Quando um exercício não tem alternativa no filtro, ele fica como está.
+- Nenhum exercício no chão no plano padrão: o abdominal do Treino B virou Abdominal na Polia em Pé (dá para pôr carga).
+- Exercícios novos: Abdominal na Polia em Pé, Rosca na Polia Baixa (opção de máquina para bíceps), Flexão na Mesa (em pé) e Elevação de Joelhos na Barra (opções de casa sem chão).
+- Troca de exercício na academia: 60 s (era 90 s).
+- Botões "+" e "−" ao lado do "Feita", só na última série: "+" faz uma série extra hoje; "−" encerra o exercício com menos séries. O cartão mostra o peso sugerido, o tempo novo do treino e um link para voltar ao plano.
+- Depois de 3 treinos com série extra no mesmo exercício, o app pergunta se quer fixar no plano.
+- Volume da semana: o app avisa quando um músculo sai da faixa de 10 a 20 séries por semana e oferece o ajuste com o botão "Aplicar no plano" (hoje: ombros 22,5 → 20 e abdômen 7,5 → 10). Quadro com o volume de cada músculo no Guia.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
 - Play Store: talvez, no futuro.
 
 ## Não confirmado
+- Fluidez da animação dos desenhos com vários cartões na tela, em celular de verdade.
+- Se o desenho da Flexão na Mesa fica claro o bastante em tela pequena (foi conferido só em captura).
 - Encaixe da rolagem com o dedo em celular de verdade (testado só com roda do mouse no navegador automático).
 - Cartão com vários avisos ao mesmo tempo (troca sugerida + último treino + ajuste de carga) em tela baixa pode passar da tela e rolar por dentro.
 - Fluidez da rolagem e do desenho animado em celular de verdade (só testado em navegador automático).
