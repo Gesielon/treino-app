@@ -56,6 +56,7 @@
 - Tela baixa: o desenho encolhe para o cartão caber inteiro.
 - Troca de aparelho no cartão: um botão só, "↻ Trocar" + "☰" (lista), para sobrar espaço ao desenho.
 - Desenho do exercício o maior possível no cartão.
+- Cronômetro do exercício em andamento sobre o desenho, no canto de cima, maior que antes.
 - Sem botão "Fazer este agora": o exercício atual é o da última série marcada.
 - Celular do usuário: Android (vibração funciona).
 - Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.

@@ -20,6 +20,7 @@ Atualizado em 06/12/2026.
 - No cartão, a troca de aparelho é um botão só: "↻ Trocar" (próxima opção) + "☰" (lista); some depois da 1ª série.
 - O cartão ocupa a tela que sobra e o desenho cresce até preencher o espaço livre.
 - Saiu o botão "Fazer este agora": marcar a série já define o exercício atual.
+- Exercício em andamento: tempo grande numa plaquinha sobre o desenho (desenho na largura toda).
 - Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
 
 ## Próximas etapas

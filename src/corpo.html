@@ -30,8 +30,8 @@ html.snapon{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--tabsh,62p
 html.snapon{--avail:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px)}
 html.snapon .card:not(.done){height:var(--avail)}
 html.snapon .card:not(.done)>.fig{flex:1 1 0;min-height:100px;max-height:520px;width:100%;max-width:none;aspect-ratio:auto}
-html.snapon .card:not(.done)>.figrow{flex:1 1 0;min-height:100px;max-height:520px;grid-template-rows:minmax(0,1fr)}
-html.snapon .figrow .fig{height:100%;max-width:none;aspect-ratio:auto}
+html.snapon .card:not(.done)>.figrow{flex:1 1 0;min-height:100px;max-height:520px}
+html.snapon .figrow .fig{aspect-ratio:auto}
 html.snapon body{padding-bottom:calc(100vh - var(--barh,120px))}
 html.snapon .card,html.snapon .pick{max-height:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
 .timer{contain:layout paint;transform:translateZ(0)}
@@ -179,8 +179,10 @@ td.pos{color:var(--accent);font-weight:700} td.neg{color:var(--over);font-weight
 .tog input:checked+span{background:var(--accent)} .tog input:checked+span::after{transform:translateX(18px)}
 .tog input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
 a.prim{text-decoration:none;display:inline-block}
-.figrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
-.figrow .fig{max-width:220px;justify-self:center}
+/* Exercício em andamento: o desenho usa a largura toda e o tempo fica numa plaquinha no canto de cima. */
+.figrow{position:relative;display:block}
+.figrow .fig{width:100%;height:100%;max-width:none}
+.figrow .bigt{position:absolute;top:8px;right:8px;font-size:3.8rem;min-width:0;padding:2px 12px;border-radius:12px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .bigt{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent);min-width:3.3ch;text-align:right}
 .bigt.idle{color:var(--ghost)} .bigt.over{color:var(--over)}
 .pick{flex:none;border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
