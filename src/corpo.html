@@ -77,6 +77,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .varrow{display:flex;gap:6px;flex-wrap:wrap}
 .vbtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:.78rem;font-weight:600;text-align:left}
 .vbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.varbox{display:flex;flex-direction:column;gap:5px}
+.varbox>span{font-size:.75rem;color:var(--muted);font-weight:600}
+.varbox .varrow{align-items:center;gap:12px}
+.flipc{min-height:44px;color:var(--accent);font-weight:700;font-size:.85rem}
+.flipc small{color:var(--muted);font-weight:600;margin-left:4px}
+.linkbtn.allbtn{min-height:44px;border-bottom:0;text-decoration:underline;text-underline-offset:3px}
+.allopt select{font:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 8px;width:100%}
 .fig{width:100%;max-width:340px;align-self:center;aspect-ratio:200/150;display:block}
 .card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:.9rem}
 details.tips summary{font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer}

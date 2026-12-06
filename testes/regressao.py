@@ -64,6 +64,15 @@ with sync_playwright() as p:
     ok(m.evaluate("!!document.querySelector('svg[data-anim]')"), "exercício atual animado")
     m.screenshot(path=f"{OUT}/treino.png")
 
+    # troca no cartão: botão e lista
+    j = m.evaluate("planOf(dayById('A')).order.slice(-1)[0]")
+    antes = m.evaluate(f"exKey(dayById('A'),{j})")
+    m.evaluate(f"document.querySelector('#ex-{j} .flipc').click()")
+    ok(m.evaluate(f"exKey(dayById('A'),{j})") != antes, "botão de troca no cartão")
+    m.evaluate(f"(()=>{{const s=document.querySelector('#ex-{j} select');s.value='{antes}';s.dispatchEvent(new Event('change',{{bubbles:true}}))}})()")
+    m.wait_for_timeout(100)
+    ok(m.evaluate(f"exKey(dayById('A'),{j})") == antes, "lista 'Ver todas' troca o exercício")
+
     # cartões cabem na tela
     livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
     ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), "cada cartão cabe inteiro na tela")

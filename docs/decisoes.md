@@ -54,6 +54,8 @@
 - Fim do descanso: a tela volta sozinha ao exercício já começado (1+ série feita).
 - Na escolha do próximo, o sugerido aparece como "Recomendado".
 - Tela baixa: o desenho encolhe para o cartão caber inteiro.
+- Troca de aparelho no cartão: botão "↻ Outra opção" e "Ver todas" (lista).
+- Celular do usuário: Android (vibração funciona).
 - Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.
 - Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
 - Nenhuma foto de pessoa real vai para o app.

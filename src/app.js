@@ -393,7 +393,11 @@ function card(d,i){
   h+=cur?`<div class="figrow">${figSVG(key,true,.6)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,false);
   const adv=!n?advise(d,i):null;
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
-  if(opts.length>1)h+=`<label class="varsel"><span>Aparelho ocupado? Trocar por:</span><select data-act="var" data-i="${i}" id="var-${d.id}-${i}" ${n?'disabled title="Já começou este exercício"':''}>${opts.map((o,j)=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★ preferido':''}${adv&&adv.to.includes(o)?' ↻ sugerido hoje':''}</option>`).join('')}</select></label>`;
+  // Troca de aparelho: botão rápido (mesma ordem do painel de escolha) + lista com todas as opções. Some depois da 1ª série.
+  if(opts.length>1&&!n){const fo=flipOrder(d,i),ps=fo.indexOf(key);
+    h+=`<div class="varbox"><span>Aparelho ocupado?</span><div class="varrow"><button type="button" class="vbtn flipc" data-act="flip" data-i="${i}" aria-label="Mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻ Outra opção <small>${ps+1}/${fo.length}</small></button>
+    <button type="button" class="linkbtn allbtn" data-act="allopt" data-i="${i}" aria-expanded="false" aria-controls="vl-${i}">Ver todas</button></div>
+    <div class="allopt" id="vl-${i}" hidden><select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Escolher a opção">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}${adv&&adv.to.includes(o)?' ↻ sugerido':''}</option>`).join('')}</select></div></div>`}
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
     if(w0!==''&&(r0>=mx+3||r0<=mn-3)){const up=r0>=mx+3,nw=estW(key,+w0,r0,up?(mn+mx)/2:mn+1),cur=wAt(p,i,n,key,d.id);
       if(+cur!==nw)h+=`<div class="ev ${up?'up':'down'}"><b>${up?'⬆ Repetições demais':'⬇ Poucas repetições'}</b> na série ${n} (${r0}; faixa ${mn}–${mx}). Na próxima série, tente cerca de ${kg(nw)} kg. <button type="button" class="linkbtn" data-act="usew" data-i="${i}" data-s="${n}" data-w="${nw}">Usar ${kg(nw)} kg</button></div>`}}
@@ -610,6 +614,7 @@ content.addEventListener('click',e=>{
   if(act==='usew'){const p=P_(d.id);p.w[i]=p.w[i]||{};p.w[i][s]=+b.dataset.w;save();renderCard(d,i);return}
   if(act==='set')tapSet(d,i,s);
   else if(act==='flip')flipCard(d,i);
+  else if(act==='allopt'){const el=$('vl-'+i);if(el){el.hidden=!el.hidden;b.setAttribute('aria-expanded',!el.hidden);b.textContent=el.hidden?'Ver todas':'Fechar lista';if(!el.hidden)el.querySelector('select').focus()}}
   else if(act==='cur'||act==='pick'){const p=P_(d.id);p.cur=i;p.awaitPick=false;save();render();scrollToEl('ex-'+i)}
   else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render()}
   else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render()}
