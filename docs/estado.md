@@ -3,12 +3,12 @@
 Atualizado em 06/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Versão do cache (`sw.js`): `treino-v9` — publicada em 05/12/2026 (commit "Publicar treino-v9"; o SHA está no histórico do `main`).
+- Versão do cache (`sw.js`): `treino-v10` — publicada em 06/12/2026 (commit "Publicar treino-v10"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
 
-## Em ramo (`ccr-b32a4aa5-6h7v9x`, não publicado)
+## Publicado nesta versão (treino-v10)
 - Barra de baixo: botões Som, Vibrar e "Ir ao atual" (o botão de som saiu do topo).
 - Uma série por vez no cartão, com resumo das feitas e "Desfazer série".
 - Falta só um exercício: abre direto, sem painel de escolha.
@@ -43,6 +43,9 @@ Atualizado em 06/12/2026.
 - Exercício novo: Rosca Martelo na Polia (mantém o antebraço com o filtro "Só máquina").
 - Nenhum exercício repetido no mesmo dia, mesmo depois de filtros e trocas.
 - Volume da semana: o app avisa quando um músculo sai da faixa de 10 a 20 séries por semana e oferece o ajuste com o botão "Aplicar no plano" (hoje: ombros 22,5 → 20 e abdômen 7,5 → 10). Quadro com o volume de cada músculo no Guia.
+
+## Em ramo (nada pendente)
+- Nenhuma mudança esperando publicação.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
