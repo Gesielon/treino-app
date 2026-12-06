@@ -11,7 +11,10 @@ def ok(cond, nome):
         falhas.append(nome)
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    try:
+        b = p.chromium.launch()
+    except Exception:  # nuvem do Claude Code: navegador já instalado
+        b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
     ctx = b.new_context(viewport={"width": 400, "height": 860})
     m = ctx.new_page()
     erros = []
@@ -28,20 +31,53 @@ with sync_playwright() as p:
     m.click('#ex-0 button.chk[data-s="0"]')
     m.wait_for_timeout(300)
     ok(m.evaluate("!!S.timer"), "marcar série inicia o descanso")
+    ok(m.evaluate("document.querySelectorAll('#ex-0 .row').length") == 1, "uma série por vez")
     for s in (1, 2):
         m.click(f'#ex-0 button.chk[data-s="{s}"]')
     m.wait_for_timeout(500)
     ok(m.evaluate("!!document.getElementById('pickBox')"), "painel dos próximos 3 aparece")
     ok(m.evaluate("(S.exlog.legpress||[]).length") == 1, "exercício gravado no histórico")
-    m.click(".pcard.best")
+    i = m.evaluate("+document.querySelector('.pcard.best .flip').dataset.i")
+    antes = m.evaluate(f"exKey(dayById('A'),{i})")
+    m.click(".pcard.best .flip")
     m.wait_for_timeout(300)
+    ok(m.evaluate(f"exKey(dayById('A'),{i})") != antes, "virar o cartão mostra outra opção")
+    m.click(".pcard.best .pmain")
+    m.wait_for_timeout(300)
+    # escolheu um, mas fez a série de outro: a tela não pode pular
+    outro = m.evaluate(f"planOf(dayById('A')).order.filter(x=>x!==0&&x!=={i}).pop()")
+    m.evaluate(f"document.getElementById('ex-{outro}').scrollIntoView()")
+    m.wait_for_timeout(400)
+    m.click(f"#ex-{outro} button.chk")
+    m.wait_for_timeout(500)
+    ok(abs(m.evaluate(f"document.getElementById('ex-{outro}').getBoundingClientRect().top-document.getElementById('tabs').getBoundingClientRect().bottom")) < 8, "não pula para outro cartão ao marcar série")
+    m.evaluate(f"(()=>{{const d=dayById('A'),p=P_('A');p.sets[{outro}]=0;p.cur={i};render()}})()")
+    m.click("#bSound"); m.click("#bVib")
+    ok(m.evaluate("S.sound===false&&S.vib===false"), "liga/desliga som e vibração na barra")
+    m.click("#bSound"); m.click("#bVib")
+    m.evaluate("scrollTo(0,0)")
+    m.wait_for_timeout(300)
+    m.click("#bGo")
+    m.wait_for_timeout(900)
+    ok(abs(m.evaluate(f"document.getElementById('ex-{i}').getBoundingClientRect().top-document.getElementById('tabs').getBoundingClientRect().bottom")) < 8, "botão leva ao exercício atual")
     ok(m.evaluate("!!document.querySelector('svg[data-anim]')"), "exercício atual animado")
     m.screenshot(path=f"{OUT}/treino.png")
+
+    # cartões cabem na tela
+    livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
+    ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), "cada cartão cabe inteiro na tela")
 
     # regra de 1/3: só 3 de 21 séries -> não conta
     m.click("[data-act=finish]")
     m.wait_for_timeout(200)
     ok(m.evaluate("nextGym()") == "A", "menos de 1/3 não conta (repete o treino)")
+
+    # falta só um exercício: vai direto, sem painel de escolha
+    m.evaluate("S.view='B';render()")
+    m.evaluate("(()=>{const d=dayById('B'),pl=planOf(d),o=pl.order;o.slice(0,-1).forEach(i=>{while((P_('B').sets[i]||0)<pl.sets[i])tapSet(d,i,P_('B').sets[i]||0)})})()")
+    m.wait_for_timeout(500)
+    ok(m.evaluate("!document.getElementById('pickBox')&&P_('B').cur===planOf(dayById('B')).order.slice(-1)[0]"), "último exercício abre direto")
+    m.evaluate("delete S.prog.B;S.view='A';render()")
 
     # Guia e estilos de desenho em todos os exercícios
     m.click("#tab-G")

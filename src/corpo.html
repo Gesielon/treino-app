@@ -21,8 +21,12 @@
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent}
 button,input,select,label,a,summary{touch-action:manipulation}
-/* Cartões fora da tela não são desenhados até chegar perto: rolagem mais leve */
-.card{content-visibility:auto;contain-intrinsic-size:auto 620px}
+/* Encaixe: ao rolar, a tela para sempre no início de um quadro (topo, cada exercício, escolha, fim).
+   --tabsh e --barh são medidos pelo app (altura das abas e da barra de baixo). */
+html.snapon{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--tabsh,62px) + env(safe-area-inset-top,0px));scroll-padding-bottom:var(--barh,120px)}
+.snap{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+html.snapon body{padding-bottom:calc(100vh - var(--barh,120px))}
+html.snapon .card,html.snapon .pick{max-height:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
 .timer{contain:layout paint;transform:translateZ(0)}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -52,7 +56,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .list{display:flex;flex-direction:column;gap:10px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;scroll-margin-top:70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;flex:none}
+.topframe{display:flex;flex-direction:column;gap:14px}
 .card.cur{border:2px solid var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .card.done{background:transparent}
 .card.done h3{color:var(--done);text-decoration:line-through;text-decoration-thickness:2px}
@@ -121,6 +126,10 @@ details.tips ul{margin-top:6px}
 .row{padding:5px;border-radius:10px;border:1px solid transparent}
 .row.next{border-color:var(--accent);background:var(--accent-soft)}
 .row.ok{opacity:.8}
+.sethead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sethead b{font-family:var(--display);font-size:1.15rem;text-transform:uppercase}
+.setsum{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rhead.bw{grid-template-columns:22px minmax(0,1fr) 52px}
 .sn{font-weight:700;font-size:.85rem;color:var(--muted);text-align:center}
 .stp{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden;min-width:0}
 .stp button{border:0;background:var(--bg);width:26px;flex:none;font-size:1.15rem;font-weight:700;color:var(--accent)}
@@ -160,24 +169,34 @@ a.prim{text-decoration:none;display:inline-block}
 .figrow .fig{max-width:220px;justify-self:center}
 .bigt{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent);min-width:3.3ch;text-align:right}
 .bigt.idle{color:var(--ghost)} .bigt.over{color:var(--over)}
-.pick{scroll-margin-top:70px;border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.pick{flex:none;border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 .pickhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pickhead b{font-family:var(--display);font-size:1.3rem;text-transform:uppercase}
 .pickhead .bigt{font-size:2.8rem}
 .pickrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pcard{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:22px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pcard{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.pmain{border:0;background:none;padding:22px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
+.flip{border:0;border-top:1px solid var(--line);background:var(--surface);min-height:44px;font-size:.74rem;font-weight:700;color:var(--accent);padding:4px 2px;line-height:1.15}
+.flip small{display:block;font-weight:600;color:var(--muted);font-size:.66rem}
+@media (prefers-reduced-motion: no-preference){.pcard.flipped{animation:flipin .35s ease-out}@keyframes flipin{from{transform:perspective(600px) rotateY(90deg)}to{transform:none}}}
 .pcard .fig{max-width:100%}
 .pcard .ord{position:absolute;top:6px;left:8px;font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--muted)}
 .pcard .pn{font-size:.78rem;font-weight:700;text-align:center;line-height:1.2;text-wrap:balance}
 .pcard .pr{font-size:.66rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
-.pcard.best{border:3px solid var(--accent);background:var(--accent-soft)} .pcard.best .ord{color:var(--accent)}
+.pcard.best{border:3px solid var(--accent);background:var(--accent-soft)} .pcard.best .flip{background:var(--accent-soft);border-top-color:var(--accent)} .pcard.best .ord{color:var(--accent)}
 .cfig .fl2{color:#3d3d3d}
 .figopts{display:flex;flex-wrap:wrap;gap:12px}
 .figopts .flag{display:block;margin-bottom:4px;font-weight:600}
 .figprev{max-width:220px;margin-top:8px}
 /* cronômetro */
-.trem{max-width:720px;margin:0 auto 6px;font-size:.8rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em}
+.tool{max-width:720px;margin:0 auto 6px;display:flex;align-items:center;gap:6px}
+.trem{flex:1;min-width:0;font-size:.8rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trem.late{color:var(--over)}
+.tb{flex:none;min-width:48px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 5px;color:var(--accent)}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb small{font-size:.6rem;font-weight:700;line-height:1;color:var(--ink);white-space:nowrap}
+.tb.off{color:var(--muted)} .tb.off small{color:var(--muted)} .tb .x{display:none} .tb.off .x{display:inline}
+.tb.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)} .tb.go small{color:var(--on-accent)}
 .pill.plus{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .pill.minus{background:var(--over-soft);color:var(--over);border-color:transparent}
 ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
@@ -215,16 +234,19 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
 
 <div class="wrap">
-  <div class="top">
+  <div class="top snap">
     <div><h1>Treino A/B</h1><p class="sub">Corpo inteiro · 55 min · peso e repetições de cada série</p></div>
-    <button class="ghostbtn" id="soundBtn" type="button">Som: ligado</button>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main id="content"></main>
 </div>
 
 <div class="timer idle" id="timer" aria-live="polite">
-  <div class="trem" id="tRem"></div>
+  <div class="tool"><div class="trem" id="tRem"></div>
+    <button type="button" class="tb go" id="bGo" hidden aria-label="Ir até o exercício em andamento"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><small>Ir ao atual</small></button>
+    <button type="button" class="tb" id="bSound" aria-pressed="true" aria-label="Som do alarme do descanso"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg><small>Som</small></button>
+    <button type="button" class="tb" id="bVib" aria-pressed="true" aria-label="Vibração do alarme do descanso"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/><path class="x" d="M3 3l18 18"/></svg><small>Vibrar</small></button>
+  </div>
   <div class="tin">
     <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub">Terminou uma série? Toque nela para o descanso começar.</div><div class="tbar"><i id="tBar"></i></div></div>
     <div class="tbig" id="tBig">--:--</div>

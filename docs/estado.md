@@ -1,6 +1,6 @@
 # Estado do app
 
-Atualizado em 05/12/2026.
+Atualizado em 06/12/2026.
 
 ## Publicado (main / GitHub Pages)
 - Versão do cache (`sw.js`): `treino-v9` — publicada em 05/12/2026 (commit "Publicar treino-v9"; o SHA está no histórico do `main`).
@@ -8,14 +8,21 @@ Atualizado em 05/12/2026.
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
 
-## Em ramo
-- Nada pendente.
+## Em ramo (`ccr-b32a4aa5-6h7v9x`, não publicado)
+- Barra de baixo: botões Som, Vibrar e "Ir ao atual" (o botão de som saiu do topo).
+- Uma série por vez no cartão, com resumo das feitas e "Desfazer série".
+- Falta só um exercício: abre direto, sem painel de escolha.
+- Painel dos 3 próximos: botão "↻ Outra opção" vira o cartão para a próxima alternativa (preferido primeiro, depois as mais usadas).
+- Rolagem encaixa um quadro por vez (topo, cada exercício, escolha, fim).
+- Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
 - Play Store: talvez, no futuro.
 
 ## Não confirmado
+- Encaixe da rolagem com o dedo em celular de verdade (testado só com roda do mouse no navegador automático).
+- Em telas mais baixas que ~800 px, o cartão do exercício pode não caber inteiro; aí ele rola por dentro.
 - Fluidez da rolagem e do desenho animado em celular de verdade (só testado em navegador automático).
 - Se a Google Agenda do celular aceita mudar a notificação para "no horário do evento" no lembrete criado pelo link.
 - Em celulares bem estreitos (360 px), peso com vírgula e 3 dígitos (ex.: 142,5) pode ficar apertado no campo.

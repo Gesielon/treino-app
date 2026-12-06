@@ -18,7 +18,7 @@
 - `hist` — treinos finalizados (dia, data).
 - `varCount` — contagem de uso de cada alternativa por dia (exercício preferido).
 - `order`, `debt` — ordem da última vez e compensação pendente.
-- `off`, `bw`, `deload`, `stallReset`, `win`, `wakeAt`, `rem`, `prot`, `lastBackup`, `figStyle`, `outfit`, `stallN`.
+- `off`, `bw`, `deload`, `stallReset`, `win`, `wakeAt`, `rem`, `prot`, `lastBackup`, `figStyle`, `outfit`, `stallN`, `sound`, `vib`.
 - Backup: arquivo JSON com os campos de `SYNC` (em `app.js`).
 
 ## Regras principais (em `app.js`)

@@ -47,7 +47,11 @@
 - Backup a cada 2 semanas pelo menu de compartilhar.
 - Checklist de proteína (4 itens, meta 3).
 - Ao concluir um exercício: painel com 1°, 2° e 3° recomendados, 1° contornado.
-- Cronômetro grande ao lado do desenho e barra fixa com "faltam X exercícios · ~Y min".
+- Cronômetro grande ao lado do desenho e barra fixa com "faltam X exercícios · ~Y min", botões de som, vibração e "Ir ao atual" (som saiu do topo).
+- Uma série por vez no cartão; as feitas aparecem em resumo numa linha.
+- Falta só um exercício: o app vai direto para ele.
+- Painel dos próximos: cada cartão vira para a próxima alternativa (preferido primeiro, depois as mais usadas).
+- Rolagem encaixa um quadro por vez; o topo (avisos e aquecimento) também é um quadro.
 - Desenho: Chibi, Flat moderno e Traço simples, à escolha; personagem desenhada (cabelo cacheado, óculos gatinho), calça como padrão e saia como opção; animação só no exercício atual; músculo acende na contração.
 - Nenhuma foto de pessoa real vai para o app.
 
