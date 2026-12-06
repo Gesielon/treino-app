@@ -73,6 +73,8 @@ with sync_playwright() as p:
     m.wait_for_timeout(100)
     ok(m.evaluate(f"exKey(dayById('A'),{j})") == antes, "lista 'Ver todas' troca o exercício")
 
+    ok(m.evaluate("!document.querySelector('[data-act=cur]')"), "sem botão 'Fazer este agora'")
+
     # cartões cabem na tela
     livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
     ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), "cada cartão cabe inteiro na tela")

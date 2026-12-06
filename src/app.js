@@ -409,7 +409,6 @@ function card(d,i){
     h+=`<div class="row${ok?' ok':nx?' next':''}${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" ${!ok&&!nx?'disabled':''} aria-label="${ok?'Série '+(s+1)+' feita. Toque para desfazer':'Marcar série '+(s+1)+' como feita'}">${ok?'✓':nx?'Feita':'·'}</button></div>`;
   }
   h+=`</div><details class="tips"><summary>Como fazer</summary><ul>${e.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="flag">${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a></details>`;
-  if(!cur)h+=`<div class="crow"><button type="button" class="linkbtn" data-act="cur" data-i="${i}">Fazer este agora</button></div>`;
   return h+'</article>';
 }
 // ---- avisos (aparecem dentro do seu horário de treino) ----

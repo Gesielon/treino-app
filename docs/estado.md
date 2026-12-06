@@ -19,6 +19,7 @@ Atualizado em 06/12/2026.
 - Tela baixa: o desenho encolhe para o cartão caber (testado em 360×740 e 375×667).
 - No cartão, a troca de aparelho é um botão só: "↻ Trocar" (próxima opção) + "☰" (lista); some depois da 1ª série.
 - O cartão ocupa a tela que sobra e o desenho cresce até preencher o espaço livre.
+- Saiu o botão "Fazer este agora": marcar a série já define o exercício atual.
 - Corrigido: marcar a série de outro exercício depois de escolher um cartão fazia a tela pular.
 
 ## Próximas etapas
