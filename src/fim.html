@@ -1,27 +1,38 @@
 <script>
-/* Guarda o app no celular (abre rápido e sem internet) e avisa quando o site tem versão mais nova.
-   A versão abaixo é gravada por scripts/montar.sh a partir do sw.js. */
+/* Guarda o app no celular (abre rápido e sem internet) e cuida da atualização:
+   - fora do treino: baixa e recarrega sozinho, em silêncio;
+   - com treino ou descanso em andamento: não mexe em nada, espera;
+   - se a atualização sozinha não resolver, mostra a faixa com o botão "Atualizar". */
 (function(){
-  var APPV='__VERSAO__',marcado=false,pedido=false,ultima=0;
+  var VER=(typeof APPV!=='undefined')?APPV:'',pedido=false,dispensado=false,ultima=0;
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }
   var f=function(){return document.getElementById('upd')};
+  function emTreino(){try{return typeof treinando==='function'&&treinando()}catch(e){return false}}
+  function jaTentou(v){try{return sessionStorage.getItem('upd-auto')===v}catch(e){return false}}
+  function anota(v){try{sessionStorage.setItem('upd-auto',v)}catch(e){}}
   function versaoDoSite(){
     return fetch('sw.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''})
       .then(function(t){var m=t.match(/treino-v\d+/);return m?m[0]:''}).catch(function(){return ''});
   }
   function checar(){
     var agora=Date.now();
-    if(marcado||pedido||APPV.indexOf('treino-v')!==0||navigator.onLine===false||agora-ultima<60000) return;
+    if(pedido||VER.indexOf('treino-v')!==0||navigator.onLine===false||agora-ultima<60000) return;
     ultima=agora;
-    versaoDoSite().then(function(v){var el=f();if(v&&v!==APPV&&el&&!marcado){el.hidden=false}});
+    versaoDoSite().then(function(v){
+      if(!v||v===VER||pedido||emTreino()) return;
+      if(!jaTentou(v)){anota(v);atualizar(true);return}
+      var el=f(); if(el&&!dispensado) el.hidden=false;
+    });
   }
-  function atualizar(){
+  function atualizar(silencioso){
     if(pedido) return; pedido=true;
-    var t=document.getElementById('updTxt'),b=document.getElementById('bUpd');
-    if(t) t.textContent='Baixando a versão nova…';
-    if(b){b.disabled=true;b.textContent='Aguarde'}
+    if(!silencioso){
+      var t=document.getElementById('updTxt'),b=document.getElementById('bUpd');
+      if(t) t.textContent='Baixando a versão nova…';
+      if(b){b.disabled=true;b.textContent='Aguarde'}
+    }
     var recarrega=function(){location.reload()},espera=setTimeout(recarrega,6000);
     var pronto=function(){clearTimeout(espera);recarrega()};
     var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
@@ -38,8 +49,8 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('#bUpd,#bUpdX');
     if(!b) return;
-    if(b.id==='bUpd'){atualizar();return}
-    marcado=true; var el=f(); if(el) el.hidden=true;
+    if(b.id==='bUpd'){atualizar(false);return}
+    dispensado=true; var el=f(); if(el) el.hidden=true;
   });
   window.addEventListener('load',function(){setTimeout(checar,2500)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden) checar()});

@@ -45,7 +45,10 @@ Atualizado em 07/12/2026.
 - Volume da semana: o app avisa quando um músculo sai da faixa de 10 a 20 séries por semana e oferece o ajuste com o botão "Aplicar no plano" (hoje: ombros 22,5 → 20 e abdômen 7,5 → 10). Quadro com o volume de cada músculo no Guia.
 
 ## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
-- Faixa "Versão nova do app · Atualizar" acima do cronômetro, quando o site tem versão mais nova que a guardada no celular. Tocando, o app baixa e recarrega na hora; o "×" dispensa até a próxima abertura. O app continua abrindo rápido e sem internet (a checagem é feita 2,5 s depois de abrir e ao voltar para o app, no máximo uma vez por minuto).
+- **Atualização sozinha.** O app compara a versão que está rodando com a do site (2,5 s depois de abrir e ao voltar para o app, no máximo uma vez por minuto) e, se houver versão nova, baixa e recarrega sozinho, em silêncio. Continua abrindo rápido e sem internet.
+- **Durante o treino não mexe em nada**: com treino começado (academia ou casa) ou descanso rodando, a atualização espera. Testado: o descanso de 90 s voltou em 86 s depois de atualizar, com as séries e o progresso do dia intactos.
+- Faixa "Versão nova do app · Atualizar" acima do cronômetro: só aparece como plano B, se a atualização sozinha não resolver (protege contra ficar recarregando à toa). O "×" dispensa até a próxima abertura.
+- Depois de atualizar, um aviso no topo conta o que mudou, com "Entendi" para fechar de vez (texto em `NOVO` no `src/app.js`, uma linha por versão).
 - `scripts/montar.sh` passou a gravar a versão do `sw.js` dentro do `index.html`, para o app saber qual versão está rodando.
 
 ## Próximas etapas
@@ -64,6 +67,6 @@ Atualizado em 07/12/2026.
 - Em celulares bem estreitos (360 px), peso com vírgula e 3 dígitos (ex.: 142,5) pode ficar apertado no campo.
 
 ## Passos manuais do usuário
-- Depois de cada publicação: abrir o app com internet e tocar na faixa "Atualizar" quando ela aparecer. (Na versão `treino-v10` e anteriores ainda é preciso fechar e abrir de novo.)
+- Depois de cada publicação: abrir o app com internet fora do treino (ele se atualiza sozinho). Vindo da `treino-v10` ou anterior, nesta primeira vez ainda é preciso fechar e abrir de novo.
 - Backup a cada 2 semanas (o app lembra): Guia > Backup > Compartilhar backup.
 - Lembretes na agenda: criar pelo Guia; apagar na agenda quando desligar (o app não consegue apagar).

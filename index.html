@@ -1026,6 +1026,12 @@ function grupoAtrasado(menos){
   gs.sort((a,b)=>((f[a]||0)/m[a])-((f[b]||0)/m[b]));
   return gs.length?gs[0]:null;
 }
+// Versão publicada (gravada por scripts/montar.sh) e o que mudou nela.
+const APPV='treino-v10';
+const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.'};
+// Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
+const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
+
 // ---- treinos ----
 // Alternativas para quando o aparelho estiver ocupado (a 1ª da lista do cartão é a principal)
 const ALT={legpress:['hack','legpressAlto','goblet'],stiff:['flexora','legpressAlto','ponte'],
@@ -1606,6 +1612,7 @@ function stalledCount(){let n=0;DAYS.filter(d=>d.kind==='gym').forEach(d=>d.item
 function notices(view){
   const out=[],td=today(),win=inWin(),gym=dayById(view)&&dayById(view).kind==='gym';
   if(S.flash)out.push(`<div class="ev swap">${S.flash}</div>`);
+  if(NOVO[APPV]&&S.vvista!==APPV)out.push(`<div class="ev up"><b>App atualizado.</b> ${NOVO[APPV]} <button type="button" class="linkbtn" data-act="novok">Entendi</button></div>`);
   {const st=streak();if(st.n>=7)out.push(`<div class="ev down"><b>${st.n} dias seguidos de treino.</b> Descanse hoje: o músculo cresce na recuperação, e sem descanso o rendimento cai. Bike leve ou caminhada estão liberadas.</div>`);
    else if(st.n>=6)out.push(`<div class="ev down"><b>${st.n} dias seguidos de treino.</b> ${st.today?'Amanhã, descanse':'Hoje é um bom dia para descansar'}: o músculo cresce na recuperação.</div>`)}
   if(gym&&returnMode())out.push(`<div class="ev down"><b>Primeiro treino depois de ${gapDays()} dias.</b> As cargas sugeridas estão cerca de 10% menores para o corpo se readaptar. No próximo treino, a progressão volta ao normal.</div>`);
@@ -1810,6 +1817,7 @@ content.addEventListener('click',e=>{
   if(act==='volok'){const v=volPlan();if(v){Object.assign(S.fix,v.prop);_pc={};
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
+  if(act==='novok'){S.vvista=APPV;touch();render();return}
   if(act==='volno'){S.volSnooze=addD(today(),30);touch();render();return}
   if(act==='figst'){S.figStyle=b.dataset.v;_panel=null;touch();render();return}
   if(act==='remics'){shareICS(b.dataset.k);return}
@@ -1958,29 +1966,40 @@ render();
 let _day=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&today()!==_day){_day=today();autoClose();render()}});
 </script>
 <script>
-/* Guarda o app no celular (abre rápido e sem internet) e avisa quando o site tem versão mais nova.
-   A versão abaixo é gravada por scripts/montar.sh a partir do sw.js. */
+/* Guarda o app no celular (abre rápido e sem internet) e cuida da atualização:
+   - fora do treino: baixa e recarrega sozinho, em silêncio;
+   - com treino ou descanso em andamento: não mexe em nada, espera;
+   - se a atualização sozinha não resolver, mostra a faixa com o botão "Atualizar". */
 (function(){
-  var APPV='treino-v10',marcado=false,pedido=false,ultima=0;
+  var VER=(typeof APPV!=='undefined')?APPV:'',pedido=false,dispensado=false,ultima=0;
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }
   var f=function(){return document.getElementById('upd')};
+  function emTreino(){try{return typeof treinando==='function'&&treinando()}catch(e){return false}}
+  function jaTentou(v){try{return sessionStorage.getItem('upd-auto')===v}catch(e){return false}}
+  function anota(v){try{sessionStorage.setItem('upd-auto',v)}catch(e){}}
   function versaoDoSite(){
     return fetch('sw.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''})
       .then(function(t){var m=t.match(/treino-v\d+/);return m?m[0]:''}).catch(function(){return ''});
   }
   function checar(){
     var agora=Date.now();
-    if(marcado||pedido||APPV.indexOf('treino-v')!==0||navigator.onLine===false||agora-ultima<60000) return;
+    if(pedido||VER.indexOf('treino-v')!==0||navigator.onLine===false||agora-ultima<60000) return;
     ultima=agora;
-    versaoDoSite().then(function(v){var el=f();if(v&&v!==APPV&&el&&!marcado){el.hidden=false}});
+    versaoDoSite().then(function(v){
+      if(!v||v===VER||pedido||emTreino()) return;
+      if(!jaTentou(v)){anota(v);atualizar(true);return}
+      var el=f(); if(el&&!dispensado) el.hidden=false;
+    });
   }
-  function atualizar(){
+  function atualizar(silencioso){
     if(pedido) return; pedido=true;
-    var t=document.getElementById('updTxt'),b=document.getElementById('bUpd');
-    if(t) t.textContent='Baixando a versão nova…';
-    if(b){b.disabled=true;b.textContent='Aguarde'}
+    if(!silencioso){
+      var t=document.getElementById('updTxt'),b=document.getElementById('bUpd');
+      if(t) t.textContent='Baixando a versão nova…';
+      if(b){b.disabled=true;b.textContent='Aguarde'}
+    }
     var recarrega=function(){location.reload()},espera=setTimeout(recarrega,6000);
     var pronto=function(){clearTimeout(espera);recarrega()};
     var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
@@ -1997,8 +2016,8 @@ let _day=today();document.addEventListener('visibilitychange',()=>{if(document.v
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('#bUpd,#bUpdX');
     if(!b) return;
-    if(b.id==='bUpd'){atualizar();return}
-    marcado=true; var el=f(); if(el) el.hidden=true;
+    if(b.id==='bUpd'){atualizar(false);return}
+    dispensado=true; var el=f(); if(el) el.hidden=true;
   });
   window.addEventListener('load',function(){setTimeout(checar,2500)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden) checar()});

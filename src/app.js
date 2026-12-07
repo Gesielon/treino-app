@@ -1,3 +1,9 @@
+// Versão publicada (gravada por scripts/montar.sh) e o que mudou nela.
+const APPV='__VERSAO__';
+const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.'};
+// Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
+const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
+
 // ---- treinos ----
 // Alternativas para quando o aparelho estiver ocupado (a 1ª da lista do cartão é a principal)
 const ALT={legpress:['hack','legpressAlto','goblet'],stiff:['flexora','legpressAlto','ponte'],
@@ -578,6 +584,7 @@ function stalledCount(){let n=0;DAYS.filter(d=>d.kind==='gym').forEach(d=>d.item
 function notices(view){
   const out=[],td=today(),win=inWin(),gym=dayById(view)&&dayById(view).kind==='gym';
   if(S.flash)out.push(`<div class="ev swap">${S.flash}</div>`);
+  if(NOVO[APPV]&&S.vvista!==APPV)out.push(`<div class="ev up"><b>App atualizado.</b> ${NOVO[APPV]} <button type="button" class="linkbtn" data-act="novok">Entendi</button></div>`);
   {const st=streak();if(st.n>=7)out.push(`<div class="ev down"><b>${st.n} dias seguidos de treino.</b> Descanse hoje: o músculo cresce na recuperação, e sem descanso o rendimento cai. Bike leve ou caminhada estão liberadas.</div>`);
    else if(st.n>=6)out.push(`<div class="ev down"><b>${st.n} dias seguidos de treino.</b> ${st.today?'Amanhã, descanse':'Hoje é um bom dia para descansar'}: o músculo cresce na recuperação.</div>`)}
   if(gym&&returnMode())out.push(`<div class="ev down"><b>Primeiro treino depois de ${gapDays()} dias.</b> As cargas sugeridas estão cerca de 10% menores para o corpo se readaptar. No próximo treino, a progressão volta ao normal.</div>`);
@@ -782,6 +789,7 @@ content.addEventListener('click',e=>{
   if(act==='volok'){const v=volPlan();if(v){Object.assign(S.fix,v.prop);_pc={};
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
+  if(act==='novok'){S.vvista=APPV;touch();render();return}
   if(act==='volno'){S.volSnooze=addD(today(),30);touch();render();return}
   if(act==='figst'){S.figStyle=b.dataset.v;_panel=null;touch();render();return}
   if(act==='remics'){shareICS(b.dataset.k);return}

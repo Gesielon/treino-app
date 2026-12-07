@@ -276,7 +276,7 @@ with sync_playwright() as p:
     ok(m.evaluate("document.querySelectorAll('.tab').length") >= 4, "abre sem internet")
     ctx.set_offline(False)
 
-    # faixa de versão nova (contexto sem service worker, com o sw.js do site "mais novo")
+    # atualização de versão (contexto sem service worker, com o sw.js do site "mais novo")
     ok("__VERSAO__" not in open("index.html", encoding="utf-8").read(), "a versão publicada entra no index.html")
     ctx3 = b.new_context(viewport={"width": 400, "height": 860}, service_workers="block")
     m3 = ctx3.new_page()
@@ -287,9 +287,25 @@ with sync_playwright() as p:
     m3.goto(URL)
     m3.wait_for_timeout(600)
     ok(m3.evaluate("document.getElementById('upd').hidden"), "sem atualização, a faixa fica escondida")
+
+    # com treino em andamento, o app não mexe em nada
+    m3.evaluate("S.view='A';render()")
+    m3.click("[data-act=warmok]")
+    m3.click('#ex-0 button.chk[data-s="0"]')
+    m3.wait_for_timeout(300)
+    ok(m3.evaluate("treinando()"), "o app sabe que o treino está em andamento")
+    m3.evaluate("window.__t=1;vChecar()")
+    m3.wait_for_timeout(1200)
+    ok(m3.evaluate("typeof window.__t!=='undefined'") and m3.evaluate("document.getElementById('upd').hidden"),
+       "durante o treino o app não atualiza nem avisa")
+
+    # fora do treino, atualiza sozinho
+    m3.evaluate("S.prog={};S.timer=null;save();render();window.__a=1;vChecar()")
+    m3.wait_for_timeout(2500)
+    ok(m3.evaluate("typeof window.__a==='undefined'"), "fora do treino, o app se atualiza sozinho")
     m3.evaluate("vChecar()")
-    m3.wait_for_timeout(600)
-    ok(m3.evaluate("!document.getElementById('upd').hidden"), "versão nova no site mostra a faixa")
+    m3.wait_for_timeout(900)
+    ok(m3.evaluate("!document.getElementById('upd').hidden"), "se a atualização sozinha não resolve, aparece a faixa")
     ok(m3.evaluate("getComputedStyle(document.getElementById('bUpd')).minHeight") == "44px", "o botão Atualizar tem toque grande")
     m3.evaluate("S.view='A';render()")
     m3.wait_for_timeout(300)
@@ -300,19 +316,28 @@ with sync_playwright() as p:
     m3.wait_for_timeout(200)
     ok(m3.evaluate("document.getElementById('upd').hidden"), "o X dispensa o aviso")
     m3.evaluate("vChecar()")
-    m3.wait_for_timeout(600)
+    m3.wait_for_timeout(900)
     ok(m3.evaluate("document.getElementById('upd').hidden"), "dispensado, o aviso não volta na mesma sessão")
     m3.reload()
     m3.wait_for_timeout(600)
     m3.evaluate("vChecar()")
-    m3.wait_for_timeout(500)
+    m3.wait_for_timeout(900)
     ok(m3.evaluate("!document.getElementById('upd').hidden"), "o aviso volta ao abrir o app de novo")
     m3.evaluate("window.__antes=1;addEventListener('beforeunload',()=>sessionStorage.setItem('t',document.getElementById('updTxt').textContent+'|'+document.getElementById('bUpd').disabled))")
     m3.click("#bUpd")
     m3.wait_for_timeout(2500)
     ok(m3.evaluate("typeof window.__antes==='undefined'"), "Atualizar recarrega o app")
     ok(m3.evaluate("sessionStorage.getItem('t')") == "Baixando a versão nova…|true", "tocar em Atualizar avisa na hora que está baixando")
-    ok(not err3, "faixa sem erros de JavaScript" + ("" if not err3 else ": " + "; ".join(err3[:3])))
+
+    # aviso do que mudou na versão nova
+    m3.evaluate("NOVO[APPV]='Teste de novidade.';S.vvista=null;S.view='A';render()")
+    m3.wait_for_timeout(300)
+    ok("Teste de novidade." in m3.evaluate("document.body.textContent"), "depois de atualizar, o app conta o que mudou")
+    m3.click("[data-act=novok]")
+    m3.wait_for_timeout(300)
+    ok("Teste de novidade." not in m3.evaluate("document.body.textContent") and m3.evaluate("S.vvista===APPV"),
+       "'Entendi' fecha o aviso de novidades para sempre")
+    ok(not err3, "atualização sem erros de JavaScript" + ("" if not err3 else ": " + "; ".join(err3[:3])))
     ctx3.close()
 
     ok(not erros, "sem erros de JavaScript" + ("" if not erros else ": " + "; ".join(erros[:3])))
