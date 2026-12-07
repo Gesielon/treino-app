@@ -293,6 +293,17 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 .eql{stroke:var(--eq);fill:none;stroke-linecap:round}
 .arr{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-dasharray:5 4;marker-end:url(#ah)}
 #ah path{fill:var(--accent)}
+/* Faixa de atualização: aparece acima do cronômetro quando o site tem versão mais nova. */
+.upd{position:fixed;left:0;right:0;bottom:calc(var(--barh,120px) + 8px);z-index:21;display:flex;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.upd[hidden]{display:none}
+.updin{display:flex;align-items:center;gap:8px;width:100%;max-width:720px;background:var(--accent);color:var(--on-accent);
+  border-radius:12px;padding:7px 7px 7px 14px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.updin p{flex:1;min-width:0;margin:0;font-size:.9rem;font-weight:600;line-height:1.3}
+.updin button{border:0;border-radius:9px;font-family:inherit;font-weight:700;min-height:44px}
+.updin .ok{background:var(--surface);color:var(--accent);padding:0 15px;font-size:.92rem}
+.updin .ok[disabled]{opacity:.6}
+.updin .no{background:transparent;color:var(--on-accent);width:40px;font-size:1.35rem;line-height:1}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
@@ -313,5 +324,13 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
     <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub">Terminou uma série? Toque nela para o descanso começar.</div><div class="tbar"><i id="tBar"></i></div></div>
     <div class="tbig" id="tBig">--:--</div>
     <div class="tbtns" id="tBtns" hidden><button type="button" id="tPlus">+15 s</button><button type="button" id="tSkip">Pular</button></div>
+  </div>
+</div>
+
+<div class="upd" id="upd" hidden role="status" aria-live="polite">
+  <div class="updin">
+    <p id="updTxt">Versão nova do app</p>
+    <button type="button" class="ok" id="bUpd">Atualizar</button>
+    <button type="button" class="no" id="bUpdX" aria-label="Dispensar o aviso de versão nova">&times;</button>
   </div>
 </div>

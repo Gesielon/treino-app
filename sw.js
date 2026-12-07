@@ -9,6 +9,15 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// A página pede a versão nova: busca o index.html do site e guarda no lugar do antigo,
+// depois avisa a página para recarregar já com a atualização.
+self.addEventListener('message', e => {
+  if (!e.data || e.data.tipo !== 'atualizar') return;
+  const avisa = () => { if (e.ports && e.ports[0]) e.ports[0].postMessage('pronto'); };
+  e.waitUntil(fetch('index.html', { cache: 'reload' })
+    .then(r => r.ok ? caches.open(VERSION).then(c => c.put('index.html', r.clone())) : null)
+    .then(avisa).catch(avisa));
+});
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;

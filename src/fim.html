@@ -1,5 +1,50 @@
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+/* Guarda o app no celular (abre rápido e sem internet) e avisa quando o site tem versão mais nova.
+   A versão abaixo é gravada por scripts/montar.sh a partir do sw.js. */
+(function(){
+  var APPV='__VERSAO__',marcado=false,pedido=false,ultima=0;
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+  var f=function(){return document.getElementById('upd')};
+  function versaoDoSite(){
+    return fetch('sw.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''})
+      .then(function(t){var m=t.match(/treino-v\d+/);return m?m[0]:''}).catch(function(){return ''});
+  }
+  function checar(){
+    var agora=Date.now();
+    if(marcado||pedido||APPV.indexOf('treino-v')!==0||navigator.onLine===false||agora-ultima<60000) return;
+    ultima=agora;
+    versaoDoSite().then(function(v){var el=f();if(v&&v!==APPV&&el&&!marcado){el.hidden=false}});
+  }
+  function atualizar(){
+    if(pedido) return; pedido=true;
+    var t=document.getElementById('updTxt'),b=document.getElementById('bUpd');
+    if(t) t.textContent='Baixando a versão nova…';
+    if(b){b.disabled=true;b.textContent='Aguarde'}
+    var recarrega=function(){location.reload()},espera=setTimeout(recarrega,6000);
+    var pronto=function(){clearTimeout(espera);recarrega()};
+    var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+    if(!sw){pronto();return}
+    try{
+      if(navigator.serviceWorker.getRegistration){
+        navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+      }
+      var c=new MessageChannel();
+      c.port1.onmessage=pronto;
+      sw.postMessage({tipo:'atualizar'},[c.port2]);
+    }catch(e){pronto()}
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#bUpd,#bUpdX');
+    if(!b) return;
+    if(b.id==='bUpd'){atualizar();return}
+    marcado=true; var el=f(); if(el) el.hidden=true;
+  });
+  window.addEventListener('load',function(){setTimeout(checar,2500)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden) checar()});
+  window.vChecar=function(){ultima=0;checar()};
+})();
 </script>
 </body>
 </html>

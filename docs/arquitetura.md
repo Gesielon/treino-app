@@ -11,6 +11,7 @@
 - `src/fim.html` — registro do service worker.
 - `index.html` — **gerado** por `scripts/montar.sh`. Não editar direto.
 - `sw.js` — cache para funcionar sem internet; a constante `VERSION` precisa subir a cada publicação.
+  Também responde à mensagem `{tipo:'atualizar'}` da página: baixa o `index.html` do site, grava no lugar do antigo e avisa para recarregar.
 - `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` — instalação.
 
 ## Dados (localStorage, chave `treino-abcd-v2`, só no celular)
@@ -44,13 +45,13 @@
 - Feriados nacionais calculados no app (Páscoa); Carnaval e Corpus Christi tratados como folga.
 
 ## Testes
-`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos (Palito, Rastro, Silhueta), botões "+" e "−", volume da semana, filtros de modo de execução, perfil e questionário, planejamento semanal (com data fixa numa terça-feira), funcionamento sem internet e erros de JavaScript.
+`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos (Palito, Rastro, Silhueta), botões "+" e "−", volume da semana, filtros de modo de execução, perfil e questionário, planejamento semanal (com data fixa numa terça-feira), faixa de versão nova, funcionamento sem internet e erros de JavaScript.
 
 ## Publicação
 1. Só com "Autorizo a montagem do aplicativo".
-2. `scripts/montar.sh --versao` e `testes/regressao.sh`.
+2. `scripts/montar.sh --versao` e `testes/regressao.sh`. O montar grava a versão do `sw.js` dentro do `index.html` (marcador `__VERSAO__` em `src/fim.html`).
 3. Commit, merge no `main`, push. O GitHub Pages publica o `main` (pasta raiz). O repositório precisa ficar público (plano grátis).
-4. O celular pega a versão nova ao abrir o app com internet e reabrir.
+4. O celular abre pela cópia guardada (rápido e sem internet) e, achando versão mais nova no site, mostra a faixa "Versão nova do app · Atualizar". Tocando nela, baixa e recarrega na hora. Quem dispensar a faixa pega a versão nova na abertura seguinte.
 
 ## Play Store (futuro, não iniciado)
 - Gerar o pacote Android (Trusted Web Activity) pelo PWABuilder (pwabuilder.com) ou Bubblewrap, a partir do endereço do GitHub Pages.
