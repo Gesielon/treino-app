@@ -3,7 +3,7 @@
 Atualizado em 07/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Versão do cache (`sw.js`): `treino-v10` — publicada em 06/12/2026 (commit "Publicar treino-v10"; o SHA está no histórico do `main`).
+- Versão do cache (`sw.js`): `treino-v11` — publicada em 07/12/2026 (commit "Publicar treino-v11"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
@@ -44,12 +44,15 @@ Atualizado em 07/12/2026.
 - Nenhum exercício repetido no mesmo dia, mesmo depois de filtros e trocas.
 - Volume da semana: o app avisa quando um músculo sai da faixa de 10 a 20 séries por semana e oferece o ajuste com o botão "Aplicar no plano" (hoje: ombros 22,5 → 20 e abdômen 7,5 → 10). Quadro com o volume de cada músculo no Guia.
 
-## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
+## Publicado nesta versão (treino-v11)
 - **Atualização sozinha.** O app compara a versão que está rodando com a do site (2,5 s depois de abrir e ao voltar para o app, no máximo uma vez por minuto) e, se houver versão nova, baixa e recarrega sozinho, em silêncio. Continua abrindo rápido e sem internet.
 - **Durante o treino não mexe em nada**: com treino começado (academia ou casa) ou descanso rodando, a atualização espera. Testado: o descanso de 90 s voltou em 86 s depois de atualizar, com as séries e o progresso do dia intactos.
 - Faixa "Versão nova do app · Atualizar" acima do cronômetro: só aparece como plano B, se a atualização sozinha não resolver (protege contra ficar recarregando à toa). O "×" dispensa até a próxima abertura.
 - Depois de atualizar, um aviso no topo conta o que mudou, com "Entendi" para fechar de vez (texto em `NOVO` no `src/app.js`, uma linha por versão).
 - `scripts/montar.sh` passou a gravar a versão do `sw.js` dentro do `index.html`, para o app saber qual versão está rodando.
+
+## Em ramo (nada pendente)
+- Nenhuma mudança esperando publicação.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).

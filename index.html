@@ -1027,7 +1027,7 @@ function grupoAtrasado(menos){
   return gs.length?gs[0]:null;
 }
 // Versão publicada (gravada por scripts/montar.sh) e o que mudou nela.
-const APPV='treino-v10';
+const APPV='treino-v11';
 const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.'};
 // Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
 const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
