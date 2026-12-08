@@ -76,7 +76,7 @@ h1{font-family:var(--display);font-weight:700;font-size:1.5rem;line-height:1.1;m
 .sub{color:var(--muted);font-family:var(--body);font-weight:500;font-size:.8rem;text-transform:none;white-space:nowrap}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.ghostbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600}
+.ghostbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 15px;font-size:.82rem;font-weight:600;white-space:nowrap}
 .tabs{display:flex;gap:6px;align-items:stretch;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;overflow-x:auto}
 .tab{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--surface);font-family:var(--display);
   font-weight:700;font-size:1.15rem;padding:7px 2px;border-radius:10px;line-height:1.1;white-space:nowrap}
@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .dayhead p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .sess{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);white-space:nowrap}
 .sess.late{border-color:var(--over);color:var(--over)}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -108,16 +108,18 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .dose{display:flex;gap:6px;flex-wrap:wrap}
 .pill{font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill.rest{color:var(--muted);font-weight:500}
+.pill.rest{display:inline-flex;align-items:center;gap:4px}
+.pill.rest svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vars{display:flex;flex-direction:column;gap:5px}
 .vars span{font-size:.75rem;color:var(--muted);font-weight:600}
 .varrow{display:flex;gap:6px;flex-wrap:wrap}
-.vbtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:.78rem;font-weight:600;text-align:left}
+.vbtn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 11px;font-size:.78rem;font-weight:600;text-align:left}
 .vbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .figwrap{position:relative;display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
 html.snapon .card:not(.done)>.figwrap{flex:1 1 0;min-height:110px}
 .figwrap>.fig,.figwrap>.figrow{flex:1 1 auto;min-height:0}
 .figbtns{position:absolute;top:6px;left:6px;z-index:4;display:flex;flex-direction:column;gap:6px}
-.mini{position:relative;width:34px;height:34px;flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;
+.mini{position:relative;width:44px;height:44px;flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;
  display:grid;place-items:center;color:var(--accent);padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .mini svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .mini.ab{border-color:var(--accent);background:var(--accent-soft)}
@@ -135,15 +137,15 @@ html.snapon .card:not(.done)>.figwrap{flex:1 1 0;min-height:110px}
 .fcx.dis{opacity:.45} .fcx small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}
 .fcx.on small{color:var(--accent)}
 .swapc{display:inline-flex;align-items:stretch;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--surface);height:36px}
-.flipc{border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;padding:0 10px;white-space:nowrap}
+.flipc{min-height:44px;border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;padding:0 12px;white-space:nowrap}
 .flipc small{color:var(--muted);font-weight:600;margin-left:3px}
-.lsel{position:relative;display:grid;place-items:center;width:40px;border-left:1.5px solid var(--accent);color:var(--accent);font-weight:700;cursor:pointer}
+.lsel{position:relative;display:grid;place-items:center;width:44px;min-height:44px;border-left:1.5px solid var(--accent);color:var(--accent);font-weight:700;cursor:pointer}
 .lsel select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 .lsel:focus-within{outline:3px solid var(--accent);outline-offset:-3px}
 .dose{align-items:center}
 .fig{width:100%;max-width:340px;align-self:center;aspect-ratio:200/150;display:block}
 .card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:.9rem}
-details.tips summary{font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer}
+details.tips summary{padding:12px 0;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer}
 details.tips ul{margin-top:6px}
 .sets{display:flex;gap:8px}
 .set{flex:1;min-height:52px;border-radius:10px;border:2px dashed var(--line);background:var(--bg);font-weight:700;font-size:.9rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
@@ -154,11 +156,12 @@ details.tips ul{margin-top:6px}
 .set.ok small{color:var(--on-accent);opacity:.85}
 .set:disabled{opacity:.45;cursor:default}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.linkbtn{background:none;border:0;padding:0;font-size:.85rem;font-weight:600;color:var(--accent);border-bottom:1.5px solid currentColor}
+.linkbtn{position:relative;background:none;border:0;padding:0;font-size:.85rem;font-weight:600;color:var(--accent);border-bottom:1.5px solid currentColor}
+.linkbtn::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
 .vid{font-size:.85rem;font-weight:600;color:var(--accent);text-decoration:none;border-bottom:1.5px solid currentColor}
 .warm{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.9rem}
 .warm.ok{background:transparent;color:var(--muted)}
-.prim{border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:9px 14px;font-weight:700;font-size:.88rem}
+.prim{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:0 16px;font-weight:700;font-size:.88rem;white-space:nowrap}
 .finish{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--accent-soft);border-radius:14px;padding:14px}
 .finish b{font-family:var(--display);font-size:1.3rem;text-transform:uppercase}
 .note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.9rem}
@@ -182,7 +185,19 @@ details.tips ul{margin-top:6px}
 .ev.up{border-left-color:var(--accent)} .ev.down{border-left-color:var(--over)}
 .ev.up b{color:var(--accent)} .ev.down b{color:var(--over)}
 .ev.swap{border-left-color:var(--accent);background:var(--accent-soft)} .ev.swap b{color:var(--accent)}
-.swaps{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.swaps .vbtn{background:var(--surface)}
+.swaps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+/* Aviso da troca: uma linha que abre, para o cartão caber inteiro na tela. */
+.swapdet{padding:0 10px}
+.swapdet>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--accent);cursor:pointer;list-style:none}
+.swapdet>summary::-webkit-details-marker{display:none}
+.swapdet>summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swapdet>summary::after{content:"⌄";flex:none;font-size:1.2rem;line-height:1}
+.swapdet[open]>summary::after{content:"⌃"}
+.swapdet>p{margin:0 0 2px}
+.swapdet[open]{padding-bottom:10px}
+.swapdet .actions{flex-wrap:nowrap;gap:6px}
+.swapdet .actions .ghostbtn{flex:0 1 auto;min-width:0;padding:0 8px;font-size:.78rem;overflow:hidden;text-overflow:ellipsis}
+.swaps .vbtn{background:var(--surface)}
 .evsets{color:var(--muted);font-size:.78rem;margin-top:3px;font-variant-numeric:tabular-nums}
 .basew{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.88rem}
 .rows{display:flex;flex-direction:column;gap:6px}
@@ -198,11 +213,20 @@ details.tips ul{margin-top:6px}
 .rhead.bw{grid-template-columns:22px minmax(0,1fr) 52px}
 .sn{font-weight:700;font-size:.85rem;color:var(--muted);text-align:center}
 .stp{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden;min-width:0}
-.stp button{border:0;background:var(--bg);width:26px;flex:none;font-size:1.15rem;font-weight:700;color:var(--accent)}
+.stp button{border:0;background:var(--bg);width:32px;min-height:44px;flex:none;font-size:1.15rem;font-weight:700;color:var(--accent)}
 .stp input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;letter-spacing:-.02em;text-align:center;padding:6px 0;font-variant-numeric:tabular-nums}
 .stp .u{align-self:center;font-size:.68rem;color:var(--muted);padding:0 3px 0 1px;min-width:0}
 .basew .stp{width:170px}
-.chk{height:40px;border-radius:9px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700;font-size:.82rem}
+/* Celular estreito (360 px): os botões de passo afinam para o peso com vírgula caber inteiro.
+   A altura de toque continua 44 px. */
+@media (max-width:374px){
+  .stp button{width:26px}
+  .stp input{font-size:.82rem}
+  .rhead,.row{grid-template-columns:20px minmax(0,1.2fr) minmax(0,1fr) 50px;gap:4px}
+  .pill{font-size:.76rem;padding:3px 7px}
+}
+.chk{min-height:44px;border-radius:9px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:700;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+.chk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .row.ok .chk{background:var(--accent);color:var(--on-accent);font-size:1.1rem}
 .chk:disabled{border-color:var(--line);color:var(--muted);cursor:default}
 details.tips .flag{margin:6px 0}
@@ -215,7 +239,7 @@ td.pos{color:var(--accent);font-weight:700} td.neg{color:var(--over);font-weight
 .dot{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--bg)}
 .dot.up{background:var(--accent-soft);color:var(--accent)} .dot.down{background:var(--over-soft);color:var(--over)}
 .setadj{display:flex;justify-content:flex-end;gap:6px;margin-top:-1px}
-.adjb{width:52px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.3rem;line-height:1;font-weight:700}
+.adjb{width:52px;min-height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.3rem;line-height:1;font-weight:700}
 .adjb:disabled{opacity:.4}
 .chk4{display:flex;flex-direction:column;gap:6px}
 .pchk{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;font-size:.88rem;font-weight:600}
@@ -227,7 +251,7 @@ td.pos{color:var(--accent);font-weight:700} td.neg{color:var(--over);font-weight
 .hm{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)} .hm input{width:72px;text-align:center;font-variant-numeric:tabular-nums}
 .hm input:invalid{border-color:var(--over)}
 .remrow{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:6px}
-.tog{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem;cursor:pointer}
+.tog{display:flex;align-items:center;min-height:44px;gap:10px;font-weight:600;font-size:.9rem;cursor:pointer}
 .tog input{position:absolute;opacity:0;width:1px;height:1px}
 .tog span{flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
 .tog span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:transform .15s}
@@ -289,7 +313,8 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 .tbig{font-family:var(--display);font-weight:700;font-size:2.9rem;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
 .tbar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--accent);width:100%;transform:scaleX(0);transform-origin:left center;will-change:transform}
-.tbtns{display:flex;flex-direction:column;gap:5px}
+.tbtns{display:flex;align-items:center;gap:6px}
+.tbtns button{min-height:44px;padding:0 12px;white-space:nowrap}
 .tbtns button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 10px;font-size:.78rem;font-weight:700}
 .timer.over{background:var(--over-soft);border-top-color:var(--over)}
 .timer.over .tlabel,.timer.over .tbig{color:var(--over)}
@@ -335,7 +360,7 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
     <button type="button" class="tb" id="bVib" aria-pressed="true" aria-label="Vibração do alarme do descanso"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/><path class="x" d="M3 3l18 18"/></svg><small>Vibrar</small></button>
   </div>
   <div class="tin">
-    <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub">Terminou uma série? Toque nela para o descanso começar.</div><div class="tbar"><i id="tBar"></i></div></div>
+    <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub"></div><div class="tbar"><i id="tBar"></i></div></div>
     <div class="tbig" id="tBig">--:--</div>
     <div class="tbtns" id="tBtns" hidden><button type="button" id="tPlus">+15 s</button><button type="button" id="tSkip">Pular</button></div>
   </div>
@@ -1124,10 +1149,10 @@ const FAIL={
  legpress:'2-3',legpressAlto:'2-3',hack:'2-3',goblet:'2-3',afundo:'2-3',stiff:'2-3',cavalinho:'2-3',remCurvHal:'2-3',
  supHal:'1-2',arnold:'1-2',supinc:'1-2',cruciHal:'1-2',desenvHal:'1-2',triFrances:'1-2',triTesta:'1-2',serrote:'1-2'};
 const FAILTXT={
- 'sim':['Falha na última série','Exercício seguro para ir até a falha na última série. Nas anteriores, pare 1 repetição antes.'],
- '1-2':['Pare 1–2 antes da falha','Halter perto do rosto ou do peito sem ajudante: falhar no meio da repetição é arriscado.'],
- '2-3':['Pare 2–3 antes da falha','Perna pesada ou lombar envolvida: a falha aqui cansa demais e aumenta o risco. Também garante a caminhada depois do treino.'],
- 'casa':['Pare 3 antes da falha','Treino de casa é para manter o corpo ativo sem atrapalhar a academia.']};
+ 'sim':['Falha na última','Exercício seguro para ir até a falha na última série. Nas anteriores, pare 1 repetição antes.'],
+ '1-2':['Pare 1–2 antes','Halter perto do rosto ou do peito sem ajudante: falhar no meio da repetição é arriscado.'],
+ '2-3':['Pare 2–3 antes','Perna pesada ou lombar envolvida: a falha aqui cansa demais e aumenta o risco. Também garante a caminhada depois do treino.'],
+ 'casa':['Pare 3 antes','Treino de casa é para manter o corpo ativo sem atrapalhar a academia.']};
 const FORD=['sim','1-2','2-3','casa'];   // do mais perto da falha para o mais longe
 const FPREF={'0':'sim','1':'1-2','2':'1-2','3':'2-3'};
 // Limite do exercício e o seu limite, o que for mais conservador.
@@ -1196,6 +1221,7 @@ const baseSets=(d,i)=>{const v=(S.fix||{})[fixKey(d,i)];return v>=1?v:d.items[i]
 // 3) Correção: exercício grande vem antes do pequeno do mesmo músculo (ex.: supino antes do tríceps).
 // Músculo de um exercício qualquer (as alternativas não estão em GRP, só em MUS).
 const grpOf=k=>GRP[k]||MUS[k];
+let _swOpen={};   // avisos de troca que você deixou abertos
 // Meta da semana batida neste músculo: escolhe um exercício do músculo mais atrasado
 // para ocupar a vaga, com as séries que faltam para fechar a semana.
 function escolheSub(d,k,sets,usadosG){
@@ -1399,7 +1425,7 @@ function tick(){
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
   if(sc){const el=pr&&pr.start?(Date.now()-pr.start)/1000:0,txt='Treino '+fmt(el)+' / 55:00';if(sc.textContent!==txt)sc.textContent=txt;const late=el>55*60;if(sc.classList.contains('late')!==late)sc.classList.toggle('late',late)}
-  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','Terminou uma série? Toque no ✓ dela para o descanso começar.');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
+  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
   put('tBtns',false,'hidden');
   const rem=(t.end-Date.now())/1000;
   if(rem>0){put('timer','timer','className');put('tLabel',t.label);put('tSub',t.sub);put('tBig',fmt(Math.ceil(rem)));
@@ -1659,7 +1685,7 @@ function card(d,i){
   const sb=p.sub&&p.sub[i];   // exercício que entrou no lugar de outro que bateu a meta
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
   let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
-  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
+  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}" title="${extra>0?extra+' série a mais':Math.abs(extra)+' série a menos'} só hoje">${extra>0?'+':''}${extra}</span>`:''}<span class="pill rest" title="Descanso entre as séries" aria-label="Descanso de ${it.rest} segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${it.rest}s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
@@ -1667,9 +1693,9 @@ function card(d,i){
     return h+'</article>';
   }
   h+=`<div class="figwrap">${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
-  if(sb&&!n)h+=`<div class="ev swap"><b>↻ Entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás.
-    <p class="fpn">Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
-    <span class="actions" style="margin-top:6px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></div>`;
+  if(sb&&!n)h+=`<details class="ev swap swapdet" data-i="${i}"${_swOpen[i]?' open':''}><summary title="Entrou no lugar de ${EX[sb.de].n}"><span>↻ Entrou no lugar de ${EX[sb.de].n}</span></summary>
+    <p>${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás. Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
+    <span class="actions" style="margin-top:8px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></details>`;
   const adv=sb?null:(!n?advise(d,i):null);
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
@@ -1685,7 +1711,7 @@ function card(d,i){
   if(n)h+=`<div class="setsum">Feitas: ${Array.from({length:n},(_,s)=>(bw?'':kg(wAt(p,i,s,key,d.id))+' kg × ')+(p.r[i]?.[s]??mn)+(sec?' s':'')).join(' · ')}</div>`;
   h+=`<div class="rhead${bw?' bw':''}"><span></span>${bw?'':'<span>Peso (kg)</span>'}<span>${sec?'Tempo':'Repetições'}</span><span></span></div>`;
   {const s=n,w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
-    h+=`<div class="row next${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" aria-label="Marcar série ${s+1} como feita">Feita</button></div>`;
+    h+=`<div class="row next${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" title="Série feita" aria-label="Marcar série ${s+1} como feita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg></button></div>`;
     // Só na última série: mais uma série, ou encerrar com menos.
     if(s===it.sets-1)h+=`<div class="setadj">
       <button type="button" class="adjb" data-act="cutset" data-i="${i}" aria-label="Terminar este exercício com ${Math.max(1,it.sets-1)} séries" title="Menos uma série">−</button>
@@ -1753,7 +1779,7 @@ function guideHTML(){
   ${notices('G')}
   ${evoHTML()}
   <div class="note"><h3>Como o app ajusta a carga</h3><ul>
-  <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque em <b>Feita</b>.</li>
+  <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque no <b>✓</b>.</li>
   <li>Ao terminar a última série, o app olha a <b>1ª série</b>, que é a mais forte:
    <br>⬆ <b>Fez o máximo da faixa em todas as séries</b> → sobe cerca de 5% de carga. Se passou 3 ou mais do máximo, sobe mais, calculado pelas repetições.
    <br>= <b>Ficou dentro da faixa</b> → mantém a carga e tenta +1 repetição.
@@ -1806,10 +1832,10 @@ function guideHTML(){
   <li><b>Feriados:</b> os nacionais são reconhecidos sozinhos, inclusive Carnaval, Sexta-feira Santa e Corpus Christi (estes dois, Carnaval e Corpus Christi, são pontos facultativos no calendário nacional; o app trata como folga). Feriados de Barueri e outras folgas: toque em "Hoje é folga" no aviso do dia.</li>
   <li>Nos dias sem academia, a bike de 30 min em ritmo moderado pode continuar. Na véspera de treino, se as pernas estiverem pesadas, pedale mais leve. Domingo é descanso total.</li></ul></div>
   <div class="note"><h3>Como usar o cronômetro</h3><ol>
-  <li>Toque em <b>Feita</b> ao terminar uma série. O descanso começa sozinho.</li>
+  <li>Toque no <b>✓</b> ao terminar uma série. O descanso começa sozinho.</li>
   <li>Na última série, começa o tempo de troca (90 s) e o próximo exercício fica marcado como <b>Fazendo agora</b>.</li>
   <li>Quando o descanso zera, toca um bipe e vibra. A barra fica laranja e conta quanto tempo passou.</li>
-  <li>Marcou sem querer? Toque no ✓ para desfazer.</li></ol>
+  <li>Marcou sem querer? Use <b>Desfazer série</b>, logo acima da série atual.</li></ol>
   <p class="flag" style="margin-top:8px">O tempo continua certo se a tela apagar, mas o bipe só toca com o app aberto na tela.</p></div>
   ${""}
   <div class="note"><h3>Alimentação</h3><ul>
@@ -1865,6 +1891,9 @@ function setVal(d,act,i,s,v){
 }
 function curVal(d,act,i,s){const p=P_(d.id),key=exKey(d,i),[mn]=range(d.items[i].reps);
   if(act==='w')return wAt(p,i,s,key,d.id);return p.r[i]?.[s]??mn}
+// Aviso da troca aberto ou fechado: o redesenho da tela respeita o que você deixou.
+content.addEventListener('toggle',e=>{const t=e.target;
+  if(t.classList&&t.classList.contains('swapdet'))_swOpen[t.dataset.i]=t.open},true);
 content.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const d=dayById(S.view),act=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;

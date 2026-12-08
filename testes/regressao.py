@@ -94,7 +94,15 @@ with sync_playwright() as p:
         m.wait_for_timeout(400)
         livre = m.evaluate("innerHeight-document.getElementById('tabs').offsetHeight-document.getElementById('timer').offsetHeight")
         ok(m.evaluate(f"[...document.querySelectorAll('.card')].every(c=>c.scrollHeight<={livre})"), f"cartões cabem em {w}x{h}")
+        ok(m.evaluate("[...document.querySelectorAll('.dose')].every(d=>{const t=new Set([...d.querySelectorAll('.pill')].map(p=>Math.round(p.getBoundingClientRect().top)));return t.size===1})"),
+           f"série, descanso e falha na mesma linha em {w}px")
+        ok(m.evaluate("[...document.querySelectorAll('.card')].every(c=>c.scrollWidth<=c.clientWidth+1)"), f"nada passa da largura em {w}px")
     m.set_viewport_size({"width": 400, "height": 860})
+    m.wait_for_timeout(300)
+    ok(m.evaluate("(()=>{const b=document.querySelector('.chk');return !!b&&!!b.querySelector('svg')&&!b.textContent.trim()})()"),
+       "o botão da série é só um visto")
+    ok(m.evaluate("(()=>{const t=S.timer;S.timer=null;tick();const x=document.getElementById('tSub').textContent.trim();S.timer=t;tick();return x})()")=="",
+       "o cronômetro parado não traz explicação embaixo")
 
     # regra de 1/3: só 3 de 21 séries -> não conta
     m.click("[data-act=finish]")
@@ -157,6 +165,10 @@ with sync_playwright() as p:
     m.wait_for_timeout(250)
     ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 4 and m.locator(f"#ex-{i0} .pill.plus").count() == 1, "+ põe uma série extra só hoje")
     ok(m.evaluate(f"baseSets(dayById('A'),{i0})") == 3, "a série extra não muda o plano")
+    m.set_viewport_size({"width": 360, "height": 740}); m.wait_for_timeout(300)
+    ok(m.evaluate(f"(()=>{{const d=document.querySelector('#ex-{i0} .dose'),p=[...d.querySelectorAll('.pill')];return p.length===4&&new Set(p.map(x=>Math.round(x.getBoundingClientRect().top))).size===1}})()"),
+       "com a série extra, as etiquetas ainda ficam numa linha em 360px")
+    m.set_viewport_size({"width": 400, "height": 860}); m.wait_for_timeout(200)
     m.click(f"#ex-{i0} [data-act=undoadj]")
     m.wait_for_timeout(250)
     ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 3, "dá para voltar ao número de séries do plano")
@@ -273,6 +285,13 @@ with sync_playwright() as p:
            "duas vagas não viram dois exercícios do mesmo músculo")
         ok(m2.evaluate("estMin(dayById('A'))") <= 55, "com o substituto, o treino continua dentro do tempo")
         m2.evaluate(f"S.view='A';render()"); m2.wait_for_timeout(300)
+        ok(m2.evaluate(f"!document.querySelector('#ex-{iSub} .swapdet').open"), "o aviso da troca começa fechado, numa linha")
+        m2.click(f"#ex-{iSub} .swapdet>summary"); m2.wait_for_timeout(300)
+        ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} .swapdet').open"), "tocando na linha, o aviso abre")
+        ok(m2.evaluate(f"(()=>{{const a=document.querySelector('#ex-{iSub} .swapdet .actions'),bs=[...a.querySelectorAll('button')];const t=new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top)));return bs.length===3&&t.size===1&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)}})()"),
+           "Manter, Remover e Mover para o fim na mesma linha")
+        m2.evaluate("render()"); m2.wait_for_timeout(300)
+        ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} .swapdet').open"), "o aviso aberto não fecha quando a tela é redesenhada")
         ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} [data-act=nosub]')"), "o cartão traz 'Prefiro manter' o que saiu")
         ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} [data-act=subfim]')"), "o cartão traz 'Pôr no fim como extra'")
         m2.click(f"#ex-{iSub} [data-act=subfim]"); m2.wait_for_timeout(400)

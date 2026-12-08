@@ -70,10 +70,10 @@ const FAIL={
  legpress:'2-3',legpressAlto:'2-3',hack:'2-3',goblet:'2-3',afundo:'2-3',stiff:'2-3',cavalinho:'2-3',remCurvHal:'2-3',
  supHal:'1-2',arnold:'1-2',supinc:'1-2',cruciHal:'1-2',desenvHal:'1-2',triFrances:'1-2',triTesta:'1-2',serrote:'1-2'};
 const FAILTXT={
- 'sim':['Falha na última série','Exercício seguro para ir até a falha na última série. Nas anteriores, pare 1 repetição antes.'],
- '1-2':['Pare 1–2 antes da falha','Halter perto do rosto ou do peito sem ajudante: falhar no meio da repetição é arriscado.'],
- '2-3':['Pare 2–3 antes da falha','Perna pesada ou lombar envolvida: a falha aqui cansa demais e aumenta o risco. Também garante a caminhada depois do treino.'],
- 'casa':['Pare 3 antes da falha','Treino de casa é para manter o corpo ativo sem atrapalhar a academia.']};
+ 'sim':['Falha na última','Exercício seguro para ir até a falha na última série. Nas anteriores, pare 1 repetição antes.'],
+ '1-2':['Pare 1–2 antes','Halter perto do rosto ou do peito sem ajudante: falhar no meio da repetição é arriscado.'],
+ '2-3':['Pare 2–3 antes','Perna pesada ou lombar envolvida: a falha aqui cansa demais e aumenta o risco. Também garante a caminhada depois do treino.'],
+ 'casa':['Pare 3 antes','Treino de casa é para manter o corpo ativo sem atrapalhar a academia.']};
 const FORD=['sim','1-2','2-3','casa'];   // do mais perto da falha para o mais longe
 const FPREF={'0':'sim','1':'1-2','2':'1-2','3':'2-3'};
 // Limite do exercício e o seu limite, o que for mais conservador.
@@ -142,6 +142,7 @@ const baseSets=(d,i)=>{const v=(S.fix||{})[fixKey(d,i)];return v>=1?v:d.items[i]
 // 3) Correção: exercício grande vem antes do pequeno do mesmo músculo (ex.: supino antes do tríceps).
 // Músculo de um exercício qualquer (as alternativas não estão em GRP, só em MUS).
 const grpOf=k=>GRP[k]||MUS[k];
+let _swOpen={};   // avisos de troca que você deixou abertos
 // Meta da semana batida neste músculo: escolhe um exercício do músculo mais atrasado
 // para ocupar a vaga, com as séries que faltam para fechar a semana.
 function escolheSub(d,k,sets,usadosG){
@@ -345,7 +346,7 @@ function tick(){
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
   if(sc){const el=pr&&pr.start?(Date.now()-pr.start)/1000:0,txt='Treino '+fmt(el)+' / 55:00';if(sc.textContent!==txt)sc.textContent=txt;const late=el>55*60;if(sc.classList.contains('late')!==late)sc.classList.toggle('late',late)}
-  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','Terminou uma série? Toque no ✓ dela para o descanso começar.');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
+  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
   put('tBtns',false,'hidden');
   const rem=(t.end-Date.now())/1000;
   if(rem>0){put('timer','timer','className');put('tLabel',t.label);put('tSub',t.sub);put('tBig',fmt(Math.ceil(rem)));
@@ -605,7 +606,7 @@ function card(d,i){
   const sb=p.sub&&p.sub[i];   // exercício que entrou no lugar de outro que bateu a meta
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
   let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
-  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
+  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}" title="${extra>0?extra+' série a mais':Math.abs(extra)+' série a menos'} só hoje">${extra>0?'+':''}${extra}</span>`:''}<span class="pill rest" title="Descanso entre as séries" aria-label="Descanso de ${it.rest} segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${it.rest}s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
@@ -613,9 +614,9 @@ function card(d,i){
     return h+'</article>';
   }
   h+=`<div class="figwrap">${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
-  if(sb&&!n)h+=`<div class="ev swap"><b>↻ Entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás.
-    <p class="fpn">Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
-    <span class="actions" style="margin-top:6px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></div>`;
+  if(sb&&!n)h+=`<details class="ev swap swapdet" data-i="${i}"${_swOpen[i]?' open':''}><summary title="Entrou no lugar de ${EX[sb.de].n}"><span>↻ Entrou no lugar de ${EX[sb.de].n}</span></summary>
+    <p>${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás. Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
+    <span class="actions" style="margin-top:8px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></details>`;
   const adv=sb?null:(!n?advise(d,i):null);
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
@@ -631,7 +632,7 @@ function card(d,i){
   if(n)h+=`<div class="setsum">Feitas: ${Array.from({length:n},(_,s)=>(bw?'':kg(wAt(p,i,s,key,d.id))+' kg × ')+(p.r[i]?.[s]??mn)+(sec?' s':'')).join(' · ')}</div>`;
   h+=`<div class="rhead${bw?' bw':''}"><span></span>${bw?'':'<span>Peso (kg)</span>'}<span>${sec?'Tempo':'Repetições'}</span><span></span></div>`;
   {const s=n,w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
-    h+=`<div class="row next${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" aria-label="Marcar série ${s+1} como feita">Feita</button></div>`;
+    h+=`<div class="row next${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" title="Série feita" aria-label="Marcar série ${s+1} como feita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg></button></div>`;
     // Só na última série: mais uma série, ou encerrar com menos.
     if(s===it.sets-1)h+=`<div class="setadj">
       <button type="button" class="adjb" data-act="cutset" data-i="${i}" aria-label="Terminar este exercício com ${Math.max(1,it.sets-1)} séries" title="Menos uma série">−</button>
@@ -699,7 +700,7 @@ function guideHTML(){
   ${notices('G')}
   ${evoHTML()}
   <div class="note"><h3>Como o app ajusta a carga</h3><ul>
-  <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque em <b>Feita</b>.</li>
+  <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque no <b>✓</b>.</li>
   <li>Ao terminar a última série, o app olha a <b>1ª série</b>, que é a mais forte:
    <br>⬆ <b>Fez o máximo da faixa em todas as séries</b> → sobe cerca de 5% de carga. Se passou 3 ou mais do máximo, sobe mais, calculado pelas repetições.
    <br>= <b>Ficou dentro da faixa</b> → mantém a carga e tenta +1 repetição.
@@ -752,10 +753,10 @@ function guideHTML(){
   <li><b>Feriados:</b> os nacionais são reconhecidos sozinhos, inclusive Carnaval, Sexta-feira Santa e Corpus Christi (estes dois, Carnaval e Corpus Christi, são pontos facultativos no calendário nacional; o app trata como folga). Feriados de Barueri e outras folgas: toque em "Hoje é folga" no aviso do dia.</li>
   <li>Nos dias sem academia, a bike de 30 min em ritmo moderado pode continuar. Na véspera de treino, se as pernas estiverem pesadas, pedale mais leve. Domingo é descanso total.</li></ul></div>
   <div class="note"><h3>Como usar o cronômetro</h3><ol>
-  <li>Toque em <b>Feita</b> ao terminar uma série. O descanso começa sozinho.</li>
+  <li>Toque no <b>✓</b> ao terminar uma série. O descanso começa sozinho.</li>
   <li>Na última série, começa o tempo de troca (90 s) e o próximo exercício fica marcado como <b>Fazendo agora</b>.</li>
   <li>Quando o descanso zera, toca um bipe e vibra. A barra fica laranja e conta quanto tempo passou.</li>
-  <li>Marcou sem querer? Toque no ✓ para desfazer.</li></ol>
+  <li>Marcou sem querer? Use <b>Desfazer série</b>, logo acima da série atual.</li></ol>
   <p class="flag" style="margin-top:8px">O tempo continua certo se a tela apagar, mas o bipe só toca com o app aberto na tela.</p></div>
   ${""}
   <div class="note"><h3>Alimentação</h3><ul>
@@ -811,6 +812,9 @@ function setVal(d,act,i,s,v){
 }
 function curVal(d,act,i,s){const p=P_(d.id),key=exKey(d,i),[mn]=range(d.items[i].reps);
   if(act==='w')return wAt(p,i,s,key,d.id);return p.r[i]?.[s]??mn}
+// Aviso da troca aberto ou fechado: o redesenho da tela respeita o que você deixou.
+content.addEventListener('toggle',e=>{const t=e.target;
+  if(t.classList&&t.classList.contains('swapdet'))_swOpen[t.dataset.i]=t.open},true);
 content.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const d=dayById(S.view),act=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;
