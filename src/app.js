@@ -268,21 +268,21 @@ function evaluate(key,it,sets,pre){
   const [mn,mx]=range(it.reps),sec=isSec(it.reps),bw=BW.includes(key),u=sec?' s':'',st=w0x=>INC(key,w0x);
   const reps=sets.map(s=>+s.r||0),w0=sets[0].w,wDrop=!bw&&sets.some(s=>s.w!==''&&w0!==''&&s.w<w0);
   if(bw){
-    if(key==='abd'&&reps.every(r=>r>=mx))return {dir:'up',w:'',msg:`Sem carga, o Remador só progride com mais repetições, e ${mx}+ já passa da faixa de crescimento. Prefira o Abdominal na Polia, onde dá para pôr peso.`};
-    if(key==='barraNeg'&&reps.every(r=>r>=mx))return {dir:'up',w:'',msg:`Fez ${mx} descidas em todas. Próximo: tente a Barra Fixa completa.`};
-    if(reps.every(r=>r>=mx))return {dir:'up',w:'',msg:sec?`Bateu ${mx} s em todas. Próximo: tente ${mx+10} s.`:`Bateu ${mx} em todas. Próximo: faça mais devagar (3 s para descer) ou passe para uma versão mais difícil.`};
-    if(reps[0]<mn)return {dir:'down',w:'',msg:`Abaixo de ${mn}${u} na 1ª série. Use ${EX[key]&&EX[key].easy?'a '+EX[key].easy:'uma versão mais fácil'} até chegar a ${mn}${u}.`};
-    return {dir:'keep',w:'',msg:`Mantenha e tente +1${sec?'0 s':' repetição'} nas séries abaixo de ${mx}${u}.`};
+    if(key==='abd'&&reps.every(r=>r>=mx))return {dir:'up',w:'',meta:'trocar para o Abdominal na Polia, onde dá para pôr peso',msg:`Sem carga, o Remador só progride com mais repetições, e ${mx}+ já passa da faixa de crescimento. Prefira o Abdominal na Polia, onde dá para pôr peso.`};
+    if(key==='barraNeg'&&reps.every(r=>r>=mx))return {dir:'up',w:'',meta:'tentar a Barra Fixa completa',msg:`Fez ${mx} descidas em todas. Próximo: tente a Barra Fixa completa.`};
+    if(reps.every(r=>r>=mx))return {dir:'up',w:'',meta:sec?`chegar a ${mx+10} s`:'fazer mais devagar (3 s para descer) ou passar para uma versão mais difícil',msg:sec?`Bateu ${mx} s em todas. Próximo: tente ${mx+10} s.`:`Bateu ${mx} em todas. Próximo: faça mais devagar (3 s para descer) ou passe para uma versão mais difícil.`};
+    if(reps[0]<mn)return {dir:'down',w:'',meta:`chegar a ${mn}${u} ${EX[key]&&EX[key].easy?'na '+EX[key].easy:'numa versão mais fácil'}`,msg:`Abaixo de ${mn}${u} na 1ª série. Use ${EX[key]&&EX[key].easy?'a '+EX[key].easy:'uma versão mais fácil'} até chegar a ${mn}${u}.`};
+    return {dir:'keep',w:'',meta:`+1${sec?'0 s':' repetição'} nas séries abaixo de ${mx}${u}`,msg:`Mantenha e tente +1${sec?'0 s':' repetição'} nas séries abaixo de ${mx}${u}.`};
   }
-  if(w0===''||w0==null)return {dir:'keep',w:'',msg:'Anote o peso para o app conseguir sugerir a carga.'};
-  if(!wDrop&&reps[0]>=mx+3){const nw=estW(key,w0,reps[0],(mn+mx)/2);return {dir:'up',w:nw,msg:`Repetições demais: ${reps[0]} na 1ª série, e a faixa é ${mn}–${mx}. Muito acima da faixa, o exercício treina mais resistência do que crescimento. Suba para cerca de ${kg(nw)} kg (estimativa); no próximo treino o app corrige com o que você fizer.`}}
-  if(!wDrop&&reps.every(r=>r>=mx)){const nw=w0+st(w0);return {dir:'up',w:nw,msg:`Fez ${mx} ou mais em todas. Suba para ${kg(nw)} kg e volte a mirar ${mn}+.`}}
-  if(pre&&reps[0]<mn)return {dir:'keep',w:w0,msg:`Ficou abaixo de ${mn} porque veio depois de ${pre}, que cansa o mesmo músculo. Mantenha ${kg(w0)} kg; no próximo treino a ordem é corrigida.`};
-  if(reps[0]<=mn-3){const nw=estW(key,w0,reps[0],mn+1);return {dir:'down',w:nw,msg:`Poucas repetições: ${reps[0]} na 1ª série, e a faixa é ${mn}–${mx}. Baixe para cerca de ${kg(nw)} kg (estimativa) para fazer de ${mn} a ${mx} com boa técnica.`}}
-  if(reps[0]<mn){const nw=Math.max(0,w0-st(w0));return {dir:'down',w:nw,msg:`A 1ª série ficou abaixo de ${mn}. Baixe para ${kg(nw)} kg.`}}
-  if(wDrop)return {dir:'keep',w:w0,msg:`Você baixou o peso no meio. Mantenha ${kg(w0)} kg e tente fazer todas as séries com ele.`};
+  if(w0===''||w0==null)return {dir:'keep',w:'',meta:'anotar o peso para o app sugerir a carga',msg:'Anote o peso para o app conseguir sugerir a carga.'};
+  if(!wDrop&&reps[0]>=mx+3){const nw=estW(key,w0,reps[0],(mn+mx)/2);return {dir:'up',w:nw,meta:`subir para cerca de ${kg(nw)} kg`,msg:`Repetições demais: ${reps[0]} na 1ª série, e a faixa é ${mn}–${mx}. Muito acima da faixa, o exercício treina mais resistência do que crescimento. Suba para cerca de ${kg(nw)} kg (estimativa); no próximo treino o app corrige com o que você fizer.`}}
+  if(!wDrop&&reps.every(r=>r>=mx)){const nw=w0+st(w0);return {dir:'up',w:nw,meta:`${kg(nw)} kg mirando ${mn}+ repetições`,msg:`Fez ${mx} ou mais em todas. Suba para ${kg(nw)} kg e volte a mirar ${mn}+.`}}
+  if(pre&&reps[0]<mn)return {dir:'keep',w:w0,meta:`chegar a ${mn}+ repetições; a ordem é corrigida no próximo treino`,msg:`Ficou abaixo de ${mn} porque veio depois de ${pre}, que cansa o mesmo músculo. Mantenha ${kg(w0)} kg; no próximo treino a ordem é corrigida.`};
+  if(reps[0]<=mn-3){const nw=estW(key,w0,reps[0],mn+1);return {dir:'down',w:nw,meta:`baixar para cerca de ${kg(nw)} kg e fazer de ${mn} a ${mx} com boa técnica`,msg:`Poucas repetições: ${reps[0]} na 1ª série, e a faixa é ${mn}–${mx}. Baixe para cerca de ${kg(nw)} kg (estimativa) para fazer de ${mn} a ${mx} com boa técnica.`}}
+  if(reps[0]<mn){const nw=Math.max(0,w0-st(w0));return {dir:'down',w:nw,meta:`chegar a ${mn}+ repetições com ${kg(nw)} kg`,msg:`A 1ª série ficou abaixo de ${mn}. Baixe para ${kg(nw)} kg.`}}
+  if(wDrop)return {dir:'keep',w:w0,meta:`fazer todas as séries com ${kg(w0)} kg`,msg:`Você baixou o peso no meio. Mantenha ${kg(w0)} kg e tente fazer todas as séries com ele.`};
   const lo=reps.filter(r=>r<mn).length;
-  return {dir:'keep',w:w0,msg:`Mantenha ${kg(w0)} kg. Meta: +1 repetição${lo?` (e pelo menos ${mn} em todas as séries)`:''} até chegar a ${mx} em todas.`};
+  return {dir:'keep',w:w0,meta:`+1 repetição${lo?` (e pelo menos ${mn} em todas as séries)`:''} até chegar a ${mx} em todas`,msg:`Mantenha ${kg(w0)} kg. Meta: +1 repetição${lo?` (e pelo menos ${mn} em todas as séries)`:''} até chegar a ${mx} em todas.`};
 }
 // Histórico separado por dia e por exercício escolhido: o Peck Deck no A tem a própria carga, diferente do Peck Deck no B.
 // Se ainda não houver registro naquele dia, usa o do outro dia como ponto de partida.
@@ -497,7 +497,7 @@ function flipCard(d,i){const p=P_(d.id);if(p.sets[i])return;const fo=flipOrder(d
   if(S.timer&&k===0){S.timer.sub='Recomendado: '+EX[nx].n;save();tick()}}
 // Rola até o elemento depois que a tela termina de se desenhar (os cartões fora da tela só são desenhados ao chegar perto).
 function scrollToEl(id,smooth){let k=0;const go=()=>{const el=$(id);if(!el)return;el.scrollIntoView({block:'start',behavior:smooth&&!k&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});if(!smooth&&++k<4)requestAnimationFrame(go)};requestAnimationFrame(go)}
-function renderCard(d,i){const el=$('ex-'+i);if(el){el.outerHTML=card(d,i);armAnim();delete _t['bigTtextContent'];delete _t['bigTclassName']}else render()}
+function renderCard(d,i){const el=$('ex-'+i);if(el){el.outerHTML=card(d,i);armAnim();drawMod();delete _t['bigTtextContent'];delete _t['bigTclassName']}else render()}
 // Ao finalizar: guarda a ordem que você fez e o que ficou faltando (para compensar no próximo treino).
 // Fecha o treino. Gym: com menos de 1/3 das séries feitas, o treino não conta e o próximo é o mesmo.
 function finishCore(d,date){
@@ -568,12 +568,12 @@ function advise(d,i){
 // ---- telas ----
 const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const DIR={up:['⬆','Aumentar'],keep:['=','Manter'],down:['⬇','Diminuir']};
-function stepper(act,i,s,val,unit,lbl){
-  return `<div class="stp" role="group" aria-label="${lbl}"><button type="button" data-act="${act}-" data-i="${i}" data-s="${s}" aria-label="Diminuir ${lbl}">−</button><input type="text" inputmode="decimal" id="${act}-${i}-${s}" data-act="${act}" data-i="${i}" data-s="${s}" value="${kg(val)}" aria-label="${lbl}"><span class="u">${unit}</span><button type="button" data-act="${act}+" data-i="${i}" data-s="${s}" aria-label="Aumentar ${lbl}">+</button></div>`;
+function stepper(act,i,s,val,unit,lbl,cls){
+  return `<div class="stp ${cls||''}" role="group" aria-label="${lbl}"><button type="button" data-act="${act}-" data-i="${i}" data-s="${s}" aria-label="Diminuir ${lbl}">−</button><input type="text" inputmode="decimal" id="${act}-${i}-${s}" data-act="${act}" data-i="${i}" data-s="${s}" value="${kg(val)}" aria-label="${lbl}"><span class="u">${unit}</span><button type="button" data-act="${act}+" data-i="${i}" data-s="${s}" aria-label="Aumentar ${lbl}">+</button></div>`;
 }
 // Troca de aparelho num controle só: toque em "↻" = próxima opção (preferido primeiro); "☰" abre a lista com todas. Some depois da 1ª série.
 function swapCtl(d,i,key,n){const fo=flipOrder(d,i);if(fo.length<2||n)return '';const ps=fo.indexOf(key),pref=prefKey(d,i);
-  return `<span class="swapc"><button type="button" class="flipc" data-act="flip" data-i="${i}" title="Trocar de aparelho (opção ${ps+1} de ${fo.length})" aria-label="Aparelho ocupado: mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻</button><label class="lsel" title="Ver todas as opções">☰<select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Ver todas as opções de aparelho">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}</option>`).join('')}</select></label></span>`}
+  return `<button type="button" class="mini flipc" data-act="flip" data-i="${i}" title="Trocar de aparelho (opção ${ps+1} de ${fo.length})" aria-label="Aparelho ocupado: mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻</button><label class="mini lsel" title="Ver todas as opções">☰<select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Ver todas as opções de aparelho">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}</option>`).join('')}</select></label>`}
 // ---- botões pequenos no canto do desenho: modo de execução e estilo do desenho ----
 const ICO_F='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>';
 const ICO_D='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M6 10h12M9 21l3-6 3 6"/></svg>';
@@ -582,7 +582,7 @@ const filtOn=()=>{const f=F_();return FILT.filter(([k])=>f[k]).map(([,n])=>n)};
 const modoTxt=()=>{const on=filtOn();return on.length?on.join(' · '):'Recomendado'};
 function miniBtns(i){
   const ab=_panel&&_panel.i===i?_panel.t:null;
-  return `<span class="figbtns">
+  return `<span class="figbtns r">
    <button type="button" class="mini${ab==='filt'?' ab':''}${filtOn().length?' dot':''}" data-act="panel" data-p="filt" data-i="${i}" aria-expanded="${ab==='filt'}" aria-label="Modo de execução: ${modoTxt()}">${ICO_F}</button>
    <button type="button" class="mini${ab==='fig'?' ab':''}" data-act="panel" data-p="fig" data-i="${i}" aria-expanded="${ab==='fig'}" aria-label="Estilo do desenho: ${FIGST[stNow()]}">${ICO_D}</button>
   </span>${ab?panelHTML(ab):''}`;
@@ -605,41 +605,78 @@ function card(d,i){
   const opts=[it.ex,...(ALT[it.ex]||[])],bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps);
   const sb=p.sub&&p.sub[i];   // exercício que entrou no lugar de outro que bateu a meta
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
-  let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
-  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}" title="${extra>0?extra+' série a mais':Math.abs(extra)+' série a menos'} só hoje">${extra>0?'+':''}${extra}</span>`:''}<span class="pill rest" title="Descanso entre as séries" aria-label="Descanso de ${it.rest} segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${it.rest}s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
+  let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
+  // Etiquetas do topo: tocar abre a janela com a explicação.
+  h+=`<div class="dose"><button type="button" class="pill tap" data-act="mop" data-t="dose" data-i="${i}" aria-label="${it.sets} séries de ${it.reps}: como está indo">${it.sets} × ${it.reps}</button>`
+   +`${extra&&!sb?`<button type="button" class="pill tap ${extra>0?'plus':'minus'}" data-act="mop" data-t="hoje" data-i="${i}" aria-label="${extra>0?extra+' série a mais':Math.abs(extra)+' série a menos'} só hoje: por quê">${extra>0?'+':''}${extra}</button>`:''}`
+   +`<span class="pill rest" title="Descanso entre as séries" aria-label="Descanso de ${it.rest} segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${it.rest}s</span>`
+   +`<button type="button" class="pill tap fail f${failOf(key,d)}" data-act="mop" data-t="tips" data-i="${i}" aria-label="${fl[0]}: ver a explicação">${fl[0]}</button></div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
     h+=`<div class="crow"><button type="button" class="linkbtn" data-act="set" data-i="${i}" data-s="${it.sets-1}">Desfazer última série</button></div>`;
     return h+'</article>';
   }
-  h+=`<div class="figwrap">${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
+  // Botões nas laterais do desenho: não ocupam linha.
+  h+=`<div class="figwrap"><span class="figbtns l">${swapCtl(d,i,key,n)}<button type="button" class="mini" data-act="mop" data-t="tips" data-i="${i}" title="Como fazer" aria-label="Como fazer ${e.n}">?</button></span>`
+   +`${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
   if(sb&&!n)h+=`<details class="ev swap swapdet" data-i="${i}"${_swOpen[i]?' open':''}><summary title="Entrou no lugar de ${EX[sb.de].n}"><span>↻ Entrou no lugar de ${EX[sb.de].n}</span></summary>
     <p>${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás. Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
     <span class="actions" style="margin-top:8px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></details>`;
   const adv=sb?null:(!n?advise(d,i):null);
-  if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
+  if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> <button type="button" class="linkbtn" data-act="mop" data-t="troca" data-i="${i}">por quê?</button><div class="swaps"><button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${adv.to[0]}"><b>Melhor:</b> ${EX[adv.to[0]].n}</button></div></div>`;
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
     if(w0!==''&&(r0>=mx+3||r0<=mn-3)){const up=r0>=mx+3,nw=estW(key,+w0,r0,up?(mn+mx)/2:mn+1),cur=wAt(p,i,n,key,d.id);
       if(+cur!==nw)h+=`<div class="ev ${up?'up':'down'}"><b>${up?'⬆ Repetições demais':'⬇ Poucas repetições'}</b> na série ${n} (${r0}; faixa ${mn}–${mx}). Na próxima série, tente cerca de ${kg(nw)} kg. <button type="button" class="linkbtn" data-act="usew" data-i="${i}" data-s="${n}" data-w="${nw}">Usar ${kg(nw)} kg</button></div>`}}
-  if(last)h+=`<div class="ev ${last.ev.dir}"><b>${DIR[last.ev.dir][0]} Último (${br(last.date)}${last.day!==d.id?`, no Treino ${last.day==='H'?'em casa':last.day}`:''}):</b> ${last.sets.map(s=>(bw?'':kg(s.w)+'×')+s.r).join(' · ')}<br>${last.ev.msg}</div>`;
-  if(extra&&!sb){const vg=weekVol()[GRP[it.ex]];
-    h+=`<div class="ev ${extra>0?'up':'down'}"><b>${extra>0?'+':'−'}${Math.abs(extra)} série${Math.abs(extra)>1?'s':''} só hoje:</b> ${it.sets} no total${bw?'':`, com o peso da série anterior (${kg(wAt(p,i,Math.max(0,n-1),key,d.id))} kg); no próximo treino o app corrige pelo que você fizer`}. Treino ≈ ${estMin(d)} min${estMin(d)>55?' (passou dos 55 min)':''}. <button type="button" class="linkbtn" data-act="undoadj" data-i="${i}">Voltar para ${baseSets(d,i)}</button></div>`}
   {const x=S.xtra[fixKey(d,i)];
    if(x&&x.n>=3&&x.v!==baseSets(d,i)&&x.v===it.sets)h+=`<div class="ev swap"><b>Você já fez ${x.v} séries aqui em ${x.n} treinos.</b> Fixar ${x.v} séries no plano? O app recalcula o volume da semana e o tempo do treino. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="fixset" data-i="${i}" data-v="${x.v}">Fixar ${x.v} séries</button><button type="button" class="ghostbtn" data-act="nofixset" data-i="${i}">Deixar como está</button></span></div>`}
   // Uma série por vez: só a próxima fica na tela; as feitas viram um resumo.
-  h+=`<div class="rows"><div class="sethead"><b>Série ${n+1} de ${it.sets}</b>${n?`<button type="button" class="linkbtn" data-act="set" data-i="${i}" data-s="${n-1}">Desfazer série ${n}</button>`:''}</div>`;
-  if(n)h+=`<div class="setsum">Feitas: ${Array.from({length:n},(_,s)=>(bw?'':kg(wAt(p,i,s,key,d.id))+' kg × ')+(p.r[i]?.[s]??mn)+(sec?' s':'')).join(' · ')}</div>`;
-  h+=`<div class="rhead${bw?' bw':''}"><span></span>${bw?'':'<span>Peso (kg)</span>'}<span>${sec?'Tempo':'Repetições'}</span><span></span></div>`;
-  {const s=n,w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
-    h+=`<div class="row next${bw?' bw':''}"><span class="sn">S${s+1}</span>${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`)}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" title="Série feita" aria-label="Marcar série ${s+1} como feita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg></button></div>`;
-    // Só na última série: mais uma série, ou encerrar com menos.
-    if(s===it.sets-1)h+=`<div class="setadj">
-      <button type="button" class="adjb" data-act="cutset" data-i="${i}" aria-label="Terminar este exercício com ${Math.max(1,it.sets-1)} séries" title="Menos uma série">−</button>
-      <button type="button" class="adjb" data-act="addset" data-i="${i}" ${it.sets>=6?'disabled':''} aria-label="Fazer uma série extra hoje: ${it.sets+1} no total" title="Mais uma série">+</button></div>`;
+  const s=n,hasP=s===it.sets-1,mod=hasP?' hasp':'';
+  h+=`<div class="rows">`;
+  if(n)h+=`<div class="setsum"><span>Feitas: ${Array.from({length:n},(_,k)=>(bw?'':kg(wAt(p,i,k,key,d.id))+' kg × ')+(p.r[i]?.[k]??mn)+(sec?' s':'')).join(' · ')}</span><button type="button" class="undob" data-act="set" data-i="${i}" data-s="${n-1}" aria-label="Desfazer a série ${n}">↶ Desfazer</button></div>`;
+  h+=`<div class="rhead${bw?' bw':''}${mod}">${bw?'':'<span class="h w">Peso (kg)</span>'}<span class="h">${sec?'Tempo':'Repetições'}</span><span class="hb"></span>${hasP?'<span class="hs"></span>':''}</div>`;
+  {const w=wAt(p,i,s,key,d.id),r=p.r[i]?.[s]??mn;
+    h+=`<div class="row next${bw?' bw':''}${mod}">${bw?'':stepper('w',i,s,w,'',`peso da série ${s+1} em kg`,'w')}${stepper('r',i,s,r,sec?'s':'',`${sec?'segundos':'repetições'} da série ${s+1}`)}`
+     +`<button type="button" class="chk" data-act="set" data-i="${i}" data-s="${s}" title="Série feita" aria-label="Marcar série ${s+1} como feita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg></button>`
+     +`${hasP?`<button type="button" class="adjb" data-act="addset" data-i="${i}" ${it.sets>=6?'disabled':''} title="Mais uma série" aria-label="Fazer uma série extra hoje: ${it.sets+1} no total">+</button>`:''}</div>`;
   }
-  h+=`</div><details class="tips"${(S.perfil||{}).dicas==='sim'?' open':''}><summary>Como fazer</summary><ul>${e.t.map(t=>`<li>${t}</li>`).join('')}</ul><p class="flag">${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a></details>`;
-  return h+'</article>';
+  return h+'</div></article>';
+}
+// ---- janela flutuante: explicação e ações de cada etiqueta ----
+let _mod=null;   // {t:'tips'|'dose'|'hoje'|'troca', i}
+function closeMod(){_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
+function modalHTML(){
+  if(!_mod)return '';
+  const d=dayById(S.view);if(!d)return '';
+  const i=_mod.i,p=P_(d.id),it=itemOf(d,i),key=exKey(d,i),e=EX[key],n=p.sets[i]||0;
+  const bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps),fl=FAILTXT[failOf(key,d)];
+  let t='',b='';
+  if(_mod.t==='tips'){t=e.n;
+    b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
+  else if(_mod.t==='dose'){const last=lastLog(key,d.id);t='Como está indo';
+    b=`<p class="mline"><b>Hoje:</b> ${it.sets} ${it.sets>1?'séries':'série'} de ${it.reps}${sec?'':' repetições'}.</p>`;
+    if(last){const dr=DIR[last.ev.dir];
+      b+=`<p class="mline"><b>Último (${br(last.date)}${last.day!==d.id?`, no Treino ${last.day==='H'?'em casa':last.day}`:''}):</b> ${last.sets.map(x=>(bw?'':kg(x.w)+'×')+x.r).join(' · ')}</p>
+        <p class="mline"><b>${dr[1]}:</b> ${last.ev.w===''||last.ev.w==null?'peso do corpo':kg(last.ev.w)+' kg'}</p>
+        <p class="mline"><b>Meta:</b> ${last.ev.meta?last.ev.meta+'.':last.ev.msg}</p>
+        ${last.ev.meta?'':`<p class="fpn">${last.ev.msg}</p>`}`}
+    else b+=`<p class="mline">Primeira vez neste exercício. Escolha uma carga em que você consiga pelo menos ${mn}${sec?' s':' repetições'} com boa técnica.</p>`}
+  else if(_mod.t==='hoje'){const extra=it.sets-baseSets(d,i),up=extra>0;t='Por que hoje muda';
+    b=`<p class="mline"><b>Hoje:</b> ${up?'':'apenas '}${it.sets} ${it.sets>1?'séries':'série'} (o plano pede ${baseSets(d,i)}).</p>
+     <p class="fpn">${bw?'':`Com o peso da série anterior (${kg(wAt(p,i,Math.max(0,n-1),key,d.id))} kg). `}No próximo treino o app corrige pelo que você fizer. Treino ≈ ${estMin(d)} min${estMin(d)>55?' (passou dos 55 min)':''}.</p>
+     <span class="actions" style="margin-top:10px"><button type="button" class="prim" data-act="undoadj" data-i="${i}">Voltar para ${baseSets(d,i)}</button><button type="button" class="ghostbtn" data-act="mclose">Deixar assim</button></span>`}
+  else if(_mod.t==='troca'){const a=advise(d,i);t='Por que trocar hoje';
+    if(!a)b='<p class="mline">A sugestão saiu.</p>';
+    else b=`<p class="mline">${a.why}</p><p class="fpn">Tocando numa opção, o cartão troca de exercício só hoje.</p>
+      <div class="swaps" style="margin-top:8px">${a.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div>`}
+  return `<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">${t}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody">${b}</div></div>`;
+}
+function drawMod(){
+  const m=$('modal');if(!m)return;
+  const h=modalHTML();
+  if(!h){m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
+  m.innerHTML=h;m.hidden=false;document.documentElement.classList.add('modon');
+  const f=m.querySelector('.mx');if(f)f.focus();
 }
 // ---- avisos (aparecem dentro do seu horário de treino) ----
 const HM=/^([01]\d|2[0-3]):[0-5]\d$/;
@@ -754,7 +791,7 @@ function guideHTML(){
   <li>Nos dias sem academia, a bike de 30 min em ritmo moderado pode continuar. Na véspera de treino, se as pernas estiverem pesadas, pedale mais leve. Domingo é descanso total.</li></ul></div>
   <div class="note"><h3>Como usar o cronômetro</h3><ol>
   <li>Toque no <b>✓</b> ao terminar uma série. O descanso começa sozinho.</li>
-  <li>Na última série, começa o tempo de troca (90 s) e o próximo exercício fica marcado como <b>Fazendo agora</b>.</li>
+  <li>Na última série, começa o tempo de troca (90 s) e o próximo exercício fica marcado como <b>Fazendo</b>.</li>
   <li>Quando o descanso zera, toca um bipe e vibra. A barra fica laranja e conta quanto tempo passou.</li>
   <li>Marcou sem querer? Use <b>Desfazer série</b>, logo acima da série atual.</li></ol>
   <p class="flag" style="margin-top:8px">O tempo continua certo se a tela apagar, mas o bipe só toca com o app aberto na tela.</p></div>
@@ -782,7 +819,7 @@ function render(){xkClear();
   content.innerHTML=S.view==='P'?perfilHTML():S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
   document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
-  tools();armAnim();
+  tools();armAnim();drawMod();
   tick();
 }
 let armed=null;
@@ -815,8 +852,9 @@ function curVal(d,act,i,s){const p=P_(d.id),key=exKey(d,i),[mn]=range(d.items[i]
 // Aviso da troca aberto ou fechado: o redesenho da tela respeita o que você deixou.
 content.addEventListener('toggle',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('swapdet'))_swOpen[t.dataset.i]=t.open},true);
-content.addEventListener('click',e=>{
+const onCard=e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
+  if(b.dataset.act!=='mop'&&b.dataset.act!=='mclose'&&b.closest('#modal'))closeMod();
   const d=dayById(S.view),act=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;
   if(S.flash&&act!=='set'){S.flash=''}
   if(/^(w|r)[+-]$/.test(act)){
@@ -859,7 +897,6 @@ content.addEventListener('click',e=>{
   if(act==='pfnodel'){_pfDel=false;render();return}
   if(act==='pfzerar2'){S.perfil={};_pq=null;_pfDel=false;_pc={};touch();render();return}
   if(act==='addset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets+1);return}
-  if(act==='cutset'){const d=dayById(S.view);if(d)setSets(d,i,itemOf(d,i).sets-1);return}
   if(act==='undoadj'){const d=dayById(S.view);if(d)setSets(d,i,baseSets(d,i));return}
   if(act==='fixset'){const d=dayById(S.view);if(d){S.fix[fixKey(d,i)]=+b.dataset.v;delete S.xtra[fixKey(d,i)];_pc={};S.flash=`<b>Fixado:</b> ${b.dataset.v} séries em ${EX[exKey(d,i)].n}. O volume da semana e o tempo do treino já estão recalculados.`;touch();render()}return}
   if(act==='nofixset'){const d=dayById(S.view);if(d){delete S.xtra[fixKey(d,i)];touch();render()}return}
@@ -867,6 +904,8 @@ content.addEventListener('click',e=>{
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
   if(act==='novok'){S.vvista=APPV;touch();render();return}
+  if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};drawMod();return}
+  if(act==='mclose'){closeMod();return}
   if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='subfim'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);q.fim=q.fim||{};q.fim[i]?delete q.fim[i]:q.fim[i]=1;_pc={};touch();render();scrollToEl('ex-'+i,true)}return}
@@ -891,7 +930,10 @@ content.addEventListener('click',e=>{
     armed=null;delete S.prog[d.id];stopTimer();render()}
   else if(act==='wipe'){if(armed!=='wipe'){armed='wipe';b.textContent='Toque de novo para apagar';setTimeout(()=>{armed=null;const r=$('wipeBtn');r&&(r.textContent='Apagar histórico deste celular')},3000);return}
     armed=null;S.hist=[];S.prog={};S.exlog={};S.varCount={};S.order={};S.debt=null;S.bw=[];S.prot={};S.deload=null;touch();stopTimer();render()}
-});
+};
+content.addEventListener('click',onCard);
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'){closeMod();return}onCard(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_mod)closeMod()});
 content.addEventListener('change',e=>{
   const t=e.target,d=dayById(S.view);if(!d)return;
   if(t.matches('select[data-act=var]')){if(P_(d.id).sets[+t.dataset.i])return;P_(d.id).vars[+t.dataset.i]=t.value;const p=P_(d.id);delete p.w[+t.dataset.i];save();renderCard(d,+t.dataset.i);return}

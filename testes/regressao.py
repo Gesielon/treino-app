@@ -155,12 +155,14 @@ with sync_playwright() as p:
     m.click("[data-act=warmok]")
     m.wait_for_timeout(200)
     i0 = m.evaluate("planOf(dayById('A')).order[0]")
-    ok(m.locator(f"#ex-{i0} .setadj").count() == 0, "+ e − não aparecem antes da última série")
+    ok(m.locator(f"#ex-{i0} .adjb").count() == 0, "o + não aparece antes da última série")
     for _ in range(2):
         m.click(f"#ex-{i0} .chk")
         m.wait_for_timeout(150)
         m.evaluate("stopTimer()")
-    ok(m.locator(f"#ex-{i0} .setadj").count() == 1, "+ e − aparecem na última série")
+    ok(m.locator(f"#ex-{i0} .row.next .adjb").count() == 1, "o + aparece na última série, na linha do peso")
+    ok(m.locator(f"#ex-{i0} [data-act=cutset]").count() == 0, "o − saiu do cartão")
+    ok(m.locator(f"#ex-{i0} .setsum .undob").count() == 1, "o desfazer fica na linha das séries feitas")
     m.click(f"#ex-{i0} [data-act=addset]")
     m.wait_for_timeout(250)
     ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 4 and m.locator(f"#ex-{i0} .pill.plus").count() == 1, "+ põe uma série extra só hoje")
@@ -169,13 +171,72 @@ with sync_playwright() as p:
     ok(m.evaluate(f"(()=>{{const d=document.querySelector('#ex-{i0} .dose'),p=[...d.querySelectorAll('.pill')];return p.length===4&&new Set(p.map(x=>Math.round(x.getBoundingClientRect().top))).size===1}})()"),
        "com a série extra, as etiquetas ainda ficam numa linha em 360px")
     m.set_viewport_size({"width": 400, "height": 860}); m.wait_for_timeout(200)
-    m.click(f"#ex-{i0} [data-act=undoadj]")
-    m.wait_for_timeout(250)
-    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 3, "dá para voltar ao número de séries do plano")
-    m.click(f"#ex-{i0} [data-act=cutset]")
+    m.click(f"#ex-{i0} [data-t=hoje]")
     m.wait_for_timeout(300)
-    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 2 and "done" in (m.locator(f"#ex-{i0}").get_attribute("class") or ""), "− encerra o exercício com menos séries")
+    ok(not m.evaluate("document.getElementById('modal').hidden"), "a etiqueta da série extra abre a janela com o motivo")
+    m.click("#modal [data-act=undoadj]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("document.getElementById('modal').hidden"), "agindo na janela, ela fecha sozinha")
+    ok(m.evaluate(f"planOf(dayById('A')).sets[{i0}]") == 3, "dá para voltar ao número de séries do plano")
+    m.click(f"#ex-{i0} .setsum .undob")
+    m.wait_for_timeout(300)
+    ok(m.evaluate(f"(S.prog.A.sets[{i0}]||0)") == 1, "o desfazer tira a última série feita")
+    m.click(f"#ex-{i0} .chk")
+    m.wait_for_timeout(200)
+    m.evaluate("stopTimer()")
     m.evaluate("S.prog={};S.fix={};S.xtra={};_pc={};render()")
+    m.wait_for_timeout(300)
+
+    # --- cartão enxuto: botões nas laterais do desenho e janelas flutuantes ---
+    iC = m.evaluate("planOf(dayById('A')).order[0]")
+    ok(m.locator(f"#ex-{iC} .sethead").count() == 0, "o cartão não repete 'Série 1 de 3'")
+    ok(m.locator(f"#ex-{iC} details.tips").count() == 0, "'Como fazer' saiu do fim do cartão")
+    ok(m.evaluate(f"document.querySelectorAll('#ex-{iC} .figbtns.l>*').length") == 3
+       and m.evaluate(f"document.querySelectorAll('#ex-{iC} .figbtns.r>*').length") == 2,
+       "3 botões de um lado do desenho e 2 do outro")
+    ok(m.evaluate(f"""[...document.querySelectorAll('#ex-{iC} .figbtns>*')].every(x=>{{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44}})"""),
+       "os botões das laterais têm toque grande")
+    ok(m.evaluate(f"""(()=>{{const c=document.getElementById('ex-{iC}');
+        return [...c.querySelectorAll('.figbtns')].every(x=>getComputedStyle(x).position==='absolute')}})()"""),
+       "os botões das laterais não ocupam linha")
+    ok(m.evaluate(f"""(()=>{{const c=document.getElementById('ex-{iC}'),f=c.querySelector('.fig,.figrow').getBoundingClientRect();
+        return [...c.querySelectorAll('.figbtns>*')].every(x=>{{const r=x.getBoundingClientRect();
+          return r.top>=f.top-1&&r.bottom<=f.bottom+1}})}})()"""),
+       "os botões ficam dentro do espaço do desenho")
+    # etiqueta de cima abre "Como está indo", com Manter e Meta
+    m.evaluate("""(()=>{const d=dayById('A'),i=planOf(d).order[0],k=exKey(d,i),it=itemOf(d,i);
+      const sets=[{w:22,r:8},{w:22,r:8},{w:22,r:9}];
+      S.exlog[k]=[{date:'2026-12-07',day:'A',sets,ev:evaluate(k,it,sets,null)}];_pc={};render()})()""")
+    m.wait_for_timeout(300)
+    m.click(f"#ex-{iC} [data-t=dose]")
+    m.wait_for_timeout(300)
+    txt = m.evaluate("document.querySelector('#modal .mbody').innerText")
+    ok("Manter:" in txt and "Meta:" in txt and "Último" in txt, "a etiqueta das séries abre a janela com Último, Manter e Meta")
+    ok(m.evaluate("(()=>{const l=[...document.querySelectorAll('#modal .mline b')].map(x=>x.textContent);return l.filter(x=>x.indexOf('Manter')===0||x.indexOf('Meta')===0).length===2})()"),
+       "Manter e Meta ficam em linhas separadas")
+    m.keyboard.press("Escape")
+    m.wait_for_timeout(250)
+    ok(m.evaluate("document.getElementById('modal').hidden"), "a tecla Esc fecha a janela")
+    m.evaluate("S.exlog={};_pc={};render()")
+    m.wait_for_timeout(250)
+    # sugestão de troca: só a melhor no cartão, o resto na janela
+    m.evaluate("""(()=>{const d=dayById('A'),i=planOf(d).order.find(j=>advise(d,j));if(i==null)return;
+      const k=exKey(d,i),it=itemOf(d,i),sets=[{w:60,r:8},{w:60,r:8},{w:60,r:8}];
+      S.exlog[k]=['2026-12-01','2026-12-03','2026-12-05'].map(dt=>({date:dt,day:'A',sets,ev:evaluate(k,it,sets,null)}));
+      _pc={};render();window._iT=i})()""")
+    m.wait_for_timeout(350)
+    iT = m.evaluate("window._iT")
+    if iT is not None and m.evaluate(f"!!document.querySelector('#ex-{iT} [data-t=troca]')"):
+        ok(m.evaluate(f"document.querySelectorAll('#ex-{iT} .swaps .vbtn').length") == 1, "no cartão, a troca mostra só a melhor opção")
+        m.click(f"#ex-{iT} [data-t=troca]")
+        m.wait_for_timeout(300)
+        ok(m.evaluate("document.querySelectorAll('#modal .vbtn').length") >= 2
+           and "sem evoluir" in m.evaluate("document.querySelector('#modal .mbody').innerText"),
+           "o 'por quê?' abre o motivo e as outras opções")
+        m.click("#modal .mx")
+        m.wait_for_timeout(200)
+    m.evaluate("S.exlog={};S.prog={};_pc={};render()")
+    m.wait_for_timeout(250)
     m.wait_for_timeout(200)
 
     # --- filtros de modo de execução ---
@@ -198,12 +259,17 @@ with sync_playwright() as p:
     m.wait_for_timeout(200)
 
     # --- as respostas do perfil que faltavam fazer efeito ---
-    m.evaluate("S.perfil={falha:'3',barra:'20',dicas:'sim',onde:'simples',pref:'misto'};delete S.exlog.rosca;_pc={};S.view='A';render()")
+    m.evaluate("S.perfil={falha:'3',barra:'20',onde:'simples',pref:'misto'};delete S.exlog.rosca;_pc={};S.view='A';render()")
     m.wait_for_timeout(300)
     ok(m.evaluate("failOf('legpress',dayById('A'))") == "2-3" and m.evaluate("failOf('tricorda',dayById('A'))") == "2-3", "parar longe da falha vale para todos os exercícios")
     ok(m.evaluate("sugW('rosca','B')") == 20, "o peso da barra vira a carga inicial da rosca direta")
     ok(m.evaluate("(()=>{S.perfil.barra='10';return sugW('rosca','B')})()") == 10, "barra mais leve muda a carga inicial")
-    ok(m.locator(".card details.tips[open]").count() > 0, '"Como fazer" abre sozinho quando você pede')
+    m.click(f"#ex-{m.evaluate('planOf(dayById(chr(39)+chr(39)))')}" if False else ".card [data-t=tips]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("(()=>{const b=document.querySelector('#modal .mbody');return !!b&&b.querySelectorAll('li').length>0&&!!b.querySelector('.vid')})()"),
+       'o "?" ao lado do desenho abre o "Como fazer" com as dicas e o vídeo')
+    m.click("#modal .mx")
+    m.wait_for_timeout(200)
     m.evaluate("S.perfil.falha='0';render()")
     m.wait_for_timeout(200)
     ok(m.evaluate("failOf('legpress',dayById('A'))") == "2-3", "ir até a falha não passa por cima do limite do exercício")
@@ -350,7 +416,7 @@ with sync_playwright() as p:
     m.click("[data-act=pqopen][data-id=sono]")
     m.wait_for_timeout(400)
     ok(m.evaluate("!!document.querySelector('.quiz')"), "pergunta de ajuste fino abre em quiz")
-    ok(m.evaluate("document.querySelector('.qn').textContent") == "Pergunta 2 de 10", "o quiz de ajuste fino mostra em que pergunta você está")
+    ok(m.evaluate("document.querySelector('.qn').textContent") == "Pergunta 2 de 9", "o quiz de ajuste fino mostra em que pergunta você está")
     m.click(".quiz .qop")
     m.wait_for_timeout(400)
     ok(m.evaluate("!!document.querySelector('.quiz .qop')") and m.evaluate("_pq") != "sono", "depois de responder, emenda na próxima pergunta")

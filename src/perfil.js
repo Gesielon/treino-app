@@ -39,9 +39,7 @@ const PERG=[
   nota:'Define de quanto em quanto o app sobe a carga nas máquinas de anilha.',
   ops:[['0.5','0,5 kg',''],['1','1 kg',''],['1.25','1,25 kg',''],['2.5','2,5 kg','o mais comum']]},
  {id:'barra',q:'Quanto pesa a barra que você usa na rosca direta?',
-  ops:[['20','20 kg','barra olímpica'],['15','15 kg',''],['10','10 kg','barra leve'],['7','Menos de 10 kg','barra de alumínio'],['?','Não sei','']]},
- {id:'dicas',q:'Quer o "Como fazer" já aberto nos exercícios?',
-  ops:[['nao','Não, só quando eu tocar',''],['sim','Sim, sempre aberto','bom enquanto você aprende']]}
+  ops:[['20','20 kg','barra olímpica'],['15','15 kg',''],['10','10 kg','barra leve'],['7','Menos de 10 kg','barra de alumínio'],['?','Não sei','']]}
 ];
 const ESS=PERG.filter(p=>p.ess),MAIS=PERG.filter(p=>!p.ess);
 const PF=()=>(S.perfil=S.perfil||{});
@@ -148,7 +146,6 @@ function pfDiffHTML(){
   if(P.falha)lin.push(`<li><b>Até onde ir na série:</b> ${opLabel(PERG.find(x=>x.id==='falha'),P.falha).toLowerCase()}</li>`);
   if(P.onde==='simples'&&(!P.pref||P.pref==='misto'))lin.push('<li><b>Academia simples:</b> liga o modo sem máquina</li>');
   if(P.barra&&P.barra!=='?')lin.push(`<li><b>Barra de ${P.barra} kg:</b> é a carga inicial da rosca direta</li>`);
-  if(P.dicas==='sim')lin.push('<li><b>"Como fazer":</b> já aberto nos exercícios</li>');
   if(!lin.length)return `<div class="ev up"><b>Tudo certo.</b> Com as suas respostas, o treino de hoje já está do jeito que eu montaria.</div>`;
   if(S.pfOk===pfSig())return `<div class="ev up"><b>✓ Plano aplicado ao seu perfil.</b>${S.pfMsg?` ${S.pfMsg}`:''}
    <p class="fpn">Vale a partir do próximo treino que você começar. Mudando qualquer resposta, o botão de aplicar volta.</p>

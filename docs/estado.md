@@ -62,6 +62,15 @@ Atualizado em 08/12/2026.
 - **Botão da série virou só um ✓**, sem a palavra "Feita".
 - **Cronômetro sem explicação embaixo:** saiu a frase "Terminou uma série? Toque no ✓ dela…"; durante o descanso a linha continua mostrando a próxima série.
 - **Botão de trocar o aparelho só com ícone:** ficou "↻" ao lado do "☰" (saíram a palavra "Trocar" e o contador 1/4, que continuam no toque e para o leitor de tela).
+## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
+- **Cartão do exercício reorganizado para caber na tela.** Os botões saíram das linhas e foram para as laterais do desenho, centralizados e sem ocupar linha: à esquerda ↻ (trocar aparelho), ☰ (lista de opções) e ? (como fazer); à direita o modo de execução e o estilo do desenho.
+- **"Como fazer" virou janela flutuante**, aberta pelo "?" ao lado do desenho (antes era um bloco no fim do cartão). Traz as dicas, a regra da falha daquele exercício e o link do vídeo. Saiu a pergunta do perfil "Quer o Como fazer já aberto?" (o perfil foi de 16 para 15 perguntas).
+- **Etiquetas do topo abrem janela:** tocar em "3 × 8–12" mostra **Último**, **Manter** e **Meta**, cada um na sua linha; tocar no "−1"/"+1" explica a mudança de hoje e traz o botão de voltar ao plano. As duas explicações saíram do corpo do cartão.
+- **Sugestão de troca mais curta:** no cartão ficam só o aviso e a melhor opção; o "por quê?" abre a janela com o motivo e as outras opções.
+- **Linha da série:** saíram o título "Série 1 de 3" e a etiqueta "S1"; o "+" (uma série a mais) passou para a mesma linha do peso, ao lado do ✓; o "−" foi removido (para fazer menos séries, use Desfazer); o "↶ Desfazer" fica na linha das séries feitas, que já existia. Medido em 360, 375, 390, 400 e 430 px: tudo numa linha e o peso "142,5" cabe.
+- **A janela fecha** no ×, tocando fora, com Esc, e sozinha depois de você escolher uma ação dentro dela.
+- A etiqueta "Fazendo agora" virou **"Fazendo"**.
+
 
 ## Em ramo (nada pendente)
 - Nenhuma mudança esperando publicação.
