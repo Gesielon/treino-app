@@ -1,6 +1,6 @@
 # Estado do app
 
-Atualizado em 07/12/2026.
+Atualizado em 08/12/2026.
 
 ## Publicado (main / GitHub Pages)
 - Versão do cache (`sw.js`): `treino-v11` — publicada em 07/12/2026 (commit "Publicar treino-v11"; o SHA está no histórico do `main`).
@@ -50,6 +50,12 @@ Atualizado em 07/12/2026.
 - Faixa "Versão nova do app · Atualizar" acima do cronômetro: só aparece como plano B, se a atualização sozinha não resolver (protege contra ficar recarregando à toa). O "×" dispensa até a próxima abertura.
 - Depois de atualizar, um aviso no topo conta o que mudou, com "Entendi" para fechar de vez (texto em `NOVO` no `src/app.js`, uma linha por versão).
 - `scripts/montar.sh` passou a gravar a versão do `sw.js` dentro do `index.html`, para o app saber qual versão está rodando.
+
+## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
+- **Animação depois de trocar a variação:** o botão "↻ Trocar" refazia o cartão sem religar o observador, e o desenho novo ficava parado até você tocar no botão de estilo. Corrigido.
+- **Perguntas "para afinar o ajuste" em sequência:** abrem no mesmo quiz das principais, com "Pergunta X de 10"; ao responder, emendam na próxima sem resposta; "Fechar" para quando quiser e o que já foi respondido fica salvo. Respondidas todas, o app pergunta se quer rever (e aí passa por todas na ordem).
+- **Exercício no lugar do que bateu a meta:** quando um músculo fecha a meta da semana, a vaga recebe um exercício do músculo que está mais atrás, com o número de séries que falta para fechar a semana (no máximo 3, respeitando o tempo do treino). Tem desenho animado, histórico próprio de séries e peso, e conta no volume da semana. Dois botões no cartão: "Prefiro manter <o que saiu>" e "Pôr no fim como extra". Nenhum músculo passa de 6 séries no dia (5 em pernas), duas vagas não viram dois exercícios do mesmo músculo, e o app não sugere exercício de músculo que já bateu a meta.
+- **Confirmação ao aplicar o plano do perfil:** o botão "Aplicar" some e entra um aviso "✓ Plano aplicado ao seu perfil" com o resumo (3 primeiros exercícios e "e mais N") e um botão "Ver o treino". Mudando qualquer resposta, o botão de aplicar volta.
 
 ## Em ramo (nada pendente)
 - Nenhuma mudança esperando publicação.

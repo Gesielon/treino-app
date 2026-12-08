@@ -113,6 +113,15 @@ const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
   '<circle cx="12" cy="9.4" r="3.9" fill="currentColor" stroke="none"/>'+
   '<path d="M4.9 20.4a7.4 7.4 0 0 1 14.2 0" fill="currentColor" stroke="none"/></svg>';
 let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
+let _pqRev=false,_pqFim=false;   // revendo respostas já dadas; painel de fim do quiz
+// Próxima pergunta de ajuste fino: a seguinte sem resposta (dando a volta na lista);
+// revendo, segue a ordem até o fim.
+function proxMais(p){
+  const j=MAIS.indexOf(p);if(j<0)return null;
+  if(_pqRev)return j+1<MAIS.length?MAIS[j+1].id:null;
+  const nx=[...MAIS.slice(j+1),...MAIS.slice(0,j)].find(x=>!pfTem(x.id));
+  return nx?nx.id:null;
+}
 
 // Uma pergunta na tela, com botões grandes.
 function pergHTML(p,n,tot){
@@ -124,6 +133,8 @@ function pergHTML(p,n,tot){
       <span class="mk">${sel(val)?'✓':''}</span><span>${rot}${dica?`<small>${dica}</small>`:''}</span></button>`).join('')}</div>
   ${p.multi?`<span class="actions"><button type="button" class="prim" data-act="pqnext" data-id="${p.id}">${pfTem(p.id)?'Continuar':'Pular esta'}</button></span>`:''}</div>`;
 }
+// Assinatura das respostas: muda sempre que você mexe em alguma, para o botão Aplicar voltar.
+const pfSig=()=>JSON.stringify(S.perfil||{});
 // Resumo do que mudaria se as respostas de hoje valessem.
 function pfDiffHTML(){
   const m=metaVol();if(!m)return '';
@@ -139,12 +150,23 @@ function pfDiffHTML(){
   if(P.barra&&P.barra!=='?')lin.push(`<li><b>Barra de ${P.barra} kg:</b> é a carga inicial da rosca direta</li>`);
   if(P.dicas==='sim')lin.push('<li><b>"Como fazer":</b> já aberto nos exercícios</li>');
   if(!lin.length)return `<div class="ev up"><b>Tudo certo.</b> Com as suas respostas, o treino de hoje já está do jeito que eu montaria.</div>`;
+  if(S.pfOk===pfSig())return `<div class="ev up"><b>✓ Plano aplicado ao seu perfil.</b>${S.pfMsg?` ${S.pfMsg}`:''}
+   <p class="fpn">Vale a partir do próximo treino que você começar. Mudando qualquer resposta, o botão de aplicar volta.</p>
+   <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="vertreino">Ver o treino</button></span></div>`;
   return `<div class="ev swap"><b>O que muda com as suas respostas</b><ul class="adj">${lin.join('')}</ul>
    <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pfaplicar">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="pqclose">Agora não</button></span></div>`;
 }
 function perfilHTML(){
-  if(_pq){const p=PERG.find(x=>x.id===_pq);if(p){const fa=essFalta(),n=p.ess?ESS.indexOf(p)+1:0;
-    return `<section class="list"><div class="dayhead"><div><h2>Meu perfil</h2><p>${fa.length?`Faltam ${fa.length} de ${ESS.length} perguntas principais`:'Mudando uma resposta'}</p></div></div>${pergHTML(p,n,ESS.length)}</section>`}}
+  if(_pq){const p=PERG.find(x=>x.id===_pq);if(p){const fa=essFalta();
+    const n=p.ess?ESS.indexOf(p)+1:MAIS.indexOf(p)+1,tot=p.ess?ESS.length:MAIS.length;
+    const sub=p.ess?(fa.length?`Faltam ${fa.length} de ${ESS.length} perguntas principais`:'Mudando uma resposta')
+      :(_pqRev?'Revendo as respostas de ajuste fino':'Para afinar o ajuste');
+    return `<section class="list"><div class="dayhead"><div><h2>Meu perfil</h2><p>${sub}</p></div></div>${pergHTML(p,n,tot)}</section>`}}
+  if(_pqFim){const fal=MAIS.filter(x=>!pfTem(x.id)).length;
+    return `<section class="list"><div class="dayhead"><div><h2>Meu perfil</h2><p>Ajuste fino</p></div></div>
+    <div class="note quiz"><h3>${fal?`Faltam ${fal} perguntas de ajuste`:'Tudo respondido.'}</h3>
+    <p class="fpn">${fal?'Você pode responder o resto agora ou deixar para depois.':`Você já respondeu as ${MAIS.length} perguntas de ajuste fino. Quer rever as respostas e mudar o que quiser?`}</p>
+    <span class="actions" style="margin-top:10px"><button type="button" class="prim" data-act="pqrever">${fal?'Continuar respondendo':'Rever as respostas'}</button><button type="button" class="ghostbtn" data-act="pqclose">Voltar para a lista</button></span></div></section>`}
   const fa=essFalta(),m=metaVol();
   let h=`<section class="list"><div class="dayhead"><div><h2>Meu perfil</h2><p>As respostas montam a meta de séries, os exercícios e os saltos de carga</p></div></div>`;
   if(fa.length)h+=`<div class="ev up"><b>${fa.length===ESS.length?'Vamos montar o seu treino.':`Faltam ${fa.length} perguntas.`}</b> São ${ESS.length} perguntas principais, uma por tela, com botões. Leva menos de 2 minutos.
@@ -167,8 +189,12 @@ function pfAplicar(){
   const P=PF(),f=F_();
   f.maq=P.pref==='maq';f.livre=P.pref==='livre'||(!P.pref||P.pref==='misto')&&P.onde==='simples';f.chao=P.chao==='nao';
   const v=volPlan();if(v)Object.assign(S.fix,v.prop);
-  _pc={};touch();
-  S.flash='<b>Plano ajustado ao seu perfil.</b> '+(v?v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries`).join('; ')+'.':'As metas já valem para os avisos da semana.');
+  _pc={};
+  const mv=v?v.moves:[],tx=mv.slice(0,3).map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries`).join('; ');
+  S.pfMsg=mv.length?tx+(mv.length>3?`; e mais ${mv.length-3} exercício${mv.length-3>1?'s':''}.`:'.')
+    :'As metas já valem para os avisos da semana.';
+  S.pfOk=pfSig();touch();
+  S.flash='<b>Plano ajustado ao seu perfil.</b> '+S.pfMsg;
 }
 
 // ---- o que já foi feito nesta semana ----

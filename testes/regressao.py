@@ -256,7 +256,30 @@ with sync_playwright() as p:
     m2.evaluate("(()=>{const g='shoulders',k=dayById('A').items.find(it=>GRP[it.ex]===g).ex;S.exlog[k]=[{date:today(),day:'A',sets:new Array(metaVol()[g]).fill({w:10,r:10}),ev:{dir:'keep',w:10,msg:'t'}}];_pc={};render()})()")
     m2.wait_for_timeout(300)
     ok(m2.evaluate("feitoSemana().shoulders") >= m2.evaluate("metaVol().shoulders"), "o app conta as séries já feitas na semana")
-    ok(m2.evaluate("planOf(dayById('A')).order.every(i=>GRP[dayById('A').items[i].ex]!=='shoulders')"), "músculo que bateu a meta sai do treino de hoje")
+    ok(m2.evaluate("(()=>{const d=dayById('A');return planOf(d).order.every(i=>GRP[exKey(d,i)]!=='shoulders')})()"), "músculo que bateu a meta sai do treino de hoje")
+    # no lugar do que saiu entra um exercício do músculo mais atrasado
+    sb = m2.evaluate("JSON.stringify(Object.values((S.prog.A||{}).sub||{}))")
+    ok(sb != "[]", "a vaga de quem bateu a meta recebe outro exercício")
+    if sb != "[]":
+        iSub = int(m2.evaluate("Object.keys(S.prog.A.sub)[0]"))
+        ok(m2.evaluate(f"GRP[S.prog.A.sub[{iSub}].ex]===S.prog.A.sub[{iSub}].g"), "o substituto é do músculo que está mais atrás")
+        ok(m2.evaluate(f"(()=>{{const g=S.prog.A.sub[{iSub}].g,m=metaVol(),f=feitoSemana();return (f[g]||0)<m[g]}})()"),
+           "o app não sugere exercício de músculo que já bateu a meta")
+        ok(m2.evaluate(f"planOf(dayById('A')).sets[{iSub}]===S.prog.A.sub[{iSub}].sets"), "as séries do substituto são as que faltam na semana")
+        ok(m2.evaluate(f"planOf(dayById('A')).sets[{iSub}]<=3"), "o substituto não passa de 3 séries")
+        ok(m2.evaluate(f"exKey(dayById('A'),{iSub})===S.prog.A.sub[{iSub}].ex"), "o cartão mostra mesmo o exercício novo")
+        ok(m2.evaluate(f"!!EX[S.prog.A.sub[{iSub}].ex].a&&!!EX[S.prog.A.sub[{iSub}].ex].b"), "o substituto tem desenho com animação")
+        ok(m2.evaluate("(()=>{const v={};Object.values(S.prog.A.sub).forEach(x=>v[x.g]=(v[x.g]||0)+1);return Object.values(v).every(n=>n<2)})()"),
+           "duas vagas não viram dois exercícios do mesmo músculo")
+        ok(m2.evaluate("estMin(dayById('A'))") <= 55, "com o substituto, o treino continua dentro do tempo")
+        m2.evaluate(f"S.view='A';render()"); m2.wait_for_timeout(300)
+        ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} [data-act=nosub]')"), "o cartão traz 'Prefiro manter' o que saiu")
+        ok(m2.evaluate(f"!!document.querySelector('#ex-{iSub} [data-act=subfim]')"), "o cartão traz 'Pôr no fim como extra'")
+        m2.click(f"#ex-{iSub} [data-act=subfim]"); m2.wait_for_timeout(400)
+        ok(m2.evaluate(f"planOf(dayById('A')).order.slice(-1)[0]==={iSub}"), "'Pôr no fim' manda o extra para o fim do treino")
+        m2.click(f"#ex-{iSub} [data-act=subfim]"); m2.wait_for_timeout(400)
+        m2.click(f"#ex-{iSub} [data-act=nosub]"); m2.wait_for_timeout(400)
+        ok(m2.evaluate(f"planOf(dayById('A')).order.indexOf({iSub})")==-1, "'Prefiro manter' tira a troca e o exercício sai do dia")
     ok(any("meta da semana" in x.lower() for x in m2.evaluate("planOf(dayById('A')).notes")), "o app explica por que tirou o exercício")
     ok("mais atrás" in (m2.evaluate("(()=>{const d=dayById('B'),i=d.items.findIndex(it=>GRP[it.ex]==='shoulders'),a=advise(d,i);return a?a.why:''})()") or ""), "sugere trocar para o músculo mais atrasado")
     m2.evaluate("S.exlog={};S.perfil={};S.fix={};_pc={};S.prog={};render()")
@@ -275,6 +298,64 @@ with sync_playwright() as p:
     m.wait_for_timeout(800)
     ok(m.evaluate("document.querySelectorAll('.tab').length") >= 4, "abre sem internet")
     ctx.set_offline(False)
+
+    # animação volta depois de trocar a variação do exercício
+    m.evaluate("S.exlog={};S.perfil={};S.prog={};S.fix={};_pc={};xkClear();S.view='A';render()")
+    m.wait_for_timeout(400)
+    m.evaluate("document.querySelector('#ex-0').scrollIntoView()")
+    m.wait_for_timeout(900)
+    def desenho_muda():
+        a = m.evaluate("document.querySelector('#ex-0 svg[data-anim]').innerHTML")
+        m.wait_for_timeout(700)
+        return a != m.evaluate("document.querySelector('#ex-0 svg[data-anim]').innerHTML")
+    ok(desenho_muda(), "o desenho do exercício anima")
+    m.click("#ex-0 [data-act=flip]")
+    m.wait_for_timeout(500)
+    ok(desenho_muda(), "o desenho continua animando depois de trocar a variação")
+
+    # perguntas de ajuste fino em sequência
+    m.evaluate("""S.perfil={};ESS.forEach(p=>{const v=p.ops[0][0];S.perfil[p.id]=p.multi?[v]:v});
+                  _pq=null;_pqRev=false;_pqFim=false;S.view='P';render()""")
+    m.wait_for_timeout(400)
+    m.click("[data-act=pqopen][data-id=sono]")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("!!document.querySelector('.quiz')"), "pergunta de ajuste fino abre em quiz")
+    ok(m.evaluate("document.querySelector('.qn').textContent") == "Pergunta 2 de 10", "o quiz de ajuste fino mostra em que pergunta você está")
+    m.click(".quiz .qop")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("!!document.querySelector('.quiz .qop')") and m.evaluate("_pq") != "sono", "depois de responder, emenda na próxima pergunta")
+    ok(m.evaluate("pfTem('sono')"), "a resposta fica salva")
+    for _ in range(14):
+        if m.evaluate("!!document.querySelector('.quiz .qop[data-act=pqset]')"):
+            m.click(".quiz .qop[data-act=pqset]"); m.wait_for_timeout(200)
+        else:
+            break
+    ok(m.evaluate("MAIS.every(p=>pfTem(p.id))"), "o quiz segue até a última pergunta sem resposta")
+    ok(m.evaluate("_pqFim") and "Tudo respondido" in m.evaluate("document.querySelector('.quiz h3').textContent"),
+       "respondidas todas, o app pergunta se quer rever")
+    m.click("[data-act=pqrever]")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("_pq===MAIS[0].id"), "'Rever as respostas' volta para a primeira")
+    m.click(".quiz .qop[data-act=pqset]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("_pq===MAIS[1].id"), "revendo, segue na ordem da lista")
+    m.click("[data-act=pqclose]")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("!document.querySelector('.quiz')") and m.evaluate("!!document.querySelector('.respb')"), "'Fechar' para o quiz quando você quiser")
+
+    # confirmação ao aplicar o plano do perfil
+    m.evaluate("S.view='P';_pq=null;_pqFim=false;render();scrollTo(0,0)")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("!!document.querySelector('[data-act=pfaplicar]')"), "o perfil pronto oferece aplicar no plano")
+    m.click("[data-act=pfaplicar]")
+    m.wait_for_timeout(600)
+    ok(not m.evaluate("!!document.querySelector('[data-act=pfaplicar]')"), "depois de aplicar, o botão some")
+    ok(m.evaluate("/Plano aplicado/.test(document.querySelector('section').innerText)"), "depois de aplicar, o app confirma na tela")
+    m.evaluate("S.perfil.sono=PERG.find(p=>p.id==='sono').ops[1][0];_pc={};render()")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("!!document.querySelector('[data-act=pfaplicar]')"), "mudando uma resposta, o botão de aplicar volta")
+    m.evaluate("S.exlog={};S.perfil={};S.prog={};S.fix={};S.pfOk=null;_pc={};xkClear();S.view='A';render()")
+    m.wait_for_timeout(300)
 
     # atualização de versão (contexto sem service worker, com o sw.js do site "mais novo")
     ok("__VERSAO__" not in open("index.html", encoding="utf-8").read(), "a versão publicada entra no index.html")

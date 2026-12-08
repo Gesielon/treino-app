@@ -45,7 +45,7 @@
 - Feriados nacionais calculados no app (Páscoa); Carnaval e Corpus Christi tratados como folga.
 
 ## Testes
-`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos (Palito, Rastro, Silhueta), botões "+" e "−", volume da semana, filtros de modo de execução, perfil e questionário, planejamento semanal (com data fixa numa terça-feira), atualização de versão (sozinha, bloqueada durante o treino, faixa e aviso do que mudou), funcionamento sem internet e erros de JavaScript.
+`testes/regressao.sh` monta o app, sobe um servidor local e roda `testes/regressao.py` (Playwright): treino, descanso, painel dos próximos, histórico, regra de 1/3, Guia, desenhos nos 3 estilos (Palito, Rastro, Silhueta), botões "+" e "−", volume da semana, filtros de modo de execução, perfil e questionário, planejamento semanal (com data fixa numa terça-feira), atualização de versão (sozinha, bloqueada durante o treino, faixa e aviso do que mudou), animação depois de trocar a variação, quiz das perguntas de ajuste fino, exercício que entra no lugar de quem bateu a meta, confirmação ao aplicar o perfil, funcionamento sem internet e erros de JavaScript.
 
 ## Publicação
 1. Só com "Autorizo a montagem do aplicativo".
