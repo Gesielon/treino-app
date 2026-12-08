@@ -140,6 +140,8 @@ const baseSets=(d,i)=>{const v=(S.fix||{})[fixKey(d,i)];return v>=1?v:d.items[i]
 // 2) Compensação: o que ficou faltando no último treino ganha séries extras hoje (máx. +2),
 //    tiradas de exercícios pequenos (abdômen, bíceps, tríceps, ombro isolado), para não aumentar o tempo.
 // 3) Correção: exercício grande vem antes do pequeno do mesmo músculo (ex.: supino antes do tríceps).
+// Músculo de um exercício qualquer (as alternativas não estão em GRP, só em MUS).
+const grpOf=k=>GRP[k]||MUS[k];
 // Meta da semana batida neste músculo: escolhe um exercício do músculo mais atrasado
 // para ocupar a vaga, com as séries que faltam para fechar a semana.
 function escolheSub(d,k,sets,usadosG){
@@ -161,7 +163,7 @@ function escolheSub(d,k,sets,usadosG){
     const usados=new Set();d.items.forEach((it,j)=>{if(j!==k&&sets[j]>0)usados.add(exKey(d,j))});
     const cand=[];
     GYMS().forEach(x=>x.items.forEach((it,j)=>{if(GRP[it.ex]!==at)return;
-      allOpts(x)(j).forEach(c=>{if(GRP[c]===at&&allowEx(c)&&!usados.has(c)&&!cand.includes(c))cand.push(c)})}));
+      allOpts(x)(j).forEach(c=>{if(grpOf(c)===at&&allowEx(c)&&!usados.has(c)&&!cand.includes(c))cand.push(c)})}));
     if(!cand.length)continue;
     const novos=cand.filter(c=>!(S.exlog[c]||[]).some(x=>x.date>=seg));
     const ex=(novos.length?novos:cand)[0];
@@ -182,11 +184,15 @@ function computePlan(d){
   if(metaVol()&&d.kind==='gym'){
     d.items.forEach((it,k)=>{const c=cotaHoje(d,k);if(c!==null)sets[k]=c});
     // Vaga aberta pela meta batida: entra um exercício do músculo que está mais atrás.
-    const pr=P_(d.id),troca=[],usadosG={};
-    pr.sub=pr.sub||{};pr.nosub=pr.nosub||{};pr.fim=pr.fim||{};
-    Object.keys(pr.sub).forEach(j=>{if(!(pr.sets[j]>0)){delete pr.sub[j];xkClear()}});
+    const pr=P_(d.id),troca=[],usadosG={},mantidos=[];
+    pr.sub=pr.sub||{};pr.nosub=pr.nosub||{};pr.fim=pr.fim||{};pr.keep=pr.keep||{};
+    // Você pediu para manter este exercício mesmo com a meta fechada: 2 séries leves.
+    d.items.forEach((it,k)=>{if(sets[k]===0&&pr.keep[k]){sets[k]=2;mantidos.push(k)}});
+    // A troca escolhida hoje fica de pé o dia todo; só cai se o músculo voltar a precisar de séries.
+    Object.keys(pr.sub).forEach(j=>{if(sets[j]!==0&&!(pr.sets[j]>0)){delete pr.sub[j];xkClear()}});
     d.items.forEach((it,k)=>{
-      if(sets[k]!==0||pr.nosub[k]||(pr.sets[k]||0)>0)return;
+      if(pr.sub[k]){sets[k]=pr.sub[k].sets;usadosG[pr.sub[k].g]=1;troca.push([k,pr.sub[k]]);return}
+      if(sets[k]!==0||pr.nosub[k]||pr.keep[k]||(pr.sets[k]||0)>0)return;
       const sb=escolheSub(d,k,sets,usadosG);
       if(sb){pr.sub[k]=sb;sets[k]=sb.sets;usadosG[sb.g]=1;troca.push([k,sb]);xkClear()}});
     // Não passar do tempo que você disse ter: corta séries dos exercícios pequenos até caber.
@@ -201,7 +207,8 @@ function computePlan(d){
       else if(sets[k]!==b&&!pr.sub[k])sub.push([k,b,sets[k]])});
     sub.forEach(([k,de,para])=>notes.push(`<b>${EX[exKey(d,k)].n}: ${para} série${para>1?'s':''}</b> hoje (o plano tem ${de}), para ${GN[GRP[d.items[k].ex]]} fechar a meta da semana sem passar dela.`));
     if(cort)notes.push(`<b>Cortei ${cort} série${cort>1?'s':''}</b> para o treino caber nos ${minDisp()} minutos que você tem. O que faltar entra nos próximos dias da semana.`);
-    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[GRP[sb.de]])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e estas ${sb.sets} série${sb.sets>1?'s':''} ajudam a fechar.`));
+    mantidos.forEach(k=>notes.push(`<b>${EX[exKey(d,k)].n}: 2 séries</b> hoje porque você pediu para manter, mesmo com ${GN[GRP[d.items[k].ex]]} já tendo fechado a meta da semana.`));
+    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e estas ${sb.sets} série${sb.sets>1?'s':''} ajudam a fechar.`));
     if(zer.length){const gps=zer.map(k=>GN[GRP[d.items[k].ex]]).filter((v,j,a)=>a.indexOf(v)===j);
       notes.push(`<b>Meta da semana já batida:</b> ${gps.join(', ')}. ${zer.map(k=>EX[exKey(d,k)].n).join(' e ')} ${zer.length>1?'saem':'sai'} do treino de hoje; mais séries aí não fazem crescer e atrapalham a recuperação.`);
       order=order.filter(k=>!zer.includes(k))}}
@@ -356,7 +363,8 @@ $('tSkip').onclick=stopTimer;
 
 // ---- ações ----
 // Exercício preferido = o que você mais usou em séries feitas naquele lugar do treino (empate: o principal).
-const allOpts=d=>i=>[d.items[i].ex,...(ALT[d.items[i].ex]||[])];
+const allOpts=d=>i=>{const q=S.prog[d.id],sb=q&&q.sub&&q.sub[i];
+  const base=sb?sb.ex:d.items[i].ex;return [base,...(ALT[base]||[])]};
 // Se o filtro não deixar nenhuma opção, usa a lista inteira (melhor fazer do que ficar sem exercício).
 // Também não deixa o mesmo exercício aparecer duas vezes no dia (dois cartões iguais).
 const optsOf=d=>i=>{const all=allOpts(d)(i),usados=new Set();
@@ -538,7 +546,7 @@ function advise(d,i){
   if(d.kind!=='gym')return null;
   // Músculo que já bateu a meta da semana não entra em sugestão.
   const m0=metaVol(),f0=m0?feitoSemana():null;
-  const livre=k=>!m0||!m0[GRP[k]]||(f0[GRP[k]]||0)<m0[GRP[k]];
+  const livre=k=>{const g=grpOf(k);return !m0||!m0[g]||(f0[g]||0)<m0[g]};
   const o=optsOf(d)(i),cur=exKey(d,i),since=daysAgo(6),others=o.filter(k=>k!==cur&&livre(k));
   // Meta da semana batida neste músculo: manda para o que está mais atrasado.
   {const m=metaVol(),g=GRP[d.items[i].ex];
@@ -597,7 +605,7 @@ function card(d,i){
   const sb=p.sub&&p.sub[i];   // exercício que entrou no lugar de outro que bateu a meta
   const fl=FAILTXT[failOf(key,d)],last=lastLog(key,d.id);
   let h=`<article class="card snap${cur?' cur':''}${done?' done':''}" id="ex-${i}"><div class="chead"><h3><span class="num">${pos}</span>${e.n}</h3>${cur?'<span class="badge now">Fazendo agora</span>':rec?'<span class="badge ok">Recomendado</span>':done?'<span class="badge ok">✓ Feito</span>':''}</div>`;
-  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${sb&&!n?'':swapCtl(d,i,key,n)}</div>`;
+  h+=`<div class="dose"><span class="pill">${it.sets} × ${it.reps}</span>${extra&&!sb?`<span class="pill ${extra>0?'plus':'minus'}">${extra>0?'+':''}${extra} hoje</span>`:''}<span class="pill rest">descanso ${it.rest} s</span><span class="pill fail f${failOf(key,d)}" title="${fl[1]}">${fl[0]}</span>${swapCtl(d,i,key,n)}</div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
@@ -605,8 +613,9 @@ function card(d,i){
     return h+'</article>';
   }
   h+=`<div class="figwrap">${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
-  if(sb&&!n)h+=`<div class="ev swap"><b>↻ Entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[GRP[sb.de]])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás.
-    <span class="actions" style="margin-top:6px"><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}">Prefiro manter ${EX[sb.de].n}</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para esta posição':'Pôr no fim como extra'}</button></span></div>`;
+  if(sb&&!n)h+=`<div class="ev swap"><b>↻ Entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás.
+    <p class="fpn">Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
+    <span class="actions" style="margin-top:6px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></div>`;
   const adv=sb?null:(!n?advise(d,i):null);
   if(adv)h+=`<div class="ev swap"><b>↻ Troque hoje.</b> ${adv.why}<div class="swaps">${adv.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div></div>`;
   if(!bw&&n>0&&n<it.sets){const r0=+(p.r[i]?.[n-1]??mn),w0=wAt(p,i,n-1,key,d.id);
@@ -854,7 +863,8 @@ content.addEventListener('click',e=>{
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
   if(act==='novok'){S.vvista=APPV;touch();render();return}
-  if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
+  if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
+  if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='subfim'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);q.fim=q.fim||{};q.fim[i]?delete q.fim[i]:q.fim[i]=1;_pc={};touch();render();scrollToEl('ex-'+i,true)}return}
   if(act==='volno'){S.volSnooze=addD(today(),30);touch();render();return}
   if(act==='figst'){S.figStyle=b.dataset.v;_panel=null;touch();render();return}

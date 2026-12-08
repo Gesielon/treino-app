@@ -262,7 +262,7 @@ with sync_playwright() as p:
     ok(sb != "[]", "a vaga de quem bateu a meta recebe outro exercício")
     if sb != "[]":
         iSub = int(m2.evaluate("Object.keys(S.prog.A.sub)[0]"))
-        ok(m2.evaluate(f"GRP[S.prog.A.sub[{iSub}].ex]===S.prog.A.sub[{iSub}].g"), "o substituto é do músculo que está mais atrás")
+        ok(m2.evaluate(f"grpOf(S.prog.A.sub[{iSub}].ex)===S.prog.A.sub[{iSub}].g"), "o substituto é do músculo que está mais atrás")
         ok(m2.evaluate(f"(()=>{{const g=S.prog.A.sub[{iSub}].g,m=metaVol(),f=feitoSemana();return (f[g]||0)<m[g]}})()"),
            "o app não sugere exercício de músculo que já bateu a meta")
         ok(m2.evaluate(f"planOf(dayById('A')).sets[{iSub}]===S.prog.A.sub[{iSub}].sets"), "as séries do substituto são as que faltam na semana")
@@ -278,8 +278,19 @@ with sync_playwright() as p:
         m2.click(f"#ex-{iSub} [data-act=subfim]"); m2.wait_for_timeout(400)
         ok(m2.evaluate(f"planOf(dayById('A')).order.slice(-1)[0]==={iSub}"), "'Pôr no fim' manda o extra para o fim do treino")
         m2.click(f"#ex-{iSub} [data-act=subfim]"); m2.wait_for_timeout(400)
-        m2.click(f"#ex-{iSub} [data-act=nosub]"); m2.wait_for_timeout(400)
-        ok(m2.evaluate(f"planOf(dayById('A')).order.indexOf({iSub})")==-1, "'Prefiro manter' tira a troca e o exercício sai do dia")
+        ok(m2.evaluate(f"allOpts(dayById('A'))({iSub})[0]===S.prog.A.sub[{iSub}].ex"), "as opções de troca são as do exercício que entrou")
+        ok(m2.evaluate(f"allOpts(dayById('A'))({iSub}).length<2 || !!document.querySelector('#ex-{iSub} [data-act=flip]')"),
+           "tendo alternativa, o cartão do substituto deixa trocar de aparelho")
+        velho = m2.evaluate(f"S.prog.A.sub[{iSub}].de")
+        m2.click(f"#ex-{iSub} [data-act=keepsub]"); m2.wait_for_timeout(500)
+        ok(m2.evaluate(f"planOf(dayById('A')).sets[{iSub}]")==2 and m2.evaluate(f"planOf(dayById('A')).order.indexOf({iSub})")>=0,
+           "'Manter' traz de volta o exercício antigo com 2 séries")
+        ok(m2.evaluate(f"exKey(dayById('A'),{iSub})")==velho, "'Manter' mostra mesmo o exercício que ia sair")
+        ok(any("pediu para manter" in x for x in m2.evaluate("planOf(dayById('A')).notes")), "o app explica por que manteve")
+        m2.evaluate("delete S.prog.A.keep;_pc={};xkClear();S.view='A';render()"); m2.wait_for_timeout(500)
+        ok(m2.evaluate(f"!!(S.prog.A.sub||{{}})[{iSub}]"), "desfazendo o 'Manter', a troca volta")
+        m2.click(f"#ex-{iSub} [data-act=nosub]"); m2.wait_for_timeout(500)
+        ok(m2.evaluate(f"planOf(dayById('A')).order.indexOf({iSub})")==-1, "'Remover' tira o exercício do treino de hoje")
     ok(any("meta da semana" in x.lower() for x in m2.evaluate("planOf(dayById('A')).notes")), "o app explica por que tirou o exercício")
     ok("mais atrás" in (m2.evaluate("(()=>{const d=dayById('B'),i=d.items.findIndex(it=>GRP[it.ex]==='shoulders'),a=advise(d,i);return a?a.why:''})()") or ""), "sugere trocar para o músculo mais atrasado")
     m2.evaluate("S.exlog={};S.perfil={};S.fix={};_pc={};S.prog={};render()")
