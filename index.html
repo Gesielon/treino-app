@@ -137,8 +137,7 @@ html.snapon .card:not(.done)>.figwrap{flex:1 1 0;min-height:110px}
 .fcx.dis{opacity:.45} .fcx small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}
 .fcx.on small{color:var(--accent)}
 .swapc{display:inline-flex;align-items:stretch;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--surface);height:36px}
-.flipc{min-height:44px;border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;padding:0 12px;white-space:nowrap}
-.flipc small{color:var(--muted);font-weight:600;margin-left:3px}
+.flipc{display:grid;place-items:center;width:44px;min-height:44px;border:0;background:none;color:var(--accent);font-weight:700;font-size:1.25rem;line-height:1;padding:0}
 .lsel{position:relative;display:grid;place-items:center;width:44px;min-height:44px;border-left:1.5px solid var(--accent);color:var(--accent);font-weight:700;cursor:pointer}
 .lsel select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 .lsel:focus-within{outline:3px solid var(--accent);outline-offset:-3px}
@@ -1078,9 +1077,9 @@ function grupoAtrasado(menos){
   return gs.length?gs[0]:null;
 }
 // Versão publicada (gravada por scripts/montar.sh) e o que mudou nela.
-const APPV='treino-v11';
+const APPV='treino-v12';
 const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.',
- 'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás.'};
+ 'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás. O cartão ficou mais enxuto: botões maiores, o ✓ no lugar de "Feita" e série, descanso e falha numa linha só.'};
 // Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
 const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
 
@@ -1652,7 +1651,7 @@ function stepper(act,i,s,val,unit,lbl){
 }
 // Troca de aparelho num controle só: toque em "↻" = próxima opção (preferido primeiro); "☰" abre a lista com todas. Some depois da 1ª série.
 function swapCtl(d,i,key,n){const fo=flipOrder(d,i);if(fo.length<2||n)return '';const ps=fo.indexOf(key),pref=prefKey(d,i);
-  return `<span class="swapc"><button type="button" class="flipc" data-act="flip" data-i="${i}" aria-label="Aparelho ocupado: mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻ Trocar <small>${ps+1}/${fo.length}</small></button><label class="lsel" title="Ver todas as opções">☰<select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Ver todas as opções de aparelho">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}</option>`).join('')}</select></label></span>`}
+  return `<span class="swapc"><button type="button" class="flipc" data-act="flip" data-i="${i}" title="Trocar de aparelho (opção ${ps+1} de ${fo.length})" aria-label="Aparelho ocupado: mostrar a opção ${(ps+1)%fo.length+1} de ${fo.length}">↻</button><label class="lsel" title="Ver todas as opções">☰<select data-act="var" data-i="${i}" id="var-${d.id}-${i}" aria-label="Ver todas as opções de aparelho">${fo.map(o=>`<option value="${o}" ${o===key?'selected':''}>${EX[o].n}${o===pref?' ★':''}</option>`).join('')}</select></label></span>`}
 // ---- botões pequenos no canto do desenho: modo de execução e estilo do desenho ----
 const ICO_F='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>';
 const ICO_D='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M6 10h12M9 21l3-6 3 6"/></svg>';

@@ -3,7 +3,7 @@
 Atualizado em 08/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Versão do cache (`sw.js`): `treino-v11` — publicada em 07/12/2026 (commit "Publicar treino-v11"; o SHA está no histórico do `main`).
+- Versão do cache (`sw.js`): `treino-v12` — publicada em 08/12/2026 (commit "Publicar treino-v12"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
@@ -51,7 +51,7 @@ Atualizado em 08/12/2026.
 - Depois de atualizar, um aviso no topo conta o que mudou, com "Entendi" para fechar de vez (texto em `NOVO` no `src/app.js`, uma linha por versão).
 - `scripts/montar.sh` passou a gravar a versão do `sw.js` dentro do `index.html`, para o app saber qual versão está rodando.
 
-## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
+## Publicado nesta versão (treino-v12)
 - **Animação depois de trocar a variação:** o botão "↻ Trocar" refazia o cartão sem religar o observador, e o desenho novo ficava parado até você tocar no botão de estilo. Corrigido.
 - **Perguntas "para afinar o ajuste" em sequência:** abrem no mesmo quiz das principais, com "Pergunta X de 10"; ao responder, emendam na próxima sem resposta; "Fechar" para quando quiser e o que já foi respondido fica salvo. Respondidas todas, o app pergunta se quer rever (e aí passa por todas na ordem).
 - **Exercício no lugar do que bateu a meta:** quando um músculo fecha a meta da semana, a vaga recebe um exercício do músculo que está mais atrás, com o número de séries que falta para fechar a semana (no máximo 3, respeitando o tempo do treino). Tem desenho animado, histórico próprio de séries e peso, conta no volume da semana e aceita troca de aparelho (as opções passam a ser as do exercício que entrou). Três botões no cartão: **Manter** (volta o exercício antigo com 2 séries), **Remover** (fica um exercício a menos hoje) e **Mover para o fim**. Salvaguardas: nenhum músculo passa de 6 séries no dia (5 em pernas), duas vagas não viram dois exercícios do mesmo músculo, o app não sugere exercício de músculo que já bateu a meta, e a troca escolhida fica de pé o dia todo.
@@ -61,6 +61,7 @@ Atualizado em 08/12/2026.
 - **Etiquetas do cartão numa linha só:** o descanso virou um ícone de relógio com o tempo ("⏱ 90s"), a etiqueta da falha ficou curta ("Falha na última", "Pare 2–3 antes" — a explicação completa continua no toque e em "Como fazer") e a série extra virou "+1". Assim série, descanso e falha ficam na mesma linha até em 360 px.
 - **Botão da série virou só um ✓**, sem a palavra "Feita".
 - **Cronômetro sem explicação embaixo:** saiu a frase "Terminou uma série? Toque no ✓ dela…"; durante o descanso a linha continua mostrando a próxima série.
+- **Botão de trocar o aparelho só com ícone:** ficou "↻" ao lado do "☰" (saíram a palavra "Trocar" e o contador 1/4, que continuam no toque e para o leitor de tela).
 
 ## Em ramo (nada pendente)
 - Nenhuma mudança esperando publicação.
