@@ -215,6 +215,15 @@ html.modon,html.modon body{overflow:hidden}
 .week div b{display:block;font-family:var(--display);font-size:1.05rem;color:var(--ink)}
 .week div.g{background:var(--accent-soft);border-color:var(--accent)}
 .week div.g b{color:var(--accent)}
+/* Perfil: linha da semana (academia, casa, descanso), um toque troca o dia. */
+.semsel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 6px}
+.sd{min-height:52px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);font-size:.6rem;line-height:1.2;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.sd b{font-size:.85rem;color:var(--ink)}
+.sd.a{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)} .sd.a b{color:var(--accent)}
+.sd.c{border:1.5px dashed var(--accent);color:var(--ink)}
+.sd.sug{outline:2px solid var(--over);outline-offset:-2px}
+.semrec{margin:6px 0 10px;background:var(--over-soft);border-left:4px solid var(--over);border-radius:9px;padding:8px 10px;font-size:.82rem;line-height:1.4}
+.semrec b{color:var(--over)}
 .fig{width:100%;max-width:240px}
 .varsel{display:flex;flex-direction:column;gap:4px;font-size:.75rem;color:var(--muted);font-weight:600}
 .varsel select{font:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;max-width:100%}

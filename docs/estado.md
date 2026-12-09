@@ -99,7 +99,13 @@ Atualizado em 09/12/2026.
 - 186 testes OK.
 
 
-## Em ramo (nada pendente)
+## Em ramo (esperando "Autorizo a montagem do aplicativo")
+Ramo `ccr-b32a4aa5-6h7v9x`:
+- Perfil: a pergunta "Quantos dias por semana" saiu; entrou "Em quais dias você treina e descansa?", uma linha de seg a dom. Cada toque troca o dia: academia → casa → descanso. Padrão: seg a sex academia, sáb casa, dom descanso. Perfil antigo é convertido sozinho (3, 4, 5 ou 6 dias).
+- Sugestão do personal embaixo da linha: o dia útil em que a pessoa menos treinou nas últimas 8 semanas (precisa de 3 semanas de uso e um dia que se destaque); sem isso, o dia útil que deixa os blocos de treino mais curtos (quarta, no padrão). Fica marcado em laranja.
+- O app se adapta: dias de treino, faltas, "Hoje é dia de treino", meta de séries (número de dias de academia), vezes que A e B rodam na semana (dias de academia ÷ 2), Semana sugerida no Guia e lembrete na agenda seguem a linha da semana.
+- No dia de descanso, a janela "Antes de começar" avisa ("Hoje é o seu dia de descanso") e dá para treinar mesmo assim pelo aquecimento. No dia de casa, a janela avisa e tem "Abrir o treino em casa".
+- 201 testes OK.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).

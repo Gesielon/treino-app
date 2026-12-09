@@ -160,7 +160,7 @@ with sync_playwright() as p:
     ok(m.evaluate("Math.abs(weekVol().shoulders-30)<.01 && Math.abs(weekVol().core-7.5)<.01"), "volume da semana calculado (2,5x cada treino)")
     ok(m.evaluate("weekVol().tri > dayById('A').items.filter(it=>GRP[it.ex]==='tri').length*3*2.5"), "séries indiretas contam meia para o músculo que trabalha junto")
     ok(m.locator("[data-act=pqopen]").count() >= 1 and m.locator("[data-act=volok]").count() == 0, "sem perfil, o app pede o perfil em vez do ajuste de volume")
-    m.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
+    m.evaluate("S.perfil={nivel:'2a',obj:'musculo',semana:'aaaaacr',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
     m.wait_for_timeout(300)
     ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "com o perfil pronto, o app avisa o volume fora da faixa")
     ate(m, "[data-act=volok]")
@@ -357,9 +357,22 @@ with sync_playwright() as p:
     ok(m.locator(".respb").count() == m.evaluate("PERG.length"), "página do perfil lista todas as perguntas")
     m.click(".prim[data-act=pqopen]")
     m.wait_for_timeout(250)
-    for v in ("2a", "musculo", "5", "55"):
+    for v in ("2a", "musculo"):
         m.click(f"[data-act=pqset][data-v='{v}']")
         m.wait_for_timeout(200)
+    # linha da semana: um toque troca academia -> casa -> descanso
+    ok(m.locator(".semsel .sd").count() == 7 and m.evaluate("!!document.querySelector('.semrec')"), "a pergunta da semana mostra os 7 dias e a sugestão do personal")
+    m.set_viewport_size({"width": 360, "height": 860})
+    ok(m.evaluate("[...document.querySelectorAll('.semsel .sd')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().height>=44)"), "os dias da semana cabem em 360px e têm toque grande")
+    m.set_viewport_size({"width": 400, "height": 860})
+    m.click(".semsel .sd[data-k='2']"); m.wait_for_timeout(150)
+    m.click(".semsel .sd[data-k='2']"); m.wait_for_timeout(150)
+    ok(m.evaluate("S.perfil.semana") == "aaraacr", "tocar duas vezes na quarta vira descanso")
+    m.screenshot(path=f"{OUT}/perfil-semana.png")
+    m.click("[data-act=pqnext]")
+    m.wait_for_timeout(200)
+    m.click("[data-act=pqset][data-v='55']")
+    m.wait_for_timeout(200)
     ok(m.locator(".quiz h3").inner_text().lower().startswith("você sente dor"), "o quiz anda sozinho para a próxima pergunta")
     m.click("[data-act=pqset][data-v=ombro]")
     m.wait_for_timeout(200)
@@ -400,7 +413,7 @@ with sync_playwright() as p:
     ok(m2.evaluate("!!document.querySelector('#modal .mbox.dia [data-act=warmskip]')"), "ao abrir o treino, a janela do dia aparece com o botão Pular")
     m2.evaluate("closeMod()")
     base = m2.evaluate("JSON.stringify(planOf(dayById('A')).sets)")
-    m2.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
+    m2.evaluate("S.perfil={nivel:'2a',obj:'musculo',semana:'aaaaacr',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
     m2.wait_for_timeout(300)
     ok(m2.evaluate("diasRestam()") == 4, "conta os dias de treino que faltam na semana")
     ok(m2.evaluate("planOf(dayById('A')).sets.some((v,i)=>v!==dayById('A').items[i].sets)"), "as séries de hoje saem do que falta na semana")
@@ -489,7 +502,7 @@ with sync_playwright() as p:
     ok(desenho_muda(), "o desenho continua animando depois de trocar a variação")
 
     # perguntas de ajuste fino em sequência
-    m.evaluate("""S.perfil={};ESS.forEach(p=>{const v=p.ops[0][0];S.perfil[p.id]=p.multi?[v]:v});
+    m.evaluate("""S.perfil={};ESS.forEach(p=>{if(p.tipo==='semana'){S.perfil.semana='aaaaacr';return}const v=p.ops[0][0];S.perfil[p.id]=p.multi?[v]:v});
                   _pq=null;_pqRev=false;_pqFim=false;S.view='P';render()""")
     m.wait_for_timeout(400)
     m.click("[data-act=pqopen][data-id=sono]")
@@ -614,7 +627,7 @@ with sync_playwright() as p:
     ok(m4.evaluate("document.querySelector('#content .snap').classList.contains('card')"), "a tela começa direto no 1º exercício")
     # muitos avisos: a janela vira partes, e cada parte cabe sem rolar
     m4.set_viewport_size({"width": 360, "height": 640})
-    m4.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'30',lesoes:['nada'],prior:['nada']};S.vvista=null;NOVO[APPV]=NOVO[APPV]||'Teste.';_pc={};_mod={t:'dia'};render()")
+    m4.evaluate("S.perfil={nivel:'2a',obj:'musculo',semana:'aaaaacr',min:'30',lesoes:['nada'],prior:['nada']};S.vvista=null;NOVO[APPV]=NOVO[APPV]||'Teste.';_pc={};_mod={t:'dia'};render()")
     m4.wait_for_timeout(300)
     partes = []
     for _ in range(8):
@@ -676,6 +689,42 @@ with sync_playwright() as p:
     m4.wait_for_timeout(200)
     ok(m4.evaluate("!!document.querySelector('#modal .legend')"), "a legenda do desenho fica no 'Como fazer'")
     ctx4.close()
+
+    # --- semana do perfil: dias de academia, casa e descanso ---
+    ctx5 = b.new_context(viewport={"width": 360, "height": 769})
+    ctx5.clock.install(time="2026-12-09T09:00:00")   # quarta-feira
+    m5 = ctx5.new_page()
+    m5.on("pageerror", lambda e: erros.append(str(e)))
+    m5.goto(URL)
+    m5.wait_for_timeout(500)
+    ok(m5.evaluate("SEM()") == "aaaaacr" and m5.evaluate("WKF()") == 2.5, "sem resposta, a semana é seg a sex na academia (2,5 vezes cada treino)")
+    m5.evaluate("S.perfil={dias:'4'};migraSemana()")
+    ok(m5.evaluate("S.perfil.semana") == "aaraacr" and m5.evaluate("S.perfil.dias===undefined"), "perfil antigo de 4 dias vira a semana com descanso na quarta")
+    m5.evaluate("S.perfil={semana:'aaraaar'};_pc={};S.view='A';closeMod();for(const k in _diaVisto)delete _diaVisto[k];render()")
+    m5.wait_for_timeout(300)
+    ok(m5.evaluate("!isTrainDay(today())&&isTrainDay(addD(today(),3))"), "quarta de descanso não conta como dia de treino; sábado de academia conta")
+    ok("dia de descanso" in m5.evaluate("document.getElementById('modal').textContent"), "no dia de descanso, a janela avisa")
+    ok(m5.evaluate("!!document.querySelector('#modal [data-act=warm]')"), "no dia de descanso dá para treinar mesmo assim")
+    ok(m5.evaluate("WKF()") == 2.5 and m5.evaluate("REM.treino.days") == "MO,TU,TH,FR,SA", "lembrete da agenda segue os dias de academia")
+    m5.evaluate("S.perfil={semana:'aacaacr'};_pc={};closeMod();for(const k in _diaVisto)delete _diaVisto[k];render()")
+    m5.wait_for_timeout(300)
+    ok("treino em casa" in m5.evaluate("document.getElementById('modal').textContent").lower(), "no dia de casa, a janela avisa e leva ao treino em casa")
+    m5.evaluate("_mod.pg=0;drawMod()")
+    ate(m5, "#modal [data-act=vercasa]")
+    m5.click("#modal [data-act=vercasa]")
+    m5.wait_for_timeout(300)
+    ok(m5.evaluate("S.view") == "H", "'Abrir o treino em casa' abre a aba Casa")
+    ok(m5.evaluate("WKF()") == 2, "com 4 dias de academia, cada treino roda 2 vezes por semana")
+    # sugestão do personal pelo histórico: o dia útil em que menos treinou
+    m5.evaluate("""(()=>{S.firstUse=addD(today(),-60);S.hist=[];for(let s=addD(today(),-56);s<today();s=addD(s,1)){const k=(pISO(s).getDay()+6)%7;if(k<5&&k!==3&&!holidayName(s))S.hist.push({d:'A',date:s})}
+      S.perfil={semana:'aaaaacr'};})()""")
+    sg = m5.evaluate("sugDescanso()")
+    ok(sg["k"] == 3 and "quinta" in sg["txt"] and "faltas" in sg["txt"], "o personal sugere o dia útil em que você mais falta")
+    m5.evaluate("S.hist=[];S.firstUse=today()")
+    ok(m5.evaluate("sugDescanso().k") == 2, "sem histórico, sugere a quarta (divide a semana)")
+    m5.evaluate("S.perfil={semana:'aaraacr'}")
+    ok(m5.evaluate("sugDescanso().k") == 2 and "continuar" in m5.evaluate("sugDescanso().txt"), "já descansando na quarta, o personal confirma em vez de pedir outro descanso")
+    ctx5.close()
 
     ok(not erros, "sem erros de JavaScript" + ("" if not erros else ": " + "; ".join(erros[:3])))
     b.close()

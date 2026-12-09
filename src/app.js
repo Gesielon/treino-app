@@ -98,6 +98,9 @@ const KEY='treino-abcd-v2';
 let S={prog:{},hist:[],exlog:{},varCount:{},order:{},debt:null,off:[],bw:[],deload:null,deloadSnooze:'',stallReset:'',win:null,wakeAt:'06:30',rem:{},lastBackup:'',firstUse:'',prot:{},perfil:{},fix:{},xtra:{},volSnooze:'',figStyle:'line',anim:true,sound:true,vib:true,timer:null,view:null,updatedAt:0,ver:4};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
 S.exlog=S.exlog||{};S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{};if(!S.firstUse)S.firstUse=new Date().toISOString().slice(0,10);
+// Perfil antigo (quantos dias por semana) vira a linha da semana.
+function migraSemana(){const P=S.perfil;if(P&&P.dias){if(!P.semana)P.semana={3:'araracr',4:'aaraacr',5:'aaaaacr',6:'aaaaaar'}[P.dias]||'aaaaacr';delete P.dias}}
+migraSemana();
 // Treinos mudaram nesta versão: descarta treino em andamento da versão antiga (histórico fica).
 if(S.ver!==4){S.prog={};S.timer=null;S.ver=4}
 const save=()=>{xkClear();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -120,7 +123,27 @@ function holidays(y){if(_hol[y])return _hol[y];const H={},e=easter(y);
   return _hol[y]=H}
 const holidayName=s=>holidays(+s.slice(0,4))[s]||'';
 const isWeekday=s=>{const w=pISO(s).getDay();return w>=1&&w<=5};
-const isTrainDay=s=>isWeekday(s)&&!holidayName(s)&&!S.off.includes(s);
+// Semana do perfil: 7 letras de segunda a domingo (a = academia, c = casa, r = descanso).
+const SEM_PAD='aaaaacr',DSEM=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DSEML=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+const SEM=()=>{const v=S.perfil&&S.perfil.semana;return typeof v==='string'&&/^[acr]{7}$/.test(v)?v:SEM_PAD};
+const diaSem=s=>SEM()[(pISO(s).getDay()+6)%7];
+const nAcad=()=>[...SEM()].filter(x=>x==='a').length;
+const isTrainDay=s=>diaSem(s)==='a'&&!holidayName(s)&&!S.off.includes(s);
+// Personal: sugere o dia útil de descanso. Primeiro pelo histórico (o dia útil em que você menos treinou
+// nas últimas 8 semanas); sem histórico que diga algo, o dia que deixa os blocos de treino mais curtos.
+function sugDescanso(){
+  const w=SEM(),td=today(),ini=[addD(td,-56),S.firstUse||td].sort()[1],faltas=[0,0,0,0,0],treinou=new Set(S.hist.filter(x=>ROT.includes(x.d)).map(x=>x.date));
+  if(diffD(ini,td)>=21){for(let s=ini;s<td;s=addD(s,1)){const k=(pISO(s).getDay()+6)%7;if(k<5&&!holidayName(s)&&!treinou.has(s))faltas[k]++}
+    const mx=Math.max(...faltas);
+    if(mx>=2&&faltas.filter(x=>x===mx).length===1){const k=faltas.indexOf(mx);
+      return {k,txt:`${w[k]==='r'?'continuar descansando':'descansar'} na ${DSEML[k]}. É o dia útil em que você menos treinou (${mx} faltas em 8 semanas).`}}}
+  const run=v=>{let m=0,c=0;for(let j=0;j<14;j++){if(v[j%7]!=='r'){c++;m=Math.max(m,Math.min(c,7))}else c=0}return m};
+  let best=null;
+  // compara os dias úteis como se o descanso de dia útil fosse só aquele
+  const base=[...w].map((c,i)=>i<5&&c==='r'?'a':c).join('');
+  for(let k=0;k<5;k++){const v=base.slice(0,k)+'r'+base.slice(k+1),sc=run(v)*10+Math.abs(k-2);if(!best||sc<best.sc)best={k,sc}}
+  const k=best.k;return {k,txt:`${w[k]==='r'?'continuar descansando':'descansar'} na ${DSEML[k]}. Divide a semana em blocos curtos de treino, e o corpo recupera melhor.`};
+}
 const gymHist=()=>S.hist.filter(x=>ROT.includes(x.d));
 const lastGymDate=()=>{const g=gymHist();return g.length?g[g.length-1].date:''};
 // Dias de treino sem registro entre o último treino e ontem.
@@ -419,8 +442,9 @@ function setSets(d,i,v){
   save();render();scrollToEl(p.awaitPick?'pickBox':p.cur>=0?'ex-'+p.cur:'finishBox');
 }
 // ---- volume da semana: séries por músculo ----
-// Em 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada. Faixa de crescimento: 10 a 20 séries por semana.
-const WKF=2.5,VMIN=10,VMAX=20,IND=.5;
+// Com 5 dias de academia, os treinos A e B rodam cerca de 2,5 vezes cada. Faixa de crescimento: 10 a 20 séries por semana.
+// Vezes que cada treino (A, B) roda por semana: dias de academia ÷ 2.
+const WKF=()=>Math.max(1,nAcad())/ROT.length,VMIN=10,VMAX=20,IND=.5;
 // Músculos que trabalham junto no exercício. Cada série vale meia para eles.
 const SEC={};
 'supino supMaq supinc supHal flexao flexaoMesa'.split(' ').forEach(k=>SEC[k]=['tri','shoulders']);
@@ -430,12 +454,12 @@ const SEC={};
 function somaVol(t,k,n){const g=GRP[k]||MUS[k];if(g)t[g]=(t[g]||0)+n;
   (SEC[k]||[]).forEach(x=>{if(x!==g)t[x]=(t[x]||0)+n*IND})}
 const GYMS=()=>DAYS.filter(d=>d.kind==='gym');
-function weekVol(get){const t={};GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(get?get(d,i):baseSets(d,i))*WKF)));return t}
+function weekVol(get){const t={};GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(get?get(d,i):baseSets(d,i))*WKF())));return t}
 // Monta o ajuste: tira séries de quem passou de 20 (primeiro dos exercícios isolados) e põe em quem está abaixo de 10.
 function volPlan(){
   const prop={},gy=GYMS();
   const bs=(d,i)=>{const k=fixKey(d,i);return prop[k]!==undefined?prop[k]:baseSets(d,i)};
-  const vol=g=>{const t={};gy.forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),bs(d,i)*WKF)));return t[g]||0};
+  const vol=g=>{const t={};gy.forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),bs(d,i)*WKF())));return t[g]||0};
   const list=g=>{const o=[];gy.forEach(d=>d.items.forEach((it,i)=>{if(GRP[it.ex]===g)o.push([d,i])}));return o};
   const gs={};gy.forEach(d=>d.items.forEach(it=>gs[GRP[it.ex]]=1));
   const cmp=x=>isComp(x[0].items[x[1]].ex)?1:0,moves=[];
@@ -775,12 +799,14 @@ function notices(view,lista){
   if(!win)return lista?out:out.join('');
   const hol=holidayName(td),last=lastGymDate(),mis=missedDays(),doneToday=S.hist.some(x=>x.date===td&&ROT.includes(x.d)),started=ROT.some(id=>S.prog[id]&&S.prog[id].start);
   if(isTrainDay(td)&&!doneToday&&!started)out.push(`<div class="ev up"><b>Hoje é dia de treino: Treino ${nextGym()}.</b>${last?` Último treino: ${br(last)}.`:''}${mis?` Você faltou ${mis} dia${mis>1?'s':''} de treino; seguimos do Treino ${nextGym()}, sem séries extras.`:''} <button type="button" class="linkbtn" data-act="dayoff">Hoje é folga</button></div>`);
-  else if(!isWeekday(td)||hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:S.off.includes(td)?'Hoje marcado como folga. ':''}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
+  else if(hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:'Hoje marcado como folga. '}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
+  else if(diaSem(td)==='r')out.push(`<div class="ev up"><b>Hoje é o seu dia de descanso.</b> O músculo cresce na recuperação. Se quiser treinar mesmo assim, é só começar${gym?' o aquecimento':''}.</div>`);
+  else if(diaSem(td)==='c'&&view!=='H')out.push(`<div class="ev up"><b>Hoje é treino em casa.</b> <button type="button" class="linkbtn" data-act="vercasa">Abrir o treino em casa</button></div>`);
   if(!bwThisWeek())out.push(`<div class="ev up"><b>Pesagem da semana.</b> Anote o peso de segunda de manhã (em jejum). <span class="bwq"><input type="text" inputmode="decimal" id="bwQuick" placeholder="ex.: 85,2" aria-label="Peso em kg"> kg <button type="button" class="prim" data-act="bwsave" data-src="bwQuick">Salvar</button></span></div>`);
   if(!deloadOn()&&!(S.deloadSnooze&&td<S.deloadSnooze)){const n=stalledCount();if(n>=3)out.push(`<div class="ev down"><b>${n} exercícios estagnados ao mesmo tempo.</b> Isso costuma ser cansaço acumulado. Sugestão: uma semana leve (2 séries por exercício, mesma carga, parando 2 a 3 antes da falha) e depois volta ao normal. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="deloadyes">Fazer semana leve</button><button type="button" class="ghostbtn" data-act="deloadno">Agora não</button></span></div>`)}
   if(gym&&!pfPronto())out.push(`<div class="ev up"><b>Monte o seu treino em 2 minutos.</b> São 6 perguntas com botões (tempo de treino, objetivo, dias, dores e músculo prioritário). Com elas o app calcula a sua meta de séries por semana, tira o que machuca e acerta os saltos de carga. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="pqopen">Responder agora</button></span></div>`);
   if(gym&&pfPronto()&&!(S.volSnooze&&td<S.volSnooze)){const v=volPlan();
-    if(v)out.push(`<div class="ev swap"><b>Volume da semana fora da faixa</b><p class="fpn">Para crescer, cada músculo pede de ${VMIN} a ${VMAX} séries por semana. Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p><ul class="adj">${v.txt.map(t=>`<li>${t}</li>`).join('')}</ul><span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="volok">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="volno">Agora não</button></span></div>`)}
+    if(v)out.push(`<div class="ev swap"><b>Volume da semana fora da faixa</b><p class="fpn">Para crescer, cada músculo pede de ${VMIN} a ${VMAX} séries por semana. Com ${nAcad()} dias de academia, os treinos A e B rodam cerca de ${n1(WKF())} vezes cada.</p><ul class="adj">${v.txt.map(t=>`<li>${t}</li>`).join('')}</ul><span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="volok">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="volno">Agora não</button></span></div>`)}
   {const ref=S.lastBackup||S.firstUse;if(ref&&diffD(ref,td)>=14&&Object.keys(S.exlog).length)out.push(`<div class="ev down"><b>Hora do backup.</b> ${S.lastBackup?`O último foi em ${br(S.lastBackup)}.`:'Você ainda não fez nenhum.'} Seus treinos ficam só neste celular. <button type="button" class="linkbtn" data-act="export">Fazer backup agora</button></div>`)}
   return lista?out:out.join('');
 }
@@ -806,7 +832,7 @@ function evoHTML(){
 }
 function guideHTML(){
   const last=[...S.hist].reverse().find(x=>ROT.includes(x.d));
-  const days=[['Seg','A/B',1],['Ter','A/B',1],['Qua','A/B',1],['Qui','A/B',1],['Sex','A/B',1],['Sáb','Casa + bike',0],['Dom','Descanso',0]];
+  const days=[...SEM()].map((c,i)=>[DSEM[i],c==='a'?'A/B':c==='c'?'Casa + bike':'Descanso',c==='a'?1:0]);
   return `<section class="list"><div class="dayhead"><div><h2>Guia</h2><p>${last?`Último treino: ${last.d} em ${br(last.date)} · `:''}Próximo: ${nextGym()}</p></div></div>
   ${evoHTML()}
   <div class="note"><h3>Como o app ajusta a carga</h3><ul>
@@ -861,7 +887,7 @@ function guideHTML(){
   <li><b>Treino esquecido aberto:</b> se você começou e não finalizou, no dia seguinte o app fecha sozinho com essa regra.</li>
   <li><b>Pausa de 7 dias ou mais:</b> no primeiro treino de volta, as cargas sugeridas vêm cerca de 10% menores (regra prática usada por treinadores, não um número exato de estudo).</li>
   <li><b>Feriados:</b> os nacionais são reconhecidos sozinhos, inclusive Carnaval, Sexta-feira Santa e Corpus Christi (estes dois, Carnaval e Corpus Christi, são pontos facultativos no calendário nacional; o app trata como folga). Feriados de Barueri e outras folgas: toque em "Hoje é folga" no aviso do dia.</li>
-  <li>Nos dias sem academia, a bike de 30 min em ritmo moderado pode continuar. Na véspera de treino, se as pernas estiverem pesadas, pedale mais leve. Domingo é descanso total.</li></ul></div>
+  <li>Nos dias sem academia, a bike de 30 min em ritmo moderado pode continuar. Na véspera de treino, se as pernas estiverem pesadas, pedale mais leve. No dia de descanso, descanso total.</li></ul></div>
   <div class="note"><h3>Como usar o cronômetro</h3><ol>
   <li>Toque no <b>✓</b> ao terminar uma série. O descanso começa sozinho.</li>
   <li>Na última série, começa o tempo de troca (90 s) e o próximo exercício fica marcado como <b>Fazendo</b>.</li>
@@ -976,10 +1002,13 @@ const onCard=e=>{
       else{const nx=proxMais(p);_pq=nx;_pqFim=!nx;if(!nx)_pqRev=false}}
     _pc={};touch();render();window.scrollTo({top:0});return}
   if(act==='pqnext'){const p=PERG.find(x=>x.id===b.dataset.id);
+    if(p&&p.tipo==='semana'&&!pfTem('semana'))S.perfil.semana=SEM();
     if(p&&!p.ess){const nx=proxMais(p);_pq=nx;_pqFim=!nx;if(!nx)_pqRev=false}
     else{const fa=essFalta();_pq=fa.length?fa[0].id:null}
     touch();render();window.scrollTo({top:0});return}
   if(act==='pfaplicar'){pfAplicar();render();window.scrollTo({top:0});return}
+  if(act==='vercasa'){closeMod();_diaVisto.H=1;S.view='H';save();render();window.scrollTo({top:0});return}
+  if(act==='semtog'){const w=[...SEM()],k=+b.dataset.k;w[k]={a:'c',c:'r',r:'a'}[w[k]];S.perfil.semana=w.join('');_pc={};touch();render();return}
   if(act==='vertreino'){_pq=null;S.view=nextGym();save();render();window.scrollTo({top:0});return}
   if(act==='pfzerar'){_pfDel=true;render();return}
   if(act==='pfnodel'){_pfDel=false;render();return}
@@ -1041,7 +1070,7 @@ content.addEventListener('focusin',e=>{if(e.target.matches('input[data-act]'))se
 // ---- backup em arquivo (tudo fica salvo só neste celular) ----
 const SYNC=['figStyle','anim','filters','exlog','hist','varCount','order','debt','off','bw','deload','deloadSnooze','stallReset','win','wakeAt','rem','lastBackup','firstUse','prot','stallN','fix','xtra','volSnooze','perfil'];
 const pickSync=()=>{const o={};SYNC.forEach(k=>o[k]=S[k]);return o};
-function applySync(o){SYNC.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.exlog=S.exlog||{};S.hist=S.hist||[];S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{}}
+function applySync(o){SYNC.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.exlog=S.exlog||{};S.hist=S.hist||[];S.varCount=S.varCount||{};S.order=S.order||{};S.off=S.off||[];S.bw=S.bw||[];S.rem=S.rem||{};S.prot=S.prot||{};S.fix=S.fix||{};S.xtra=S.xtra||{};S.perfil=S.perfil||{};migraSemana()}
 function touch(){S.updatedAt=Date.now();save()}
 async function exportFile(){
   const data=JSON.stringify({app:'treino-abcd',v:4,exportado:new Date().toISOString(),...pickSync(),updatedAt:S.updatedAt},null,1);
@@ -1073,7 +1102,7 @@ function bkHTML(){return `<div class="note"><h3>Backup</h3>
 function volHTML(){
   const v=weekVol(),ks=Object.keys(v).sort((a,b)=>v[b]-v[a]),fora=ks.filter(g=>v[g]>alvoDe(g).max+.01||v[g]<alvoDe(g).min-.01),m=metaVol();
   return `<div class="note"><h3>Volume da semana</h3>
-  <p class="flag">Séries por músculo em uma semana. ${m?'A meta de cada um vem do seu perfil.':`Para crescer, cada um pede de ${VMIN} a ${VMAX}.`} Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p>
+  <p class="flag">Séries por músculo em uma semana. ${m?'A meta de cada um vem do seu perfil.':`Para crescer, cada um pede de ${VMIN} a ${VMAX}.`} Com ${nAcad()} dias de academia, os treinos A e B rodam cerca de ${n1(WKF())} vezes cada.</p>
   <ul class="vol">${ks.map(g=>{const al=alvoDe(g),ok=x=>x>=al.min-.01&&x<=al.max+.01,x=v[g];
     return `<li><span>${cap(GN[g])}</span><b class="${ok(x)?'ok':'no'}">${n1(x)}${al.meta?` <small>meta ${al.meta}</small>`:''}</b></li>`}).join('')}</ul>
   <p class="flag">${m?'':'<b>Responda o seu perfil</b> (engrenagem no topo) para o app calcular a meta certa para você. '}${fora.length?`Fora da faixa: ${fora.map(g=>GN[g]).join(', ')}. O app sugere o ajuste na tela do treino.`:'Tudo dentro da faixa.'} Os botões + e − da última série mudam só o treino de hoje; depois de 3 treinos seguidos, o app pergunta se quer fixar.</p></div>`;
@@ -1112,7 +1141,7 @@ function bwHTML(){const L=S.bw.slice(-6).reverse(),[lv,t]=bwAdvice();
 
 // ---- horário de treino e lembretes na agenda ----
 const REM={
- treino:{name:'Treino A/B – academia',days:'MO,TU,WE,TH,FR',at:()=>S.win&&S.win.a,end:()=>S.win&&S.win.b,desc:'Hora do treino. Abra o app Treino A/B.'},
+ treino:{name:'Treino A/B – academia',get days(){return [...SEM()].map((c,i)=>c==='a'?['MO','TU','WE','TH','FR','SA','SU'][i]:'').filter(Boolean).join(',')||'MO'},at:()=>S.win&&S.win.a,end:()=>S.win&&S.win.b,desc:'Hora do treino. Abra o app Treino A/B.'},
  peso:{name:'Pesagem – Treino A/B',days:'MO',at:()=>S.wakeAt,end:()=>{const m=mins(S.wakeAt)+10;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},desc:'Pese-se em jejum, depois de ir ao banheiro. À tarde, anote o peso no app.'}};
 // Próximo dia válido (a partir de hoje) para começar a repetição.
 function firstDate(days,at){const map={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6},ok=days.split(',').map(x=>map[x]),t=new Date();

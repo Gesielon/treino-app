@@ -7,8 +7,7 @@ const PERG=[
   ops:[['novo','Estou começando','primeiros 3 meses'],['6m','Até 6 meses','já pegou o jeito'],['2a','De 6 meses a 2 anos','aguenta mais volume'],['vet','Mais de 2 anos','precisa de mais volume para crescer']]},
  {id:'obj',ess:1,q:'Qual é o seu objetivo principal?',
   ops:[['musculo','Ganhar músculo','mais séries, de 8 a 15 repetições'],['gordura','Perder gordura mantendo o músculo','mesmo treino; a dieta faz o resto'],['forca','Ficar mais forte','menos séries, mais peso'],['saude','Saúde e disposição','treino mais curto']]},
- {id:'dias',ess:1,q:'Quantos dias por semana você treina na academia?',
-  ops:[['3','3 dias',''],['4','4 dias',''],['5','5 dias','o seu plano de hoje'],['6','6 dias','']]},
+ {id:'semana',ess:1,tipo:'semana',q:'Em quais dias você treina e descansa?',nota:'Toque no dia para trocar.',ops:[]},
  {id:'min',ess:1,q:'Quanto tempo você tem em cada treino?',
   ops:[['30','30 minutos',''],['45','45 minutos',''],['55','55 minutos','o seu plano de hoje'],['70','70 minutos','']]},
  {id:'lesoes',ess:1,multi:1,q:'Você sente dor ou tem lesão em alguma destas partes?',
@@ -49,6 +48,7 @@ const essFalta=()=>ESS.filter(p=>!pfTem(p.id));
 const pfPronto=()=>essFalta().length===0;
 const opLabel=(p,v)=>{const o=p.ops.find(x=>x[0]===v);return o?o[1]:v};
 const pfTexto=p=>{const v=pfVal(p.id);if(!pfTem(p.id))return '';
+  if(p.tipo==='semana')return semResumo();
   return Array.isArray(v)?v.map(x=>opLabel(p,x)).join(', '):opLabel(p,v)};
 
 // ---- o que as respostas mudam ----
@@ -60,12 +60,12 @@ const METAD={3:0.8,4:0.9,5:1,6:1.1};
 // e o abdômen cansa num volume bem menor.
 const GFAT={legs:1,chest:1,back:1,shoulders:.9,tri:.85,bi:.85,core:.6};
 // Teto do que o treino comporta: cada exercício vai no máximo a 5 séries.
-function tetoDe(g){let n=0;GYMS().forEach(d=>d.items.forEach(it=>{if(GRP[it.ex]===g)n++}));return n*5*WKF}
+function tetoDe(g){let n=0;GYMS().forEach(d=>d.items.forEach(it=>{if(GRP[it.ex]===g)n++}));return n*5*WKF()}
 function metaVol(){
   const P=PF();if(!P.nivel)return null;
   let b=METAB[P.nivel]??12;
   b+=METAO[P.obj]??0;
-  b*=METAD[P.dias]??1;
+  b*=METAD[Math.min(6,Math.max(3,nAcad()))]??1;
   if(P.sono==='-6')b-=2;
   if(P.rotina==='pesado')b-=2;
   if(P.idade==='50')b-=2;else if(P.idade==='40')b-=1;
@@ -80,7 +80,7 @@ function metaVol(){
 // músculo na menor dose útil (2 séries) e o resto como está. O trabalho indireto do supino e da
 // puxada não dá para tirar sem cortar peito e costas, então o alvo nunca fica abaixo disso.
 function pisoDe(g){const t={};
-  GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(GRP[it.ex]===g?2:baseSets(d,i))*WKF)));
+  GYMS().forEach(d=>d.items.forEach((it,i)=>somaVol(t,exKey(d,i),(GRP[it.ex]===g?2:baseSets(d,i))*WKF())));
   return t[g]||0}
 // Alvo de séries por semana de um músculo: a meta do perfil, ou a faixa padrão de 10 a 20.
 function alvoDe(g){const m=metaVol(),piso=pisoDe(g);
@@ -121,7 +121,21 @@ function proxMais(p){
 }
 
 // Uma pergunta na tela, com botões grandes.
+// Linha da semana: cada dia é academia, casa ou descanso. O personal sugere o melhor dia útil para descansar.
+const SEMR={a:'academia',c:'casa',r:'descanso'},SEMC={a:'acad.',c:'casa',r:'desc.'};
+function semResumo(){const w=SEM(),n=c=>[...w].filter(x=>x===c).length,t=[];
+  t.push(`${n('a')} na academia`);if(n('c'))t.push(`${n('c')} em casa`);t.push(`${n('r')} de descanso`);return t.join(' · ')}
+function semanaHTML(p,n,tot){
+  const w=SEM(),sg=sugDescanso();
+  return `<div class="note quiz"><div class="qtop">${n?`<span class="qn">Pergunta ${n} de ${tot}</span>`:''}<button type="button" class="linkbtn" data-act="pqclose">Fechar</button></div>
+  <h3>${p.q}</h3><p class="flag">${p.nota}</p>
+  <div class="semsel">${[...w].map((c,i)=>`<button type="button" class="sd ${c}${sg&&sg.k===i?' sug':''}" data-act="semtog" data-k="${i}" aria-label="${DSEM[i]}: ${SEMR[c]}"><b>${DSEM[i]}</b>${SEMC[c]}</button>`).join('')}</div>
+  <p class="flag">${semResumo()}</p>
+  ${sg?`<p class="semrec"><b>Sugestão:</b> ${sg.txt}</p>`:''}
+  <span class="actions"><button type="button" class="prim" data-act="pqnext" data-id="${p.id}">Continuar</button></span></div>`;
+}
 function pergHTML(p,n,tot){
+  if(p.tipo==='semana')return semanaHTML(p,n,tot);
   const v=pfVal(p.id),sel=x=>Array.isArray(v)?v.includes(x):v===x;
   return `<div class="note quiz"><div class="qtop">${n?`<span class="qn">Pergunta ${n} de ${tot}</span>`:''}<button type="button" class="linkbtn" data-act="pqclose">Fechar</button></div>
   <h3>${p.q}</h3>${p.nota?`<p class="flag">${p.nota}</p>`:''}
