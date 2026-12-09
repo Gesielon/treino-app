@@ -3,7 +3,7 @@
 Atualizado em 09/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Versão do cache (`sw.js`): `treino-v14` — publicada em 09/12/2026 (commit "Publicar treino-v14"; o SHA está no histórico do `main`).
+- Versão do cache (`sw.js`): `treino-v15` — publicada em 09/12/2026 (commit "Publicar treino-v15"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
@@ -81,8 +81,7 @@ Atualizado em 09/12/2026.
 - Nenhuma mudança esperando publicação.
 
 
-## Em ramo (esperando "Autorizo a montagem do aplicativo")
-Ramo `ccr-b32a4aa5-6h7v9x`, será a treino-v15:
+## Publicado nesta versão (treino-v15)
 - Tela do treino começa direto no 1º exercício: saíram o cabeçalho "Treino A/B · corpo inteiro · 55 min", o título do treino, o tempo de sessão e o quadro de avisos.
 - Janela "Antes de começar · Treino X": todos os avisos (atualização, dia de treino/folga, pesagem, perfil, volume, semana leve, backup, sequência de dias, recados) + "Treino ajustado hoje". Pé fixo com o aquecimento: Iniciar 5 min / Já fiz / Pular.
 - Abre sozinha ao entrar no treino enquanto o aquecimento não foi marcado (e quando há recado novo, como depois de finalizar). Depois de marcar ou pular, não volta sozinha.
@@ -98,6 +97,9 @@ Ramo `ccr-b32a4aa5-6h7v9x`, será a treino-v15:
 - Cronômetro parado sem a palavra "Cronômetro" (o nome só aparece com o tempo correndo: Descanso, Aquecimento).
 - Aba Guia não repete mais os avisos (ficam só na janela do dia).
 - 186 testes OK.
+
+
+## Em ramo (nada pendente)
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
