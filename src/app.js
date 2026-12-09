@@ -917,8 +917,8 @@ tabsEl.addEventListener('click',e=>{
 // Barra de baixo: som, vibração e atalho para o exercício em andamento.
 function tools(){
   const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];
-  sb.setAttribute('aria-pressed',!!S.sound);sb.classList.toggle('off',!S.sound);sb.querySelector('small').textContent=S.sound?'Som':'Sem som';
-  vb.setAttribute('aria-pressed',S.vib!==false);vb.classList.toggle('off',S.vib===false);vb.querySelector('small').textContent=S.vib!==false?'Vibrar':'Sem vibrar';
+  sb.setAttribute('aria-pressed',!!S.sound);sb.classList.toggle('off',!S.sound);sb.setAttribute('aria-label',S.sound?'Som do alarme ligado':'Som do alarme desligado');
+  vb.setAttribute('aria-pressed',S.vib!==false);vb.classList.toggle('off',S.vib===false);vb.setAttribute('aria-label',S.vib!==false?'Vibração ligada':'Vibração desligada');
   gb.hidden=!goTarget();
   $('bDia').hidden=!dayById(S.view);
 }
