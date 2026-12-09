@@ -22,18 +22,19 @@
 html{-webkit-tap-highlight-color:transparent}
 button,input,select,label,a,summary{touch-action:manipulation}
 /* Encaixe: ao rolar, a tela para sempre no início de um quadro (topo, cada exercício, escolha, fim).
-   --tabsh e --barh são medidos pelo app (altura das abas e da barra de baixo). */
+   --tabsh, --barh e --vh são medidos pelo app (abas, barra de baixo e altura real da tela),
+   de novo a cada desenho da tela, ao voltar para o app e quando a tela muda de tamanho. */
 html.snapon{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--tabsh,62px) + env(safe-area-inset-top,0px));scroll-padding-bottom:var(--barh,120px)}
 .snap{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
 /* Tela baixa: o desenho encolhe para o cartão caber inteiro (o resto do cartão ocupa uns 400 px). */
 /* O cartão do exercício ocupa a tela toda que sobra, e o desenho cresce até preencher o espaço livre. */
-html.snapon{--avail:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px)}
+html.snapon{--avail:calc(var(--vh,100dvh) - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px)}
 html.snapon .card:not(.done){height:var(--avail)}
 html.snapon .card:not(.done)>.fig{flex:1 1 0;min-height:100px;max-height:520px;width:100%;max-width:none;aspect-ratio:auto}
 html.snapon .card:not(.done)>.figrow{flex:1 1 0;min-height:100px;max-height:520px}
 html.snapon .figrow .fig{aspect-ratio:auto}
-html.snapon body{padding-bottom:calc(100vh - var(--barh,120px))}
-html.snapon .card,html.snapon .pick{max-height:calc(100dvh - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
+html.snapon body{padding-bottom:calc(var(--vh,100vh) - var(--barh,120px))}
+html.snapon .card,html.snapon .pick{max-height:calc(var(--vh,100dvh) - var(--tabsh,62px) - var(--barh,120px) - env(safe-area-inset-top,0px) - 8px);overflow:auto}
 .timer{contain:layout paint;transform:translateZ(0)}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));

@@ -195,7 +195,21 @@ with sync_playwright() as p:
     m.evaluate("S.prog={};S.fix={};S.xtra={};_pc={};render()")
     m.wait_for_timeout(300)
 
+    # --- encaixe: o cartão cabe entre as abas e a barra de baixo, mesmo com medida velha ---
+    m.evaluate("document.documentElement.style.setProperty('--barh','40px');document.documentElement.style.setProperty('--vh','900px');render()")
+    m.wait_for_timeout(400)
+    ok(m.evaluate("""(()=>{const bar=document.getElementById('timer').getBoundingClientRect().top,o=planOf(dayById('A')).order;
+        return o.every(k=>{const el=document.getElementById('ex-'+k);el.scrollIntoView();const r=el.getBoundingClientRect();return r.bottom<=bar+1})})()"""),
+       "medida velha da barra é refeita: nenhum cartão passa por baixo dela")
+    m.evaluate("window.scrollTo(0,0)")
+    m.wait_for_timeout(200)
+
     # --- dicas rápidas: uma vez cada, sem cobrir botões ---
+    m.evaluate("(()=>{const d=dayById('A'),p=P_(d.id),o=planOf(d).order;p.cur=o[o.length-1];delete S.tut;save();render()})()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("(()=>{const t=document.querySelector('.tut');return !!t&&t.closest('.card').id==='ex-'+planOf(dayById('A')).order[0]})()"),
+       "as dicas aparecem no 1º exercício, mesmo com outro marcado como Fazendo")
+    m.evaluate("delete P_('A').cur;save()")
     m.evaluate("delete S.tut;render()")
     m.wait_for_timeout(300)
     iD = m.evaluate("tutAlvo(dayById('A'))")

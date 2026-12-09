@@ -648,8 +648,8 @@ const TUT=[
  ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
  ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
 const tutNow=()=>{const v=S.tut||{},k=TUT.findIndex(([id])=>!v[id]);return k<0?null:k};
-const tutAlvo=d=>{const p=P_(d.id),pl=planOf(d),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;
-  return p.cur!=null&&fal(p.cur)?p.cur:pl.order.find(fal)};
+// As dicas aparecem no primeiro exercício da lista (o primeiro que ainda falta).
+const tutAlvo=d=>{const p=P_(d.id),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;return planOf(d).order.find(fal)};
 function tutHTML(i){const k=tutNow();if(k==null)return '';
   return `<div class="tut t${TUT[k][0]}" role="note"><p>${TUT[k][1]}</p><span class="tutf"><small>Dica ${k+1} de ${TUT.length}</small><button type="button" class="tutok" data-act="tutok" data-i="${i}" data-k="${TUT[k][0]}">Entendi</button></span></div>`}
 // ---- janela flutuante: explicação e ações de cada etiqueta ----
@@ -820,8 +820,15 @@ function guideHTML(){
 
 const tabsEl=$('tabs'),content=$('content');
 // Mede as abas e a barra de baixo: o encaixe da rolagem desconta essas alturas para o cartão caber inteiro.
-{const rs=document.documentElement.style,m=()=>{rs.setProperty('--tabsh',$('tabs').offsetHeight+'px');rs.setProperty('--barh',$('timer').offsetHeight+'px')};
- m();if(window.ResizeObserver){const ro=new ResizeObserver(m);ro.observe($('tabs'));ro.observe($('timer'))}else addEventListener('resize',m)}
+// Tudo que fica congelado (abas em cima, barra embaixo) sai da altura do cartão. A medida é refeita
+// sempre: uma medida velha (por exemplo, tirada no meio de uma atualização) fazia o cartão passar por baixo da barra.
+const rs_=document.documentElement.style;
+function medeTela(){rs_.setProperty('--tabsh',$('tabs').offsetHeight+'px');rs_.setProperty('--barh',$('timer').offsetHeight+'px');rs_.setProperty('--vh',window.innerHeight+'px')}
+{medeTela();if(window.ResizeObserver){const ro=new ResizeObserver(medeTela);ro.observe($('tabs'));ro.observe($('timer'))}
+ addEventListener('resize',medeTela);addEventListener('orientationchange',medeTela);addEventListener('pageshow',medeTela);
+ if(window.visualViewport)visualViewport.addEventListener('resize',medeTela);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)medeTela()});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(medeTela)}
 function render(){xkClear();
   _pc={};
   const nx=nextGym();
@@ -831,7 +838,7 @@ function render(){xkClear();
   for(const k in _t)delete _t[k];
   document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
   tools();armAnim();drawMod();
-  tick();
+  tick();medeTela();
 }
 let armed=null;
 document.addEventListener('click',ensureAudio,{capture:true});
