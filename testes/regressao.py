@@ -625,6 +625,14 @@ with sync_playwright() as p:
         m4.click("#modal [data-act=dianext]")
         m4.wait_for_timeout(150)
     ok(len(partes) >= 2 and partes[0][1] == f"1 de {len(partes)}", "com muitos avisos, a janela se divide em partes (1 de N)")
+    ok(m4.evaluate("!!document.querySelector('#modal .mfoot.fim:not([hidden]) .navb.ant:not([hidden])')"), "na última parte tem a seta para voltar")
+    m4.click("#modal .mfoot.fim .navb.ant")
+    m4.wait_for_timeout(150)
+    ok(m4.evaluate(f"document.getElementById('mPg').textContent") == f"{len(partes)-1} de {len(partes)}", "a seta para a esquerda volta uma parte")
+    m4.evaluate("_mod.pg=0;drawMod()")
+    ok(m4.evaluate("!document.querySelector('#modal .navb.ant:not([hidden])')&&!!document.querySelector('#modal .mfoot.mid:not([hidden]) .navb.prox')"),
+       "na 1ª parte só aparece a seta para a direita")
+    m4.evaluate("_mod.pg=9;drawMod()")
     ok(all(x[0] for x in partes), "cada parte da janela cabe na tela sem rolar (360x640)")
     ok(m4.evaluate("!!document.querySelector('#modal .mfoot.fim:not([hidden]) [data-act=warmskip]')"), "o aquecimento vem na última parte")
     m4.set_viewport_size({"width": 360, "height": 769})
@@ -632,7 +640,7 @@ with sync_playwright() as p:
     m4.wait_for_timeout(300)
     ok(m4.evaluate("""(()=>{const f=document.querySelector('#modal .mfoot.fim').getBoundingClientRect();return f.bottom<=innerHeight+1&&f.top>0})()"""),
        "o aquecimento fica sempre à vista no pé da janela")
-    ok(m4.evaluate("""(()=>{const bs=[...document.querySelectorAll('#modal .mfoot.fim button')];return bs.length===3&&new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)})()"""),
+    ok(m4.evaluate("""(()=>{const bs=[...document.querySelectorAll('#modal .mfoot.fim .actions button')];return bs.length===3&&new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)})()"""),
        "Iniciar, Já fiz e Pular na mesma linha em 360px")
     ate(m4, "[data-act=warmskip]")
     m4.click("[data-act=warmskip]")

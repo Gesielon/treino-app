@@ -86,15 +86,15 @@ Ramo `ccr-b32a4aa5-6h7v9x`, será a treino-v15:
 - Tela do treino começa direto no 1º exercício: saíram o cabeçalho "Treino A/B · corpo inteiro · 55 min", o título do treino, o tempo de sessão e o quadro de avisos.
 - Janela "Antes de começar · Treino X": todos os avisos (atualização, dia de treino/folga, pesagem, perfil, volume, semana leve, backup, sequência de dias, recados) + "Treino ajustado hoje". Pé fixo com o aquecimento: Iniciar 5 min / Já fiz / Pular.
 - Abre sozinha ao entrar no treino enquanto o aquecimento não foi marcado (e quando há recado novo, como depois de finalizar). Depois de marcar ou pular, não volta sozinha.
-- Botão "Hoje" na barra de baixo (ícone do pensador enviado pelo usuário, espelhado, só contorno e linhas principais, traço fino) reabre a janela.
-- Janela em partes, como um quiz: o que não cabe na tela vai para a parte seguinte ("Continuar", "1 de 3"). Nenhuma parte rola; o aquecimento vem na última. Ajustes do dia longos se dividem entre partes e, na mesma parte, aparecem num quadro só.
+- Botão "Hoje" na barra de baixo (ícone do pensador enviado pelo usuário, espelhado, contorno com a mesma grossura dos outros ícones da barra + linhas principais) reabre a janela.
+- Janela em partes, como um quiz: o que não cabe na tela vai para a parte seguinte (setas › para avançar e ‹ para voltar, "1 de 3" no topo; na 1ª parte não há ‹; na última, no lugar da › ficam os botões do aquecimento). Nenhuma parte rola; o aquecimento vem na última. Ajustes do dia longos se dividem entre partes e, na mesma parte, aparecem num quadro só.
 - Ajustes iguais em vários exercícios viram uma linha só ("2 séries hoje (o plano tem 3) em Leg Press, Supino…").
 - Ícone do perfil novo (cabeça e ombros em traço, modelo do usuário).
 - Legenda do desenho (início/fim/movimento) foi para a janela "?" (Como fazer).
 - Barra de baixo: "Faltam 7 · ~26 min" (texto mais curto para caber com 4 botões).
 - 3ª dica rápida: ensina o botão Hoje.
 - Corrigido o texto "estas 1 série ajudam" → "esta série ajuda".
-- 182 testes OK.
+- 185 testes OK.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).

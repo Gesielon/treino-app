@@ -695,6 +695,9 @@ function modalHTML(){
 }
 // Janela "Antes de começar": avisos do dia, ajustes do treino e o aquecimento (rodapé sempre à vista).
 const _diaVisto={};
+// Setas das partes da janela (chevron grosso, no modelo enviado pelo usuário).
+const SETA_D='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg>',
+      SETA_E='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg>';
 function diaHTML(d){
   const p=P_(d.id),pl=planOf(d),gym=d.kind==='gym';
   const ps=notices(d.id,true);
@@ -702,12 +705,14 @@ function diaHTML(d){
   const aj=pl.notes.map((x,i)=>({c:i?'cont':'',h:`<div class="ev swap"><b${i?' class="ch"':''}>Treino ajustado hoje${i?' (continuação)':''}</b><ul class="adj"><li>${x}</li></ul></div>`}));
   if(!ps.length&&!aj.length)ps.push(`<p class="mline">${gym?'Nenhum ajuste hoje: o treino segue o plano.':'Nenhum aviso hoje.'}</p>`);
   const sub=`<p class="msub">${gym?'Corpo inteiro':'Dias sem academia'} · ≈ ${estMin(d)} min · ${pl.order.length} exercícios</p>`;
+  const ant=`<button type="button" class="navb ant" data-act="diaprev" aria-label="Voltar à parte anterior">${SETA_E}</button>`;
   let f;
-  if(gym&&!p.warm)f=`<p class="wtxt"><b>Aquecimento · 5 min</b> · bike ou esteira leve + 1 série leve do 1º exercício.</p><span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button><button type="button" class="ghostbtn" data-act="warmskip">Pular</button></span>`;
-  else f=`${gym?`<p class="wtxt">${p.warm==='pulou'?'Aquecimento pulado.':'✓ Aquecimento feito.'}</p>`:''}<span class="actions"><button type="button" class="prim" data-act="mclose">${gym?'Ver o exercício':'Entendi'}</button></span>`;
+  if(gym&&!p.warm)f=`<div class="wrow">${ant}<p class="wtxt"><b>Aquecimento · 5 min</b> · bike ou esteira leve + 1 série leve do 1º exercício.</p></div><span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button><button type="button" class="ghostbtn" data-act="warmskip">Pular</button></span>`;
+  else if(gym)f=`<div class="wrow">${ant}<p class="wtxt">${p.warm==='pulou'?'Aquecimento pulado.':'✓ Aquecimento feito.'}</p></div><span class="actions"><button type="button" class="prim" data-act="mclose">Ver o exercício</button></span>`;
+  else f=`<span class="actions">${ant}<button type="button" class="prim" data-act="mclose">Entendi</button></span>`;
   return `<div class="mbox dia" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">Antes de começar · ${d.title}</h3><span class="mpg" id="mPg"></span><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div>`+
     `<div class="mbody">${[...ps.map(h=>({c:'',h})),...aj].map((x,i)=>`<div class="mpart ${x.c}">${i?'':sub}${x.h}</div>`).join('')}<div class="mpart vazio"><p class="mline">Pronto. Agora é o aquecimento.</p></div></div>`+
-    `<div class="mfoot mid"><button type="button" class="prim" data-act="dianext">Continuar</button></div><div class="mfoot fim">${f}</div></div>`;
+    `<div class="mfoot mid">${ant}<button type="button" class="navb prox" data-act="dianext" aria-label="Próxima parte">${SETA_D}</button></div><div class="mfoot fim">${f}</div></div>`;
 }
 // Divide os avisos em partes que cabem na tela sem rolar (como um quiz): "Continuar" mostra a próxima;
 // a última parte traz o aquecimento.
@@ -732,6 +737,7 @@ function diaPartes(){
   pg[k].forEach((i,j)=>{if(j&&all[i].classList.contains('cont')){all[i].classList.add('junta');all[pg[k][j-1]].classList.add('segue')}});
   vz.hidden=!(k===n-1&&!pg[k].length);
   fm.hidden=k===n-1;ff.hidden=k!==n-1;
+  bx.querySelectorAll('.navb.ant').forEach(x=>x.hidden=k===0);
   const mp=$('mPg');mp.textContent=n>1?`${k+1} de ${n}`:'';mp.hidden=n<2;
 }
 // Abre sozinha ao entrar no treino do dia enquanto o aquecimento não foi marcado (e quando há recado novo).
@@ -995,6 +1001,7 @@ const onCard=e=>{
     drawMod();return}
   if(act==='mclose'){closeMod();return}
   if(act==='dianext'){if(_mod){_mod.pg=(_mod.pg||0)+1;drawMod()}return}
+  if(act==='diaprev'){if(_mod){_mod.pg=Math.max(0,(_mod.pg||0)-1);drawMod()}return}
   if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='subfim'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);q.fim=q.fim||{};q.fim[i]?delete q.fim[i]:q.fim[i]=1;_pc={};touch();render();scrollToEl('ex-'+i,true)}return}
