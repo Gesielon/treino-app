@@ -5,6 +5,14 @@ from playwright.sync_api import sync_playwright
 URL, OUT = sys.argv[1], sys.argv[2]
 falhas = []
 
+def ate(pg, sel):
+    """Na janela do dia em partes, toca em Continuar até aparecer o que se procura."""
+    for _ in range(8):
+        if pg.locator(sel).first.is_visible() or not pg.locator("#modal .mfoot.mid:not([hidden])").count():
+            return
+        pg.click("#modal [data-act=dianext]")
+        pg.wait_for_timeout(150)
+
 def ok(cond, nome):
     print(("OK   " if cond else "FALHA") + " " + nome)
     if not cond:
@@ -27,6 +35,7 @@ with sync_playwright() as p:
 
     ok(m.evaluate("document.querySelectorAll('.card').length") >= 7, "treino abre com os exercícios")
     m.evaluate("S.view='A';render()")
+    ate(m, "[data-act=warmok]")
     m.click("[data-act=warmok]")
     m.click('#ex-0 button.chk[data-s="0"]')
     m.wait_for_timeout(300)
@@ -154,6 +163,7 @@ with sync_playwright() as p:
     m.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'55',lesoes:['nada'],prior:['nada']};_pc={};render()")
     m.wait_for_timeout(300)
     ok(m.evaluate("!!volPlan()") and m.locator("[data-act=volok]").count() == 1, "com o perfil pronto, o app avisa o volume fora da faixa")
+    ate(m, "[data-act=volok]")
     m.click("[data-act=volok]")
     m.wait_for_timeout(300)
     ok(m.evaluate("(()=>{const v=weekVol();return Object.keys(v).every(g=>{const a=alvoDe(g);return v[g]>=a.min-.01&&v[g]<=a.max+.01})})()"), "Aplicar no plano traz todos os músculos para o alvo")
@@ -164,6 +174,7 @@ with sync_playwright() as p:
     m.evaluate("S.fix={};S.perfil={};_pc={};S.prog={};render()")
     m.wait_for_timeout(200)
 
+    ate(m, "[data-act=warmok]")
     m.click("[data-act=warmok]")
     m.wait_for_timeout(200)
     i0 = m.evaluate("planOf(dayById('A')).order[0]")
@@ -535,6 +546,7 @@ with sync_playwright() as p:
 
     # com treino em andamento, o app não mexe em nada
     m3.evaluate("S.view='A';render()")
+    ate(m3, "[data-act=warmok]")
     m3.click("[data-act=warmok]")
     m3.click('#ex-0 button.chk[data-s="0"]')
     m3.wait_for_timeout(300)
@@ -581,6 +593,7 @@ with sync_playwright() as p:
     m3.click("#bDia")
     m3.wait_for_timeout(300)
     ok("Teste de novidade." in m3.evaluate("document.body.textContent"), "depois de atualizar, o app conta o que mudou")
+    ate(m3, "[data-act=novok]")
     m3.click("[data-act=novok]")
     m3.wait_for_timeout(300)
     ok("Teste de novidade." not in m3.evaluate("document.body.textContent") and m3.evaluate("S.vvista===APPV"),
@@ -599,10 +612,29 @@ with sync_playwright() as p:
     ok(m4.evaluate("!!document.querySelector('#modal .mbox.dia')"), "ao entrar no treino, abre a janela Antes de começar")
     ok(m4.locator(".topframe,.top,.dayhead,#sessClock").count() == 0, "a tela do treino não tem mais título nem quadro de avisos")
     ok(m4.evaluate("document.querySelector('#content .snap').classList.contains('card')"), "a tela começa direto no 1º exercício")
-    ok(m4.evaluate("""(()=>{const f=document.querySelector('#modal .mfoot').getBoundingClientRect();return f.bottom<=innerHeight+1&&f.top>0})()"""),
+    # muitos avisos: a janela vira partes, e cada parte cabe sem rolar
+    m4.set_viewport_size({"width": 360, "height": 640})
+    m4.evaluate("S.perfil={nivel:'2a',obj:'musculo',dias:'5',min:'30',lesoes:['nada'],prior:['nada']};S.vvista=null;NOVO[APPV]=NOVO[APPV]||'Teste.';_pc={};_mod={t:'dia'};render()")
+    m4.wait_for_timeout(300)
+    partes = []
+    for _ in range(8):
+        partes.append(m4.evaluate("""(()=>{const b=document.querySelector('#modal .mbody'),x=document.querySelector('#modal .mbox').getBoundingClientRect();
+          return [b.scrollHeight<=b.clientHeight+1&&x.top>=0&&x.bottom<=innerHeight+1,document.getElementById('mPg').textContent]})()"""))
+        if not m4.locator("#modal .mfoot.mid:not([hidden])").count():
+            break
+        m4.click("#modal [data-act=dianext]")
+        m4.wait_for_timeout(150)
+    ok(len(partes) >= 2 and partes[0][1] == f"1 de {len(partes)}", "com muitos avisos, a janela se divide em partes (1 de N)")
+    ok(all(x[0] for x in partes), "cada parte da janela cabe na tela sem rolar (360x640)")
+    ok(m4.evaluate("!!document.querySelector('#modal .mfoot.fim:not([hidden]) [data-act=warmskip]')"), "o aquecimento vem na última parte")
+    m4.set_viewport_size({"width": 360, "height": 769})
+    m4.evaluate("S.perfil={};_pc={};_mod={t:'dia',pg:9};render()")
+    m4.wait_for_timeout(300)
+    ok(m4.evaluate("""(()=>{const f=document.querySelector('#modal .mfoot.fim').getBoundingClientRect();return f.bottom<=innerHeight+1&&f.top>0})()"""),
        "o aquecimento fica sempre à vista no pé da janela")
-    ok(m4.evaluate("""(()=>{const bs=[...document.querySelectorAll('#modal .mfoot button')];return bs.length===3&&new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)})()"""),
+    ok(m4.evaluate("""(()=>{const bs=[...document.querySelectorAll('#modal .mfoot.fim button')];return bs.length===3&&new Set(bs.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&bs.every(x=>x.scrollWidth<=x.clientWidth+1)})()"""),
        "Iniciar, Já fiz e Pular na mesma linha em 360px")
+    ate(m4, "[data-act=warmskip]")
     m4.click("[data-act=warmskip]")
     m4.wait_for_timeout(300)
     ok(m4.evaluate("S.prog.A.warm==='pulou'&&!S.timer&&document.getElementById('modal').hidden"), "Pular fecha a janela sem cronômetro de aquecimento")
@@ -614,10 +646,12 @@ with sync_playwright() as p:
     m4.wait_for_timeout(300)
     ok(m4.evaluate("(()=>{const m=document.getElementById('modal');return !m.hidden&&m.textContent.includes('Aquecimento pulado')&&!m.querySelector('[data-act=warm]')})()"),
        "o botão Hoje reabre a janela e mostra que o aquecimento foi pulado")
-    m4.click("#modal .mfoot .prim")
+    ate(m4, "#modal .mfoot.fim .prim")
+    m4.click("#modal .mfoot.fim .prim")
     ok(m4.evaluate("document.getElementById('modal').hidden"), "'Ver o exercício' fecha a janela")
     m4.evaluate("delete S.prog.A;save();closeMod();for(const k in _diaVisto)delete _diaVisto[k];render()")
     m4.wait_for_timeout(300)
+    ate(m4, "#modal [data-act=warm]")
     m4.click("#modal [data-act=warm]")
     m4.wait_for_timeout(300)
     ok(m4.evaluate("S.prog.A.warm===true&&!!S.timer&&S.timer.label==='Aquecimento'&&document.getElementById('modal').hidden"), "Iniciar 5 min liga o cronômetro do aquecimento e fecha a janela")

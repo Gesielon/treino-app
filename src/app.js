@@ -209,7 +209,10 @@ function computePlan(d){
     d.items.forEach((it,k)=>{const b=baseSets(d,k);
       if(sets[k]===0)zer.push(k);
       else if(sets[k]!==b&&!pr.sub[k])sub.push([k,b,sets[k]])});
-    sub.forEach(([k,de,para])=>notes.push(`<b>${EX[exKey(d,k)].n}: ${para} série${para>1?'s':''}</b> hoje (o plano tem ${de}), para ${GN[GRP[d.items[k].ex]]} fechar a meta da semana sem passar dela.`));
+    // mesma mudança em vários exercícios: uma linha só
+    {const gr={};sub.forEach(([k,de,para])=>{(gr[de+'|'+para]=gr[de+'|'+para]||[]).push(k)});
+     Object.entries(gr).forEach(([c,ks])=>{const [de,para]=c.split('|').map(Number);
+      notes.push(`<b>${para} série${para>1?'s':''} hoje</b> (o plano tem ${de}) em ${ks.map(k=>EX[exKey(d,k)].n).join(', ')}: assim cada músculo fecha a meta da semana sem passar dela.`)})}
     if(cort)notes.push(`<b>Cortei ${cort} série${cort>1?'s':''}</b> para o treino caber nos ${minDisp()} minutos que você tem. O que faltar entra nos próximos dias da semana.`);
     mantidos.forEach(k=>notes.push(`<b>${EX[exKey(d,k)].n}: 2 séries</b> hoje porque você pediu para manter, mesmo com ${GN[GRP[d.items[k].ex]]} já tendo fechado a meta da semana.`));
     troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e ${sb.sets>1?`estas ${sb.sets} séries ajudam`:'esta série ajuda'} a fechar.`));
@@ -694,13 +697,42 @@ function modalHTML(){
 const _diaVisto={};
 function diaHTML(d){
   const p=P_(d.id),pl=planOf(d),gym=d.kind==='gym';
-  let b=notices(d.id);
-  if(pl.notes.length)b+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  if(!b)b=`<p class="mline">${gym?'Nenhum ajuste hoje: o treino segue o plano.':'Nenhum aviso hoje.'}</p>`;
+  const ps=notices(d.id,true);
+  // cada ajuste é uma parte; ajustes seguidos na mesma tela aparecem num quadro só
+  const aj=pl.notes.map((x,i)=>({c:i?'cont':'',h:`<div class="ev swap"><b${i?' class="ch"':''}>Treino ajustado hoje${i?' (continuação)':''}</b><ul class="adj"><li>${x}</li></ul></div>`}));
+  if(!ps.length&&!aj.length)ps.push(`<p class="mline">${gym?'Nenhum ajuste hoje: o treino segue o plano.':'Nenhum aviso hoje.'}</p>`);
+  const sub=`<p class="msub">${gym?'Corpo inteiro':'Dias sem academia'} · ≈ ${estMin(d)} min · ${pl.order.length} exercícios</p>`;
   let f;
   if(gym&&!p.warm)f=`<p class="wtxt"><b>Aquecimento · 5 min</b> · bike ou esteira leve + 1 série leve do 1º exercício.</p><span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button><button type="button" class="ghostbtn" data-act="warmskip">Pular</button></span>`;
   else f=`${gym?`<p class="wtxt">${p.warm==='pulou'?'Aquecimento pulado.':'✓ Aquecimento feito.'}</p>`:''}<span class="actions"><button type="button" class="prim" data-act="mclose">${gym?'Ver o exercício':'Entendi'}</button></span>`;
-  return `<div class="mbox dia" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">Antes de começar · ${d.title}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody"><p class="msub">${gym?'Corpo inteiro':'Dias sem academia'} · ≈ ${estMin(d)} min · ${pl.order.length} exercícios</p>${b}</div><div class="mfoot">${f}</div></div>`;
+  return `<div class="mbox dia" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">Antes de começar · ${d.title}</h3><span class="mpg" id="mPg"></span><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div>`+
+    `<div class="mbody">${[...ps.map(h=>({c:'',h})),...aj].map((x,i)=>`<div class="mpart ${x.c}">${i?'':sub}${x.h}</div>`).join('')}<div class="mpart vazio"><p class="mline">Pronto. Agora é o aquecimento.</p></div></div>`+
+    `<div class="mfoot mid"><button type="button" class="prim" data-act="dianext">Continuar</button></div><div class="mfoot fim">${f}</div></div>`;
+}
+// Divide os avisos em partes que cabem na tela sem rolar (como um quiz): "Continuar" mostra a próxima;
+// a última parte traz o aquecimento.
+function diaPartes(){
+  const bx=document.querySelector('#modal .mbox.dia');if(!bx)return;
+  const body=bx.querySelector('.mbody'),all=[...body.querySelectorAll('.mpart')],vz=all.pop(),fm=bx.querySelector('.mfoot.mid'),ff=bx.querySelector('.mfoot.fim');
+  all.forEach(x=>x.hidden=false);vz.hidden=true;bx.classList.add('medir');
+  const cs=getComputedStyle(body),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||0;
+  fm.hidden=false;ff.hidden=true;const limM=body.clientHeight-pad;
+  fm.hidden=true;ff.hidden=false;const limF=body.clientHeight-pad;
+  const hs=all.map(x=>x.getBoundingClientRect().height);
+  bx.classList.remove('medir');
+  const soma=a=>a.reduce((t,i)=>t+hs[i],0)+gap*Math.max(0,a.length-1);
+  const pg=[];let cur=[];
+  hs.forEach((h,i)=>{if(cur.length&&soma([...cur,i])>limM){pg.push(cur);cur=[]}cur.push(i)});
+  // a última parte divide espaço com o aquecimento
+  while(soma(cur)>limF){if(cur.length===1){pg.push(cur);cur=[];break}
+    const t=[];while(cur.length>1&&soma(cur)>limF)t.unshift(cur.pop());pg.push(cur);cur=t}
+  pg.push(cur);
+  const n=pg.length,k=Math.min(_mod.pg||0,n-1);_mod.pg=k;
+  all.forEach((x,i)=>{x.hidden=!pg[k].includes(i);x.classList.remove('junta','segue')});
+  pg[k].forEach((i,j)=>{if(j&&all[i].classList.contains('cont')){all[i].classList.add('junta');all[pg[k][j-1]].classList.add('segue')}});
+  vz.hidden=!(k===n-1&&!pg[k].length);
+  fm.hidden=k===n-1;ff.hidden=k!==n-1;
+  const mp=$('mPg');mp.textContent=n>1?`${k+1} de ${n}`:'';mp.hidden=n<2;
 }
 // Abre sozinha ao entrar no treino do dia enquanto o aquecimento não foi marcado (e quando há recado novo).
 function diaAuto(d){
@@ -716,6 +748,7 @@ function drawMod(){
   const h=modalHTML();
   if(!h){_mod=null;m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
   m.innerHTML=h;m.hidden=false;document.documentElement.classList.add('modon');
+  if(_mod.t==='dia')diaPartes();
   const f=m.querySelector('.mx');if(f)f.focus();
 }
 // ---- avisos (aparecem dentro do seu horário de treino) ----
@@ -725,7 +758,7 @@ function inWin(){if(!S.win||!HM.test(S.win.a||'')||!HM.test(S.win.b||''))return 
 const monday=s=>{const w=(pISO(s).getDay()+6)%7;return addD(s,-w)};
 const bwThisWeek=()=>S.bw.some(x=>x.date>=monday(today()));
 function stalledCount(){let n=0;DAYS.filter(d=>d.kind==='gym').forEach(d=>d.items.forEach((_,i)=>{if(stalled(exKey(d,i),d.id))n++}));return n}
-function notices(view){
+function notices(view,lista){
   const out=[],td=today(),win=inWin(),gym=dayById(view)&&dayById(view).kind==='gym';
   if(S.flash)out.push(`<div class="ev swap">${S.flash}</div>`);
   if(NOVO[APPV]&&S.vvista!==APPV)out.push(`<div class="ev up"><b>App atualizado.</b> ${NOVO[APPV]} <button type="button" class="linkbtn" data-act="novok">Entendi</button></div>`);
@@ -733,7 +766,7 @@ function notices(view){
    else if(st.n>=6)out.push(`<div class="ev down"><b>${st.n} dias seguidos de treino.</b> ${st.today?'Amanhã, descanse':'Hoje é um bom dia para descansar'}: o músculo cresce na recuperação.</div>`)}
   if(gym&&returnMode())out.push(`<div class="ev down"><b>Primeiro treino depois de ${gapDays()} dias.</b> As cargas sugeridas estão cerca de 10% menores para o corpo se readaptar. No próximo treino, a progressão volta ao normal.</div>`);
   if(gym&&deloadOn())out.push(`<div class="ev swap"><b>Semana leve até ${br(addD(S.deload.until,-1))}.</b> 2 séries por exercício, mesma carga, parando 2 a 3 repetições antes da falha.</div>`);
-  if(!win)return out.join('');
+  if(!win)return lista?out:out.join('');
   const hol=holidayName(td),last=lastGymDate(),mis=missedDays(),doneToday=S.hist.some(x=>x.date===td&&ROT.includes(x.d)),started=ROT.some(id=>S.prog[id]&&S.prog[id].start);
   if(isTrainDay(td)&&!doneToday&&!started)out.push(`<div class="ev up"><b>Hoje é dia de treino: Treino ${nextGym()}.</b>${last?` Último treino: ${br(last)}.`:''}${mis?` Você faltou ${mis} dia${mis>1?'s':''} de treino; seguimos do Treino ${nextGym()}, sem séries extras.`:''} <button type="button" class="linkbtn" data-act="dayoff">Hoje é folga</button></div>`);
   else if(!isWeekday(td)||hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:S.off.includes(td)?'Hoje marcado como folga. ':''}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
@@ -743,7 +776,7 @@ function notices(view){
   if(gym&&pfPronto()&&!(S.volSnooze&&td<S.volSnooze)){const v=volPlan();
     if(v)out.push(`<div class="ev swap"><b>Volume da semana fora da faixa</b><p class="fpn">Para crescer, cada músculo pede de ${VMIN} a ${VMAX} séries por semana. Nos 5 dias úteis, os treinos A e B rodam cerca de 2,5 vezes cada.</p><ul class="adj">${v.txt.map(t=>`<li>${t}</li>`).join('')}</ul><span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="volok">Aplicar no plano</button><button type="button" class="ghostbtn" data-act="volno">Agora não</button></span></div>`)}
   {const ref=S.lastBackup||S.firstUse;if(ref&&diffD(ref,td)>=14&&Object.keys(S.exlog).length)out.push(`<div class="ev down"><b>Hora do backup.</b> ${S.lastBackup?`O último foi em ${br(S.lastBackup)}.`:'Você ainda não fez nenhum.'} Seus treinos ficam só neste celular. <button type="button" class="linkbtn" data-act="export">Fazer backup agora</button></div>`)}
-  return out.join('');
+  return lista?out:out.join('');
 }
 function dayHTML(d){
   const p=P_(d.id),pl=planOf(d),total=pl.order.length,doneN=pl.order.filter(i=>(p.sets[i]||0)>=pl.sets[i]).length;
@@ -852,7 +885,10 @@ function medeTela(){rs_.setProperty('--tabsh',$('tabs').offsetHeight+'px');rs_.s
  addEventListener('resize',medeTela);addEventListener('orientationchange',medeTela);addEventListener('pageshow',medeTela);
  if(window.visualViewport)visualViewport.addEventListener('resize',medeTela);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)medeTela()});
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(medeTela)}
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{medeTela();redivide()})}
+// Quando a tela muda de tamanho (girar o celular), refaz as partes da janela; com o teclado aberto, não mexe.
+function redivide(){const a=document.activeElement;if(_mod&&_mod.t==='dia'&&!(a&&a.matches&&a.matches('input,select')))drawMod()}
+addEventListener('orientationchange',()=>setTimeout(redivide,300));
 function render(){xkClear();
   _pc={};
   const nx=nextGym();
@@ -958,6 +994,7 @@ const onCard=e=>{
       if(c){renderCard(dayById(S.view),+c.id.slice(3));return}}
     drawMod();return}
   if(act==='mclose'){closeMod();return}
+  if(act==='dianext'){if(_mod){_mod.pg=(_mod.pg||0)+1;drawMod()}return}
   if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='subfim'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);q.fim=q.fim||{};q.fim[i]?delete q.fim[i]:q.fim[i]=1;_pc={};touch();render();scrollToEl('ex-'+i,true)}return}
