@@ -105,7 +105,8 @@ Ramo `ccr-b32a4aa5-6h7v9x`:
 - Sugestão do personal embaixo da linha: o dia útil em que a pessoa menos treinou nas últimas 8 semanas (precisa de 3 semanas de uso e um dia que se destaque); sem isso, o dia útil que deixa os blocos de treino mais curtos (quarta, no padrão). Fica marcado em laranja.
 - O app se adapta: dias de treino, faltas, "Hoje é dia de treino", meta de séries (número de dias de academia), vezes que A e B rodam na semana (dias de academia ÷ 2), Semana sugerida no Guia e lembrete na agenda seguem a linha da semana.
 - No dia de descanso, a janela "Antes de começar" avisa ("Hoje é o seu dia de descanso") e dá para treinar mesmo assim pelo aquecimento. No dia de casa, a janela avisa e tem "Abrir o treino em casa".
-- 201 testes OK.
+- Sem nenhum dia de descanso marcado, a pergunta avisa (mas deixa salvar). No dia de descanso, a janela diz que bike leve ou caminhada estão liberadas.
+- 203 testes OK.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).

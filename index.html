@@ -1048,6 +1048,7 @@ function semanaHTML(p,n,tot){
   <h3>${p.q}</h3><p class="flag">${p.nota}</p>
   <div class="semsel">${[...w].map((c,i)=>`<button type="button" class="sd ${c}${sg&&sg.k===i?' sug':''}" data-act="semtog" data-k="${i}" aria-label="${DSEM[i]}: ${SEMR[c]}"><b>${DSEM[i]}</b>${SEMC[c]}</button>`).join('')}</div>
   <p class="flag">${semResumo()}</p>
+  ${w.includes('r')?'':'<p class="semrec semsem"><b>Sem dia de descanso.</b> O músculo cresce na recuperação. Marque pelo menos 1.</p>'}
   ${sg?`<p class="semrec"><b>Sugestão:</b> ${sg.txt}</p>`:''}
   <span class="actions"><button type="button" class="prim" data-act="pqnext" data-id="${p.id}">Continuar</button></span></div>`;
 }
@@ -1961,7 +1962,7 @@ function notices(view,lista){
   const hol=holidayName(td),last=lastGymDate(),mis=missedDays(),doneToday=S.hist.some(x=>x.date===td&&ROT.includes(x.d)),started=ROT.some(id=>S.prog[id]&&S.prog[id].start);
   if(isTrainDay(td)&&!doneToday&&!started)out.push(`<div class="ev up"><b>Hoje é dia de treino: Treino ${nextGym()}.</b>${last?` Último treino: ${br(last)}.`:''}${mis?` Você faltou ${mis} dia${mis>1?'s':''} de treino; seguimos do Treino ${nextGym()}, sem séries extras.`:''} <button type="button" class="linkbtn" data-act="dayoff">Hoje é folga</button></div>`);
   else if(hol||S.off.includes(td))out.push(`<div class="ev">${hol?`Feriado: ${hol}. `:'Hoje marcado como folga. '}Dia de descanso ou treino em casa.${S.off.includes(td)?' <button type="button" class="linkbtn" data-act="dayon">Desfazer folga</button>':''}</div>`);
-  else if(diaSem(td)==='r')out.push(`<div class="ev up"><b>Hoje é o seu dia de descanso.</b> O músculo cresce na recuperação. Se quiser treinar mesmo assim, é só começar${gym?' o aquecimento':''}.</div>`);
+  else if(diaSem(td)==='r')out.push(`<div class="ev up"><b>Hoje é o seu dia de descanso.</b> O músculo cresce na recuperação. Bike leve ou caminhada estão liberadas. Se quiser treinar mesmo assim, é só começar${gym?' o aquecimento':''}.</div>`);
   else if(diaSem(td)==='c'&&view!=='H')out.push(`<div class="ev up"><b>Hoje é treino em casa.</b> <button type="button" class="linkbtn" data-act="vercasa">Abrir o treino em casa</button></div>`);
   if(!bwThisWeek())out.push(`<div class="ev up"><b>Pesagem da semana.</b> Anote o peso de segunda de manhã (em jejum). <span class="bwq"><input type="text" inputmode="decimal" id="bwQuick" placeholder="ex.: 85,2" aria-label="Peso em kg"> kg <button type="button" class="prim" data-act="bwsave" data-src="bwQuick">Salvar</button></span></div>`);
   if(!deloadOn()&&!(S.deloadSnooze&&td<S.deloadSnooze)){const n=stalledCount();if(n>=3)out.push(`<div class="ev down"><b>${n} exercícios estagnados ao mesmo tempo.</b> Isso costuma ser cansaço acumulado. Sugestão: uma semana leve (2 séries por exercício, mesma carga, parando 2 a 3 antes da falha) e depois volta ao normal. <span class="actions" style="margin-top:6px"><button type="button" class="prim" data-act="deloadyes">Fazer semana leve</button><button type="button" class="ghostbtn" data-act="deloadno">Agora não</button></span></div>`)}

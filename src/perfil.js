@@ -131,6 +131,7 @@ function semanaHTML(p,n,tot){
   <h3>${p.q}</h3><p class="flag">${p.nota}</p>
   <div class="semsel">${[...w].map((c,i)=>`<button type="button" class="sd ${c}${sg&&sg.k===i?' sug':''}" data-act="semtog" data-k="${i}" aria-label="${DSEM[i]}: ${SEMR[c]}"><b>${DSEM[i]}</b>${SEMC[c]}</button>`).join('')}</div>
   <p class="flag">${semResumo()}</p>
+  ${w.includes('r')?'':'<p class="semrec semsem"><b>Sem dia de descanso.</b> O músculo cresce na recuperação. Marque pelo menos 1.</p>'}
   ${sg?`<p class="semrec"><b>Sugestão:</b> ${sg.txt}</p>`:''}
   <span class="actions"><button type="button" class="prim" data-act="pqnext" data-id="${p.id}">Continuar</button></span></div>`;
 }
