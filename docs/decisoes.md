@@ -83,6 +83,7 @@
 - Volume alvo sem perfil: 10 a 20 séries por semana para cada músculo (A e B rodam cerca de 2,5 vezes por semana cada). O app sugere o ajuste e só muda o plano com o botão "Aplicar".
 - Dicas rápidas (tutoriais curtos): aparecem no 1º exercício da lista, uma vez cada, e **voltam a cada versão nova do app** (09/12/2026).
 - Etiquetas e botões com ação abrem janela flutuante; ações (voltar ao plano, escolher outro exercício) ficam dentro da janela, que fecha sozinha depois (09/12/2026).
+- Tela do treino começa no 1º exercício. Avisos, ajustes do dia e aquecimento ficam na janela "Antes de começar", que abre sozinha até o aquecimento ser marcado (Iniciar, Já fiz ou Pular) e reabre pelo botão "Hoje" da barra de baixo (ícone do pensador, virado para a direita). Ícone do perfil: cabeça e ombros em traço (09/12/2026).
 
 ## Alimentação
 - Dieta simples e barata, sem whey. Lanche pré-treino: 1–2 bananas.

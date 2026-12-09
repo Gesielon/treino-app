@@ -183,6 +183,8 @@ details.tips ul{margin-top:6px}
 .tut.tlat::before{left:-7px;border-left:0;border-right-color:var(--ink)}
 .tut.tlat::after{right:-7px;border-right:0;border-left-color:var(--ink)}
 .tut.tlat{top:50%;transform:translateY(-50%)}
+.tut.tdia{top:auto;bottom:6px}
+.tut.tdia::after{content:"";position:absolute;bottom:-7px;right:40%;border:7px solid transparent;border-bottom:0;border-top-color:var(--ink)}
 .tutf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tutf small{opacity:.75}
 .tutok{position:relative;border:0;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.8rem;border-radius:999px;padding:6px 14px}
@@ -198,6 +200,18 @@ html.modon,html.modon body{overflow:hidden}
 .mbody ul{margin:0 0 8px;padding-left:18px}
 .mbody li{margin-bottom:5px}
 .mbody .vid{display:inline-block;margin-top:4px}
+.mbody .legend{margin:8px 0 4px}
+/* Janela "Antes de começar": o meio rola, o aquecimento fica sempre à vista embaixo. */
+.mbox.dia{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;max-height:calc(var(--vh,100dvh) - 28px - env(safe-area-inset-top,0px))}
+.mbox.dia .mbody{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.mbox.dia .mbody .ev{margin:0}
+.msub{margin:-4px 0 0;color:var(--muted);font-size:.85rem}
+.mfoot{flex:none;border-top:1px solid var(--line);margin:0 -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.mfoot .wtxt{margin:0;font-size:.88rem}
+.mfoot .actions{display:flex;gap:8px;flex-wrap:nowrap}
+.mfoot .actions button{flex:1 1 0;min-height:44px;padding:0 8px;white-space:nowrap}
+/* Ícone do botão Hoje: o pensador (desenho do usuário), pintado na cor do tema. */
+.ipensa{display:block;width:26px;height:26px;margin:-4px 0 1px;background:currentColor;-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px}
 .week div{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.2}
 .week div b{display:block;font-family:var(--display);font-size:1.05rem;color:var(--ink)}
@@ -384,7 +398,6 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
 
 <div class="wrap">
-  <div class="top snap"><h1>Treino A/B<span class="sub"> · corpo inteiro · 55 min</span></h1></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <main id="content"></main>
 </div>
@@ -392,6 +405,7 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 <div class="timer idle" id="timer" aria-live="polite">
   <div class="tool"><div class="trem" id="tRem"></div>
     <button type="button" class="tb go" id="bGo" hidden aria-label="Ir até o exercício em andamento"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><small>Ir ao atual</small></button>
+    <button type="button" class="tb" id="bDia" hidden aria-label="Hoje: avisos, ajustes do dia e aquecimento"><i class="ipensa" aria-hidden="true"></i><small>Hoje</small></button>
     <button type="button" class="tb" id="bSound" aria-pressed="true" aria-label="Som do alarme do descanso"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg><small>Som</small></button>
     <button type="button" class="tb" id="bVib" aria-pressed="true" aria-label="Vibração do alarme do descanso"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/><path class="x" d="M3 3l18 18"/></svg><small>Vibrar</small></button>
   </div>
@@ -987,11 +1001,10 @@ const EVITA=()=>{const s=new Set();lesoesOn().forEach(l=>(LESAO[l]||[]).forEach(
 function porqueEvita(k){const out=[];lesoesOn().forEach(l=>{if((LESAO[l]||[]).includes(k))out.push(l==='lombar'?'lombar':l==='pescoco'?'pescoço':l)});return out}
 
 // ---- página ----
-// Ícone do perfil: cabeça e ombros dentro de um círculo (o modelo que o usuário escolheu),
+// Ícone do perfil: cabeça e ombros em traço, sem círculo em volta (o modelo que o usuário enviou),
 // desenhado em SVG para ficar nítido em qualquer tela.
-const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/>'+
-  '<circle cx="12" cy="9.4" r="3.9" fill="currentColor" stroke="none"/>'+
-  '<path d="M4.9 20.4a7.4 7.4 0 0 1 14.2 0" fill="currentColor" stroke="none"/></svg>';
+const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.6"/>'+
+  '<path d="M4.6 19.4a7.4 6.2 0 0 1 14.8 0v.2a1.2 1.2 0 0 1-1.2 1.2H5.8a1.2 1.2 0 0 1-1.2-1.2z"/></svg>';
 let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
 let _pqRev=false,_pqFim=false;   // revendo respostas já dadas; painel de fim do quiz
 // Próxima pergunta de ajuste fino: a seguinte sem resposta (dando a volta na lista);
@@ -1116,7 +1129,8 @@ const APPV='treino-v14';
 const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.',
  'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás. O cartão ficou mais enxuto: botões maiores, o ✓ no lugar de "Feita" e série, descanso e falha numa linha só.',
  'treino-v13':'Cartão mais enxuto: os botões foram para os lados do desenho; o "?" abre o Como fazer; tocando nas etiquetas de cima você vê como está indo (Manter e Meta), o motivo da mudança de hoje e a regra da falha. O + fica ao lado do ✓ e o Desfazer na linha das feitas.',
- 'treino-v14':'O cartão do exercício agora sempre cabe entre as abas e a barra de baixo. As dicas rápidas aparecem no 1º exercício e voltam a cada versão nova.'};
+ 'treino-v14':'O cartão do exercício agora sempre cabe entre as abas e a barra de baixo. As dicas rápidas aparecem no 1º exercício e voltam a cada versão nova.',
+ 'treino-v15':'O treino agora começa direto no 1º exercício. Avisos, ajustes do dia e aquecimento ficam numa janela que abre ao entrar no treino; o botão Hoje, na barra de baixo, reabre essa janela. Novo ícone do perfil.'};
 // Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
 const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
 
@@ -1324,7 +1338,7 @@ function computePlan(d){
     sub.forEach(([k,de,para])=>notes.push(`<b>${EX[exKey(d,k)].n}: ${para} série${para>1?'s':''}</b> hoje (o plano tem ${de}), para ${GN[GRP[d.items[k].ex]]} fechar a meta da semana sem passar dela.`));
     if(cort)notes.push(`<b>Cortei ${cort} série${cort>1?'s':''}</b> para o treino caber nos ${minDisp()} minutos que você tem. O que faltar entra nos próximos dias da semana.`);
     mantidos.forEach(k=>notes.push(`<b>${EX[exKey(d,k)].n}: 2 séries</b> hoje porque você pediu para manter, mesmo com ${GN[GRP[d.items[k].ex]]} já tendo fechado a meta da semana.`));
-    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e estas ${sb.sets} série${sb.sets>1?'s':''} ajudam a fechar.`));
+    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e ${sb.sets>1?`estas ${sb.sets} séries ajudam`:'esta série ajuda'} a fechar.`));
     if(zer.length){const gps=zer.map(k=>GN[GRP[d.items[k].ex]]).filter((v,j,a)=>a.indexOf(v)===j);
       notes.push(`<b>Meta da semana já batida:</b> ${gps.join(', ')}. ${zer.map(k=>EX[exKey(d,k)].n).join(' e ')} ${zer.length>1?'saem':'sai'} do treino de hoje; mais séries aí não fazem crescer e atrapalham a recuperação.`);
       order=order.filter(k=>!zer.includes(k))}}
@@ -1455,8 +1469,8 @@ function remInfo(){
 function tick(){
   const t=S.timer,pr=S.prog[S.view],sc=$('sessClock');
   const ri=remInfo();
-  if(!ri)put('tRem','');else if(!ri.n)put('tRem','✓ Treino do dia completo');
-  else put('tRem',`Faltam ${ri.n} exercício${ri.n>1?'s':''} · ~${ri.min} min${ri.late?` · passa ${ri.over} min de ${ri.lim}`:''}`);
+  if(!ri)put('tRem','');else if(!ri.n)put('tRem','✓ Treino completo');
+  else put('tRem',`Faltam ${ri.n} · ~${ri.min}\u00a0min${ri.late?` · ${ri.over} min além dos ${ri.lim}`:''}`);
   put('tRem',ri&&ri.late&&ri.n?'trem late':'trem','className');
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
@@ -1630,7 +1644,7 @@ function finishCore(d,date){
       S.hist.push({d:d.id,date});}
   }else if(done>0)S.hist.push({d:d.id,date});
   S.hist=S.hist.slice(-120);delete S.prog[d.id];return msg}
-function finish(d){const m=finishCore(d,today());S.flash=m;touch();stopTimer();
+function finish(d){const m=finishCore(d,today());S.flash=m;touch();stopTimer();for(const k in _diaVisto)delete _diaVisto[k];
   if(d.kind==='gym')S.view=nextGym();save();render();window.scrollTo({top:0})}
 // Treino começado num dia anterior e não finalizado: fecha sozinho com a data em que foi feito.
 function autoClose(){let any=false;DAYS.forEach(d=>{const p=S.prog[d.id];if(p&&p.start&&toISO(new Date(p.start))<today()){const m=finishCore(d,toISO(new Date(p.start)));if(m)S.flash=m;any=true}});
@@ -1760,7 +1774,8 @@ function card(d,i){
 // ---- dicas rápidas: aparecem uma vez cada, no cartão da vez, sem empurrar nada ----
 const TUT=[
  ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
- ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
+ ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.'],
+ ['dia','O botão <b>Hoje</b>, na barra de baixo, reabre os avisos, os ajustes do dia e o aquecimento.']];
 // Vistas valem só para a versão atual: a cada atualização do app, as dicas voltam.
 const tutVistas=()=>S.tut&&S.tut.v===APPV?S.tut:{};
 const tutMarca=k=>{if(!S.tut||S.tut.v!==APPV)S.tut={v:APPV};S.tut[k]=1;save()};
@@ -1770,16 +1785,18 @@ const tutAlvo=d=>{const p=P_(d.id),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;return
 function tutHTML(i){const k=tutNow();if(k==null)return '';
   return `<div class="tut t${TUT[k][0]}" role="note"><p>${TUT[k][1]}</p><span class="tutf"><small>Dica ${k+1} de ${TUT.length}</small><button type="button" class="tutok" data-act="tutok" data-i="${i}" data-k="${TUT[k][0]}">Entendi</button></span></div>`}
 // ---- janela flutuante: explicação e ações de cada etiqueta ----
+const LEG='<div class="legend"><span>No desenho:</span><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>';
 let _mod=null;   // {t:'tips'|'dose'|'hoje'|'troca', i}
-function closeMod(){_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
+function closeMod(){if(_mod&&_mod.t==='dia'){_diaVisto[S.view]=1;if(S.flash){S.flash='';save()}}_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
 function modalHTML(){
   if(!_mod)return '';
   const d=dayById(S.view);if(!d)return '';
+  if(_mod.t==='dia')return diaHTML(d);
   const i=_mod.i,p=P_(d.id),it=itemOf(d,i),key=exKey(d,i),e=EX[key],n=p.sets[i]||0;
   const bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps),fl=FAILTXT[failOf(key,d)];
   let t='',b='';
   if(_mod.t==='tips'){t=e.n;
-    b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
+    b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p>${d.kind==='gym'?LEG:''}<a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
   else if(_mod.t==='falha'){t=fl[0];b=`<p class="mline">${fl[1]}</p>`}
   else if(_mod.t==='dose'){const last=lastLog(key,d.id);t='Como está indo';
     b=`<p class="mline"><b>Hoje:</b> ${it.sets} ${it.sets>1?'séries':'série'} de ${it.reps}${sec?'':' repetições'}.</p>`;
@@ -1799,10 +1816,31 @@ function modalHTML(){
       <div class="swaps" style="margin-top:8px">${a.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div>`}
   return `<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">${t}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody">${b}</div></div>`;
 }
+// Janela "Antes de começar": avisos do dia, ajustes do treino e o aquecimento (rodapé sempre à vista).
+const _diaVisto={};
+function diaHTML(d){
+  const p=P_(d.id),pl=planOf(d),gym=d.kind==='gym';
+  let b=notices(d.id);
+  if(pl.notes.length)b+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  if(!b)b=`<p class="mline">${gym?'Nenhum ajuste hoje: o treino segue o plano.':'Nenhum aviso hoje.'}</p>`;
+  let f;
+  if(gym&&!p.warm)f=`<p class="wtxt"><b>Aquecimento · 5 min</b> · bike ou esteira leve + 1 série leve do 1º exercício.</p><span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button><button type="button" class="ghostbtn" data-act="warmskip">Pular</button></span>`;
+  else f=`${gym?`<p class="wtxt">${p.warm==='pulou'?'Aquecimento pulado.':'✓ Aquecimento feito.'}</p>`:''}<span class="actions"><button type="button" class="prim" data-act="mclose">${gym?'Ver o exercício':'Entendi'}</button></span>`;
+  return `<div class="mbox dia" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">Antes de começar · ${d.title}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody"><p class="msub">${gym?'Corpo inteiro':'Dias sem academia'} · ≈ ${estMin(d)} min · ${pl.order.length} exercícios</p>${b}</div><div class="mfoot">${f}</div></div>`;
+}
+// Abre sozinha ao entrar no treino do dia enquanto o aquecimento não foi marcado (e quando há recado novo).
+function diaAuto(d){
+  if(!d||_mod)return false;
+  if(S.flash)return true;
+  if(_diaVisto[d.id])return false;
+  const p=S.prog[d.id];
+  if(d.kind==='gym'){if(p&&(p.warm||Object.values(p.sets||{}).some(n=>n>0)))return false;return true}
+  return !!notices(d.id);
+}
 function drawMod(){
   const m=$('modal');if(!m)return;
   const h=modalHTML();
-  if(!h){m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
+  if(!h){_mod=null;m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
   m.innerHTML=h;m.hidden=false;document.documentElement.classList.add('modon');
   const f=m.querySelector('.mx');if(f)f.focus();
 }
@@ -1835,12 +1873,7 @@ function notices(view){
 }
 function dayHTML(d){
   const p=P_(d.id),pl=planOf(d),total=pl.order.length,doneN=pl.order.filter(i=>(p.sets[i]||0)>=pl.sets[i]).length;
-  let h=`<section class="list"><div class="snap topframe"><div class="dayhead"><div><h2>${d.title}</h2><p>${d.kind==='gym'?'Corpo inteiro · ':'Dias sem academia · '}≈ ${estMin(d)} min · ${doneN} de ${total} feitos</p></div><span class="sess" id="sessClock"></span></div>`;
-  h+=notices(d.id);
-  if(d.kind==='gym')h+=`<div class="legend"><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>`;
-  if(d.kind==='gym')h+=`<div class="warm${p.warm?' ok':''}"><span><b>Aquecimento · 5 min</b><br>Bike ou esteira leve + 1 série leve do 1º exercício.</span>${p.warm?'<span class="badge ok">✓ Feito</span>':`<span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button></span>`}</div>`;
-  if(pl.notes.length)h+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  h+='</div>';
+  let h='<section class="list">';
   {const lastJ=(p.seq||[]).length?p.seq[p.seq.length-1]:null,ph=pickHTML(d);let put_=false;
    pl.order.forEach(i=>{h+=card(d,i);if(i===lastJ&&ph){h+=ph;put_=true}});if(ph&&!put_)h=h.replace('<article','PH_'+'<article').replace('PH_',ph)}
   if(doneN===total)h+=`<div class="finish snap" id="finishBox"><b>Treino concluído</b><span>Toque em finalizar para o app sugerir o próximo treino.</span><button type="button" class="prim" data-act="finish">Finalizar treino</button></div>`;
@@ -1954,6 +1987,7 @@ function render(){xkClear();
   content.innerHTML=S.view==='P'?perfilHTML():S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
   document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
+  {const dd=dayById(S.view);if(S.view!=='P'&&S.view!=='G'&&diaAuto(dd))_mod={t:'dia'}}
   tools();armAnim();drawMod();
   tick();medeTela();
 }
@@ -1962,19 +1996,21 @@ document.addEventListener('click',ensureAudio,{capture:true});
 // Toque fora fecha a caixa aberta.
 document.addEventListener('click',e=>{if(!_panel)return;if(e.target.closest('.fpop,[data-act=panel]'))return;_panel=null;render()});
 tabsEl.addEventListener('click',e=>{
-  if(e.target.closest('.gear')){_pq=null;_pqFim=false;_pqRev=false;S.view=S.view==='P'?nextGym():'P';save();render();window.scrollTo({top:0});return}
-  const b=e.target.closest('.tab');if(!b)return;_pq=null;_pqFim=false;_pqRev=false;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
+  if(e.target.closest('.gear')){if(_mod)closeMod();_pq=null;_pqFim=false;_pqRev=false;S.view=S.view==='P'?nextGym():'P';save();render();window.scrollTo({top:0});return}
+  const b=e.target.closest('.tab');if(!b)return;if(_mod)closeMod();delete _diaVisto[b.dataset.id];_pq=null;_pqFim=false;_pqRev=false;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
 // Barra de baixo: som, vibração e atalho para o exercício em andamento.
 function tools(){
   const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];
   sb.setAttribute('aria-pressed',!!S.sound);sb.classList.toggle('off',!S.sound);sb.querySelector('small').textContent=S.sound?'Som':'Sem som';
   vb.setAttribute('aria-pressed',S.vib!==false);vb.classList.toggle('off',S.vib===false);vb.querySelector('small').textContent=S.vib!==false?'Vibrar':'Sem vibrar';
   gb.hidden=!goTarget();
+  $('bDia').hidden=!dayById(S.view);
 }
 function goTarget(){const d=dayById(S.view);if(!d)return null;const p=S.prog[d.id];if(!p||!p.start)return null;
   if(p.awaitPick&&$('pickBox'))return 'pickBox';return p.cur>=0&&$('ex-'+p.cur)?'ex-'+p.cur:null}
 $('bSound').onclick=()=>{S.sound=!S.sound;save();tools();if(S.sound){ensureAudio()}};
 $('bVib').onclick=()=>{S.vib=S.vib===false;save();tools();if(S.vib)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}};
+$('bDia').onclick=()=>{if(!dayById(S.view))return;_mod={t:'dia'};drawMod()};
 $('bGo').onclick=()=>{const t=goTarget();if(t)scrollToEl(t,true)};
 
 function setVal(d,act,i,s,v){
@@ -1989,9 +2025,11 @@ content.addEventListener('toggle',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('swapdet'))_swOpen[t.dataset.i]=t.open},true);
 const onCard=e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
-  if(b.dataset.act!=='mop'&&b.dataset.act!=='mclose'&&b.closest('#modal'))closeMod();
+  const naJan=b.closest('#modal');
+  if(naJan&&_mod&&_mod.t==='dia'&&/^(warm|warmok|warmskip|pqopen|export)$/.test(b.dataset.act))closeMod();
+  else if(b.dataset.act!=='mop'&&b.dataset.act!=='mclose'&&naJan&&!(_mod&&_mod.t==='dia'))closeMod();
   const d=dayById(S.view),act=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;
-  if(S.flash&&act!=='set'){S.flash=''}
+  if(S.flash&&act!=='set'&&!naJan){S.flash=''}
   if(/^(w|r)[+-]$/.test(act)){
     const f=act.slice(0,-1),sign=act.endsWith('+')?1:-1,key=exKey(d,i);
     const st=f==='r'?(isSec(d.items[i].reps)?5:1):STEP(key);
@@ -2062,12 +2100,13 @@ const onCard=e=>{
   else if(act==='filtbase'){const f=F_();f.maq=false;f.livre=false;touch();render()}
   else if(act==='flip')flipCard(d,i);
   else if(act==='cur'||act==='pick'){const p=P_(d.id);p.cur=i;p.awaitPick=false;save();render();scrollToEl('ex-'+i)}
-  else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render()}
-  else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render()}
+  else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render();window.scrollTo({top:0})}
+  else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render();window.scrollTo({top:0})}
+  else if(act==='warmskip'){const p=P_(d.id);startSession(d);p.warm='pulou';save();render();window.scrollTo({top:0})}
   else if(act==='export')exportFile();
   else if(act==='finish')finish(d);
   else if(act==='reset'){if(armed!=='reset'){armed='reset';b.textContent='Toque de novo para zerar';setTimeout(()=>{armed=null;const r=$('resetBtn');r&&(r.textContent='Zerar este treino')},3000);return}
-    armed=null;delete S.prog[d.id];stopTimer();render()}
+    armed=null;delete S.prog[d.id];delete _diaVisto[d.id];stopTimer();render()}
   else if(act==='wipe'){if(armed!=='wipe'){armed='wipe';b.textContent='Toque de novo para apagar';setTimeout(()=>{armed=null;const r=$('wipeBtn');r&&(r.textContent='Apagar histórico deste celular')},3000);return}
     armed=null;S.hist=[];S.prog={};S.exlog={};S.varCount={};S.order={};S.debt=null;S.bw=[];S.prot={};S.deload=null;touch();stopTimer();render()}
 };

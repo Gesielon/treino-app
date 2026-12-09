@@ -105,11 +105,10 @@ const EVITA=()=>{const s=new Set();lesoesOn().forEach(l=>(LESAO[l]||[]).forEach(
 function porqueEvita(k){const out=[];lesoesOn().forEach(l=>{if((LESAO[l]||[]).includes(k))out.push(l==='lombar'?'lombar':l==='pescoco'?'pescoço':l)});return out}
 
 // ---- página ----
-// Ícone do perfil: cabeça e ombros dentro de um círculo (o modelo que o usuário escolheu),
+// Ícone do perfil: cabeça e ombros em traço, sem círculo em volta (o modelo que o usuário enviou),
 // desenhado em SVG para ficar nítido em qualquer tela.
-const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2"/>'+
-  '<circle cx="12" cy="9.4" r="3.9" fill="currentColor" stroke="none"/>'+
-  '<path d="M4.9 20.4a7.4 7.4 0 0 1 14.2 0" fill="currentColor" stroke="none"/></svg>';
+const ICO_G='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.6"/>'+
+  '<path d="M4.6 19.4a7.4 6.2 0 0 1 14.8 0v.2a1.2 1.2 0 0 1-1.2 1.2H5.8a1.2 1.2 0 0 1-1.2-1.2z"/></svg>';
 let _pq=null,_pfDel=false; // pergunta aberta no passo a passo; confirmação de apagar
 let _pqRev=false,_pqFim=false;   // revendo respostas já dadas; painel de fim do quiz
 // Próxima pergunta de ajuste fino: a seguinte sem resposta (dando a volta na lista);

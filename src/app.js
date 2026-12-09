@@ -3,7 +3,8 @@ const APPV='__VERSAO__';
 const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.',
  'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás. O cartão ficou mais enxuto: botões maiores, o ✓ no lugar de "Feita" e série, descanso e falha numa linha só.',
  'treino-v13':'Cartão mais enxuto: os botões foram para os lados do desenho; o "?" abre o Como fazer; tocando nas etiquetas de cima você vê como está indo (Manter e Meta), o motivo da mudança de hoje e a regra da falha. O + fica ao lado do ✓ e o Desfazer na linha das feitas.',
- 'treino-v14':'O cartão do exercício agora sempre cabe entre as abas e a barra de baixo. As dicas rápidas aparecem no 1º exercício e voltam a cada versão nova.'};
+ 'treino-v14':'O cartão do exercício agora sempre cabe entre as abas e a barra de baixo. As dicas rápidas aparecem no 1º exercício e voltam a cada versão nova.',
+ 'treino-v15':'O treino agora começa direto no 1º exercício. Avisos, ajustes do dia e aquecimento ficam numa janela que abre ao entrar no treino; o botão Hoje, na barra de baixo, reabre essa janela. Novo ícone do perfil.'};
 // Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
 const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
 
@@ -211,7 +212,7 @@ function computePlan(d){
     sub.forEach(([k,de,para])=>notes.push(`<b>${EX[exKey(d,k)].n}: ${para} série${para>1?'s':''}</b> hoje (o plano tem ${de}), para ${GN[GRP[d.items[k].ex]]} fechar a meta da semana sem passar dela.`));
     if(cort)notes.push(`<b>Cortei ${cort} série${cort>1?'s':''}</b> para o treino caber nos ${minDisp()} minutos que você tem. O que faltar entra nos próximos dias da semana.`);
     mantidos.forEach(k=>notes.push(`<b>${EX[exKey(d,k)].n}: 2 séries</b> hoje porque você pediu para manter, mesmo com ${GN[GRP[d.items[k].ex]]} já tendo fechado a meta da semana.`));
-    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e estas ${sb.sets} série${sb.sets>1?'s':''} ajudam a fechar.`));
+    troca.forEach(([k,sb])=>notes.push(`<b>${EX[sb.ex].n} entrou no lugar de ${EX[sb.de].n}.</b> ${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás, e ${sb.sets>1?`estas ${sb.sets} séries ajudam`:'esta série ajuda'} a fechar.`));
     if(zer.length){const gps=zer.map(k=>GN[GRP[d.items[k].ex]]).filter((v,j,a)=>a.indexOf(v)===j);
       notes.push(`<b>Meta da semana já batida:</b> ${gps.join(', ')}. ${zer.map(k=>EX[exKey(d,k)].n).join(' e ')} ${zer.length>1?'saem':'sai'} do treino de hoje; mais séries aí não fazem crescer e atrapalham a recuperação.`);
       order=order.filter(k=>!zer.includes(k))}}
@@ -342,8 +343,8 @@ function remInfo(){
 function tick(){
   const t=S.timer,pr=S.prog[S.view],sc=$('sessClock');
   const ri=remInfo();
-  if(!ri)put('tRem','');else if(!ri.n)put('tRem','✓ Treino do dia completo');
-  else put('tRem',`Faltam ${ri.n} exercício${ri.n>1?'s':''} · ~${ri.min} min${ri.late?` · passa ${ri.over} min de ${ri.lim}`:''}`);
+  if(!ri)put('tRem','');else if(!ri.n)put('tRem','✓ Treino completo');
+  else put('tRem',`Faltam ${ri.n} · ~${ri.min}\u00a0min${ri.late?` · ${ri.over} min além dos ${ri.lim}`:''}`);
   put('tRem',ri&&ri.late&&ri.n?'trem late':'trem','className');
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
@@ -517,7 +518,7 @@ function finishCore(d,date){
       S.hist.push({d:d.id,date});}
   }else if(done>0)S.hist.push({d:d.id,date});
   S.hist=S.hist.slice(-120);delete S.prog[d.id];return msg}
-function finish(d){const m=finishCore(d,today());S.flash=m;touch();stopTimer();
+function finish(d){const m=finishCore(d,today());S.flash=m;touch();stopTimer();for(const k in _diaVisto)delete _diaVisto[k];
   if(d.kind==='gym')S.view=nextGym();save();render();window.scrollTo({top:0})}
 // Treino começado num dia anterior e não finalizado: fecha sozinho com a data em que foi feito.
 function autoClose(){let any=false;DAYS.forEach(d=>{const p=S.prog[d.id];if(p&&p.start&&toISO(new Date(p.start))<today()){const m=finishCore(d,toISO(new Date(p.start)));if(m)S.flash=m;any=true}});
@@ -647,7 +648,8 @@ function card(d,i){
 // ---- dicas rápidas: aparecem uma vez cada, no cartão da vez, sem empurrar nada ----
 const TUT=[
  ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
- ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
+ ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.'],
+ ['dia','O botão <b>Hoje</b>, na barra de baixo, reabre os avisos, os ajustes do dia e o aquecimento.']];
 // Vistas valem só para a versão atual: a cada atualização do app, as dicas voltam.
 const tutVistas=()=>S.tut&&S.tut.v===APPV?S.tut:{};
 const tutMarca=k=>{if(!S.tut||S.tut.v!==APPV)S.tut={v:APPV};S.tut[k]=1;save()};
@@ -657,16 +659,18 @@ const tutAlvo=d=>{const p=P_(d.id),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;return
 function tutHTML(i){const k=tutNow();if(k==null)return '';
   return `<div class="tut t${TUT[k][0]}" role="note"><p>${TUT[k][1]}</p><span class="tutf"><small>Dica ${k+1} de ${TUT.length}</small><button type="button" class="tutok" data-act="tutok" data-i="${i}" data-k="${TUT[k][0]}">Entendi</button></span></div>`}
 // ---- janela flutuante: explicação e ações de cada etiqueta ----
+const LEG='<div class="legend"><span>No desenho:</span><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>';
 let _mod=null;   // {t:'tips'|'dose'|'hoje'|'troca', i}
-function closeMod(){_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
+function closeMod(){if(_mod&&_mod.t==='dia'){_diaVisto[S.view]=1;if(S.flash){S.flash='';save()}}_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
 function modalHTML(){
   if(!_mod)return '';
   const d=dayById(S.view);if(!d)return '';
+  if(_mod.t==='dia')return diaHTML(d);
   const i=_mod.i,p=P_(d.id),it=itemOf(d,i),key=exKey(d,i),e=EX[key],n=p.sets[i]||0;
   const bw=BW.includes(key),[mn,mx]=range(it.reps),sec=isSec(it.reps),fl=FAILTXT[failOf(key,d)];
   let t='',b='';
   if(_mod.t==='tips'){t=e.n;
-    b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
+    b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p>${d.kind==='gym'?LEG:''}<a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
   else if(_mod.t==='falha'){t=fl[0];b=`<p class="mline">${fl[1]}</p>`}
   else if(_mod.t==='dose'){const last=lastLog(key,d.id);t='Como está indo';
     b=`<p class="mline"><b>Hoje:</b> ${it.sets} ${it.sets>1?'séries':'série'} de ${it.reps}${sec?'':' repetições'}.</p>`;
@@ -686,10 +690,31 @@ function modalHTML(){
       <div class="swaps" style="margin-top:8px">${a.to.map((k,j)=>`<button type="button" class="vbtn" data-act="swap" data-i="${i}" data-k="${k}">${j===0?'<b>Melhor:</b> ':''}${EX[k].n}</button>`).join('')}</div>`}
   return `<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">${t}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody">${b}</div></div>`;
 }
+// Janela "Antes de começar": avisos do dia, ajustes do treino e o aquecimento (rodapé sempre à vista).
+const _diaVisto={};
+function diaHTML(d){
+  const p=P_(d.id),pl=planOf(d),gym=d.kind==='gym';
+  let b=notices(d.id);
+  if(pl.notes.length)b+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  if(!b)b=`<p class="mline">${gym?'Nenhum ajuste hoje: o treino segue o plano.':'Nenhum aviso hoje.'}</p>`;
+  let f;
+  if(gym&&!p.warm)f=`<p class="wtxt"><b>Aquecimento · 5 min</b> · bike ou esteira leve + 1 série leve do 1º exercício.</p><span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button><button type="button" class="ghostbtn" data-act="warmskip">Pular</button></span>`;
+  else f=`${gym?`<p class="wtxt">${p.warm==='pulou'?'Aquecimento pulado.':'✓ Aquecimento feito.'}</p>`:''}<span class="actions"><button type="button" class="prim" data-act="mclose">${gym?'Ver o exercício':'Entendi'}</button></span>`;
+  return `<div class="mbox dia" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><h3 id="mttl">Antes de começar · ${d.title}</h3><button type="button" class="mx" data-act="mclose" aria-label="Fechar">×</button></div><div class="mbody"><p class="msub">${gym?'Corpo inteiro':'Dias sem academia'} · ≈ ${estMin(d)} min · ${pl.order.length} exercícios</p>${b}</div><div class="mfoot">${f}</div></div>`;
+}
+// Abre sozinha ao entrar no treino do dia enquanto o aquecimento não foi marcado (e quando há recado novo).
+function diaAuto(d){
+  if(!d||_mod)return false;
+  if(S.flash)return true;
+  if(_diaVisto[d.id])return false;
+  const p=S.prog[d.id];
+  if(d.kind==='gym'){if(p&&(p.warm||Object.values(p.sets||{}).some(n=>n>0)))return false;return true}
+  return !!notices(d.id);
+}
 function drawMod(){
   const m=$('modal');if(!m)return;
   const h=modalHTML();
-  if(!h){m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
+  if(!h){_mod=null;m.innerHTML='';m.hidden=true;document.documentElement.classList.remove('modon');return}
   m.innerHTML=h;m.hidden=false;document.documentElement.classList.add('modon');
   const f=m.querySelector('.mx');if(f)f.focus();
 }
@@ -722,12 +747,7 @@ function notices(view){
 }
 function dayHTML(d){
   const p=P_(d.id),pl=planOf(d),total=pl.order.length,doneN=pl.order.filter(i=>(p.sets[i]||0)>=pl.sets[i]).length;
-  let h=`<section class="list"><div class="snap topframe"><div class="dayhead"><div><h2>${d.title}</h2><p>${d.kind==='gym'?'Corpo inteiro · ':'Dias sem academia · '}≈ ${estMin(d)} min · ${doneN} de ${total} feitos</p></div><span class="sess" id="sessClock"></span></div>`;
-  h+=notices(d.id);
-  if(d.kind==='gym')h+=`<div class="legend"><span><i style="background:var(--ghost)"></i>início</span><span><i style="background:var(--ink)"></i>fim</span><span><i style="background:var(--accent)"></i>movimento</span></div>`;
-  if(d.kind==='gym')h+=`<div class="warm${p.warm?' ok':''}"><span><b>Aquecimento · 5 min</b><br>Bike ou esteira leve + 1 série leve do 1º exercício.</span>${p.warm?'<span class="badge ok">✓ Feito</span>':`<span class="actions"><button type="button" class="prim" data-act="warm">Iniciar 5 min</button><button type="button" class="ghostbtn" data-act="warmok">Já fiz</button></span>`}</div>`;
-  if(pl.notes.length)h+=`<div class="ev swap"><b>Treino ajustado hoje</b><ul class="adj">${pl.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  h+='</div>';
+  let h='<section class="list">';
   {const lastJ=(p.seq||[]).length?p.seq[p.seq.length-1]:null,ph=pickHTML(d);let put_=false;
    pl.order.forEach(i=>{h+=card(d,i);if(i===lastJ&&ph){h+=ph;put_=true}});if(ph&&!put_)h=h.replace('<article','PH_'+'<article').replace('PH_',ph)}
   if(doneN===total)h+=`<div class="finish snap" id="finishBox"><b>Treino concluído</b><span>Toque em finalizar para o app sugerir o próximo treino.</span><button type="button" class="prim" data-act="finish">Finalizar treino</button></div>`;
@@ -841,6 +861,7 @@ function render(){xkClear();
   content.innerHTML=S.view==='P'?perfilHTML():S.view==='G'?guideHTML():dayHTML(dayById(S.view));
   for(const k in _t)delete _t[k];
   document.documentElement.classList.toggle('snapon',S.view!=='G'&&S.view!=='P');
+  {const dd=dayById(S.view);if(S.view!=='P'&&S.view!=='G'&&diaAuto(dd))_mod={t:'dia'}}
   tools();armAnim();drawMod();
   tick();medeTela();
 }
@@ -849,19 +870,21 @@ document.addEventListener('click',ensureAudio,{capture:true});
 // Toque fora fecha a caixa aberta.
 document.addEventListener('click',e=>{if(!_panel)return;if(e.target.closest('.fpop,[data-act=panel]'))return;_panel=null;render()});
 tabsEl.addEventListener('click',e=>{
-  if(e.target.closest('.gear')){_pq=null;_pqFim=false;_pqRev=false;S.view=S.view==='P'?nextGym():'P';save();render();window.scrollTo({top:0});return}
-  const b=e.target.closest('.tab');if(!b)return;_pq=null;_pqFim=false;_pqRev=false;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
+  if(e.target.closest('.gear')){if(_mod)closeMod();_pq=null;_pqFim=false;_pqRev=false;S.view=S.view==='P'?nextGym():'P';save();render();window.scrollTo({top:0});return}
+  const b=e.target.closest('.tab');if(!b)return;if(_mod)closeMod();delete _diaVisto[b.dataset.id];_pq=null;_pqFim=false;_pqRev=false;S.view=b.dataset.id;save();render();window.scrollTo({top:0})});
 // Barra de baixo: som, vibração e atalho para o exercício em andamento.
 function tools(){
   const sb=$('bSound'),vb=$('bVib'),gb=$('bGo'),d=dayById(S.view),p=d&&S.prog[d.id];
   sb.setAttribute('aria-pressed',!!S.sound);sb.classList.toggle('off',!S.sound);sb.querySelector('small').textContent=S.sound?'Som':'Sem som';
   vb.setAttribute('aria-pressed',S.vib!==false);vb.classList.toggle('off',S.vib===false);vb.querySelector('small').textContent=S.vib!==false?'Vibrar':'Sem vibrar';
   gb.hidden=!goTarget();
+  $('bDia').hidden=!dayById(S.view);
 }
 function goTarget(){const d=dayById(S.view);if(!d)return null;const p=S.prog[d.id];if(!p||!p.start)return null;
   if(p.awaitPick&&$('pickBox'))return 'pickBox';return p.cur>=0&&$('ex-'+p.cur)?'ex-'+p.cur:null}
 $('bSound').onclick=()=>{S.sound=!S.sound;save();tools();if(S.sound){ensureAudio()}};
 $('bVib').onclick=()=>{S.vib=S.vib===false;save();tools();if(S.vib)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}};
+$('bDia').onclick=()=>{if(!dayById(S.view))return;_mod={t:'dia'};drawMod()};
 $('bGo').onclick=()=>{const t=goTarget();if(t)scrollToEl(t,true)};
 
 function setVal(d,act,i,s,v){
@@ -876,9 +899,11 @@ content.addEventListener('toggle',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('swapdet'))_swOpen[t.dataset.i]=t.open},true);
 const onCard=e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
-  if(b.dataset.act!=='mop'&&b.dataset.act!=='mclose'&&b.closest('#modal'))closeMod();
+  const naJan=b.closest('#modal');
+  if(naJan&&_mod&&_mod.t==='dia'&&/^(warm|warmok|warmskip|pqopen|export)$/.test(b.dataset.act))closeMod();
+  else if(b.dataset.act!=='mop'&&b.dataset.act!=='mclose'&&naJan&&!(_mod&&_mod.t==='dia'))closeMod();
   const d=dayById(S.view),act=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;
-  if(S.flash&&act!=='set'){S.flash=''}
+  if(S.flash&&act!=='set'&&!naJan){S.flash=''}
   if(/^(w|r)[+-]$/.test(act)){
     const f=act.slice(0,-1),sign=act.endsWith('+')?1:-1,key=exKey(d,i);
     const st=f==='r'?(isSec(d.items[i].reps)?5:1):STEP(key);
@@ -949,12 +974,13 @@ const onCard=e=>{
   else if(act==='filtbase'){const f=F_();f.maq=false;f.livre=false;touch();render()}
   else if(act==='flip')flipCard(d,i);
   else if(act==='cur'||act==='pick'){const p=P_(d.id);p.cur=i;p.awaitPick=false;save();render();scrollToEl('ex-'+i)}
-  else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render()}
-  else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render()}
+  else if(act==='warm'){const p=P_(d.id);startSession(d);p.warm=true;startTimer(300,'Aquecimento','Bike ou esteira leve; depois 1 série leve do 1º exercício');render();window.scrollTo({top:0})}
+  else if(act==='warmok'){const p=P_(d.id);startSession(d);p.warm=true;save();render();window.scrollTo({top:0})}
+  else if(act==='warmskip'){const p=P_(d.id);startSession(d);p.warm='pulou';save();render();window.scrollTo({top:0})}
   else if(act==='export')exportFile();
   else if(act==='finish')finish(d);
   else if(act==='reset'){if(armed!=='reset'){armed='reset';b.textContent='Toque de novo para zerar';setTimeout(()=>{armed=null;const r=$('resetBtn');r&&(r.textContent='Zerar este treino')},3000);return}
-    armed=null;delete S.prog[d.id];stopTimer();render()}
+    armed=null;delete S.prog[d.id];delete _diaVisto[d.id];stopTimer();render()}
   else if(act==='wipe'){if(armed!=='wipe'){armed='wipe';b.textContent='Toque de novo para apagar';setTimeout(()=>{armed=null;const r=$('wipeBtn');r&&(r.textContent='Apagar histórico deste celular')},3000);return}
     armed=null;S.hist=[];S.prog={};S.exlog={};S.varCount={};S.order={};S.debt=null;S.bw=[];S.prot={};S.deload=null;touch();stopTimer();render()}
 };
