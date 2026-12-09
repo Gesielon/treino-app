@@ -228,6 +228,11 @@ with sync_playwright() as p:
     m.reload()
     m.wait_for_timeout(700)
     ok(m.evaluate("document.querySelectorAll('.tut').length") == 0, "as dicas não voltam ao abrir de novo")
+    m.evaluate("S.tut.v='treino-v1';save();render()")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("!!document.querySelector('.tut.tetq')"), "numa versão nova do app, as dicas voltam")
+    m.evaluate("S.tut={v:APPV,etq:1,lat:1};save();render()")
+    m.wait_for_timeout(200)
 
     # --- cartão enxuto: botões nas laterais do desenho e janelas flutuantes ---
     iC = m.evaluate("planOf(dayById('A')).order[0]")

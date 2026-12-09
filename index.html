@@ -1760,7 +1760,10 @@ function card(d,i){
 const TUT=[
  ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
  ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
-const tutNow=()=>{const v=S.tut||{},k=TUT.findIndex(([id])=>!v[id]);return k<0?null:k};
+// Vistas valem só para a versão atual: a cada atualização do app, as dicas voltam.
+const tutVistas=()=>S.tut&&S.tut.v===APPV?S.tut:{};
+const tutMarca=k=>{if(!S.tut||S.tut.v!==APPV)S.tut={v:APPV};S.tut[k]=1;save()};
+const tutNow=()=>{const v=tutVistas(),k=TUT.findIndex(([id])=>!v[id]);return k<0?null:k};
 // As dicas aparecem no primeiro exercício da lista (o primeiro que ainda falta).
 const tutAlvo=d=>{const p=P_(d.id),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;return planOf(d).order.find(fal)};
 function tutHTML(i){const k=tutNow();if(k==null)return '';
@@ -2035,10 +2038,10 @@ const onCard=e=>{
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
   if(act==='novok'){S.vvista=APPV;touch();render();return}
-  if(act==='tutok'){(S.tut=S.tut||{})[b.dataset.k]=1;save();renderCard(dayById(S.view),i);return}
+  if(act==='tutok'){tutMarca(b.dataset.k);renderCard(dayById(S.view),i);return}
   if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};
     // tocar numa etiqueta já ensina a 1ª dica: passa para a próxima
-    if(!(S.tut||{}).etq){(S.tut=S.tut||{}).etq=1;save();const t=document.querySelector('.tut.tetq'),c=t&&t.closest('.card');
+    if(!tutVistas().etq){tutMarca('etq');const t=document.querySelector('.tut.tetq'),c=t&&t.closest('.card');
       if(c){renderCard(dayById(S.view),+c.id.slice(3));return}}
     drawMod();return}
   if(act==='mclose'){closeMod();return}

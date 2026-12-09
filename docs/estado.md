@@ -77,6 +77,7 @@ Atualizado em 09/12/2026.
 ## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
 - **Encaixe do cartão corrigido:** no celular, um cartão passava por baixo da barra de baixo (print do usuário, 09/12). A causa provável (não confirmado no aparelho) é uma medida velha da barra, tirada durante a atualização. Agora o app mede de novo as abas, a barra e a altura real da tela a cada desenho da tela, ao voltar para o app, quando a tela muda de tamanho e depois de carregar as fontes; o cartão usa essa altura medida em vez do `100dvh`. Teste novo: com uma medida errada de propósito, nenhum cartão passa por baixo da barra.
 - **Dicas no 1º exercício:** antes apareciam no exercício marcado como "Fazendo" (no print, o 7º). Agora aparecem no primeiro da lista que ainda falta.
+- **Dicas voltam a cada versão nova do app:** o "visto" fica guardado junto com a versão (`S.tut.v`); mudou a versão, as duas dicas aparecem de novo.
 - Nenhuma mudança esperando publicação.
 
 ## Próximas etapas
