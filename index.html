@@ -124,9 +124,8 @@ html.snapon .card:not(.done)>.figwrap{flex:1 1 0;min-height:110px}
 .figbtns{position:absolute;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px}
 .figbtns.l{left:6px}
 .figbtns.r{right:6px}
-/* Com o tempo grande no canto de cima, a coluna da direita desce para não encostar nele. */
-.card.cur .figbtns.r{top:auto;bottom:6px;transform:none}
-@media (max-height:700px){.figrow .bigt{font-size:3rem}}
+/* Tela baixa: com o tempo grande no canto de cima, a coluna da direita desce para não encostar nele. */
+@media (max-height:700px){.card.cur .figbtns.r{top:auto;bottom:6px;transform:none}.figrow .bigt{font-size:3rem}}
 .mini{position:relative;width:44px;height:44px;flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;
  display:grid;place-items:center;color:var(--accent);padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .mini svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -175,6 +174,18 @@ details.tips ul{margin-top:6px}
 .note ul,.note ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 .note p{margin:0 0 6px}
 .flag{font-size:.8rem;color:var(--muted)}
+/* Dicas rápidas: balão sobre o desenho, entre as colunas de botões (não empurra nada). */
+.tut{position:absolute;top:4px;left:56px;right:56px;z-index:6;background:var(--ink);color:var(--surface);border-radius:12px;padding:9px 11px;font-size:.82rem;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tut p{margin:0 0 6px}
+.tut.tetq::before{content:"";position:absolute;top:-7px;left:22px;border:7px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.tut.tlat::before,.tut.tlat::after{content:"";position:absolute;top:50%;margin-top:-7px;border:7px solid transparent}
+.tut.tlat::before{left:-7px;border-left:0;border-right-color:var(--ink)}
+.tut.tlat::after{right:-7px;border-right:0;border-left-color:var(--ink)}
+.tut.tlat{top:50%;transform:translateY(-50%)}
+.tutf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tutf small{opacity:.75}
+.tutok{position:relative;border:0;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:.8rem;border-radius:999px;padding:6px 14px}
+.tutok::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 /* Janela flutuante: explicação e ações de cada etiqueta do cartão. */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:14px}
 html.modon,html.modon body{overflow:hidden}
@@ -1720,7 +1731,7 @@ function card(d,i){
   }
   // Botões nas laterais do desenho: não ocupam linha.
   h+=`<div class="figwrap"><span class="figbtns l">${swapCtl(d,i,key,n)}<button type="button" class="mini" data-act="mop" data-t="tips" data-i="${i}" title="Como fazer" aria-label="Como fazer ${e.n}">?</button></span>`
-   +`${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
+   +`${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}${tutAlvo(d)===i?tutHTML(i):''}</div>`;
   if(sb&&!n)h+=`<details class="ev swap swapdet" data-i="${i}"${_swOpen[i]?' open':''}><summary title="Entrou no lugar de ${EX[sb.de].n}"><span>↻ Entrou no lugar de ${EX[sb.de].n}</span></summary>
     <p>${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás. Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
     <span class="actions" style="margin-top:8px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></details>`;
@@ -1743,6 +1754,15 @@ function card(d,i){
   }
   return h+'</div></article>';
 }
+// ---- dicas rápidas: aparecem uma vez cada, no cartão da vez, sem empurrar nada ----
+const TUT=[
+ ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
+ ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
+const tutNow=()=>{const v=S.tut||{},k=TUT.findIndex(([id])=>!v[id]);return k<0?null:k};
+const tutAlvo=d=>{const p=P_(d.id),pl=planOf(d),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;
+  return p.cur!=null&&fal(p.cur)?p.cur:pl.order.find(fal)};
+function tutHTML(i){const k=tutNow();if(k==null)return '';
+  return `<div class="tut t${TUT[k][0]}" role="note"><p>${TUT[k][1]}</p><span class="tutf"><small>Dica ${k+1} de ${TUT.length}</small><button type="button" class="tutok" data-act="tutok" data-i="${i}" data-k="${TUT[k][0]}">Entendi</button></span></div>`}
 // ---- janela flutuante: explicação e ações de cada etiqueta ----
 let _mod=null;   // {t:'tips'|'dose'|'hoje'|'troca', i}
 function closeMod(){_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
@@ -2005,7 +2025,12 @@ const onCard=e=>{
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
   if(act==='novok'){S.vvista=APPV;touch();render();return}
-  if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};drawMod();return}
+  if(act==='tutok'){(S.tut=S.tut||{})[b.dataset.k]=1;save();renderCard(dayById(S.view),i);return}
+  if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};
+    // tocar numa etiqueta já ensina a 1ª dica: passa para a próxima
+    if(!(S.tut||{}).etq){(S.tut=S.tut||{}).etq=1;save();const t=document.querySelector('.tut.tetq'),c=t&&t.closest('.card');
+      if(c){renderCard(dayById(S.view),+c.id.slice(3));return}}
+    drawMod();return}
   if(act==='mclose'){closeMod();return}
   if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}

@@ -619,7 +619,7 @@ function card(d,i){
   }
   // Botões nas laterais do desenho: não ocupam linha.
   h+=`<div class="figwrap"><span class="figbtns l">${swapCtl(d,i,key,n)}<button type="button" class="mini" data-act="mop" data-t="tips" data-i="${i}" title="Como fazer" aria-label="Como fazer ${e.n}">?</button></span>`
-   +`${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}</div>`;
+   +`${cur?`<div class="figrow">${figSVG(key,true)}<span class="bigt" id="bigT"></span></div>`:figSVG(key,true)}${miniBtns(i)}${tutAlvo(d)===i?tutHTML(i):''}</div>`;
   if(sb&&!n)h+=`<details class="ev swap swapdet" data-i="${i}"${_swOpen[i]?' open':''}><summary title="Entrou no lugar de ${EX[sb.de].n}"><span>↻ Entrou no lugar de ${EX[sb.de].n}</span></summary>
     <p>${cap(GN[grpOf(sb.de)])} já fechou a meta da semana; ${GN[sb.g]} é quem está mais atrás. Manter: volta ${EX[sb.de].n} com 2 séries. Remover: fica um exercício a menos hoje.</p>
     <span class="actions" style="margin-top:8px"><button type="button" class="ghostbtn" data-act="keepsub" data-i="${i}" aria-label="Manter ${EX[sb.de].n} no treino de hoje">Manter</button><button type="button" class="ghostbtn" data-act="nosub" data-i="${i}" aria-label="Remover este exercício do treino de hoje">Remover</button><button type="button" class="ghostbtn" data-act="subfim" data-i="${i}">${p.fim&&p.fim[i]?'Voltar para cá':'Mover para o fim'}</button></span></details>`;
@@ -642,6 +642,15 @@ function card(d,i){
   }
   return h+'</div></article>';
 }
+// ---- dicas rápidas: aparecem uma vez cada, no cartão da vez, sem empurrar nada ----
+const TUT=[
+ ['etq','Toque nas <b>etiquetas acima</b> para ver os detalhes.'],
+ ['lat','<b>Ao lado do desenho:</b> ↻ troca o aparelho, ☰ lista as opções, ? explica como fazer. Do outro lado: modo de execução e boneco.']];
+const tutNow=()=>{const v=S.tut||{},k=TUT.findIndex(([id])=>!v[id]);return k<0?null:k};
+const tutAlvo=d=>{const p=P_(d.id),pl=planOf(d),fal=j=>(p.sets[j]||0)<itemOf(d,j).sets;
+  return p.cur!=null&&fal(p.cur)?p.cur:pl.order.find(fal)};
+function tutHTML(i){const k=tutNow();if(k==null)return '';
+  return `<div class="tut t${TUT[k][0]}" role="note"><p>${TUT[k][1]}</p><span class="tutf"><small>Dica ${k+1} de ${TUT.length}</small><button type="button" class="tutok" data-act="tutok" data-i="${i}" data-k="${TUT[k][0]}">Entendi</button></span></div>`}
 // ---- janela flutuante: explicação e ações de cada etiqueta ----
 let _mod=null;   // {t:'tips'|'dose'|'hoje'|'troca', i}
 function closeMod(){_mod=null;const m=$('modal');if(m){m.innerHTML='';m.hidden=true}document.documentElement.classList.remove('modon')}
@@ -904,7 +913,12 @@ const onCard=e=>{
       S.flash='<b>Plano ajustado.</b> '+v.moves.map(x=>`${EX[exKey(x.d,x.i)].n}: ${x.de} → ${x.para} séries (Treino ${x.d.id})`).join('; ')+'. Vale a partir do próximo treino que você começar.';
       touch();render()}return}
   if(act==='novok'){S.vvista=APPV;touch();render();return}
-  if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};drawMod();return}
+  if(act==='tutok'){(S.tut=S.tut||{})[b.dataset.k]=1;save();renderCard(dayById(S.view),i);return}
+  if(act==='mop'){_mod={t:b.dataset.t,i:+b.dataset.i};
+    // tocar numa etiqueta já ensina a 1ª dica: passa para a próxima
+    if(!(S.tut||{}).etq){(S.tut=S.tut||{}).etq=1;save();const t=document.querySelector('.tut.tetq'),c=t&&t.closest('.card');
+      if(c){renderCard(dayById(S.view),+c.id.slice(3));return}}
+    drawMod();return}
   if(act==='mclose'){closeMod();return}
   if(act==='keepsub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.keep=q.keep||{})[i]=1;delete (q.nosub||{})[i];delete (q.sub||{})[i];delete (q.fim||{})[i];_pc={};xkClear();touch();render()}return}
   if(act==='nosub'){const d2=dayById(S.view);if(d2){const q=P_(d2.id);(q.nosub=q.nosub||{})[i]=1;delete (q.sub||{})[i];delete (q.fim||{})[i];delete (q.keep||{})[i];_pc={};xkClear();touch();render()}return}

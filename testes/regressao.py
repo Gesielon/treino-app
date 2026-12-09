@@ -195,6 +195,26 @@ with sync_playwright() as p:
     m.evaluate("S.prog={};S.fix={};S.xtra={};_pc={};render()")
     m.wait_for_timeout(300)
 
+    # --- dicas rápidas: uma vez cada, sem cobrir botões ---
+    m.evaluate("delete S.tut;render()")
+    m.wait_for_timeout(300)
+    iD = m.evaluate("tutAlvo(dayById('A'))")
+    ok(m.evaluate(f"!!document.querySelector('#ex-{iD} .tut.tetq')"), "ao abrir, aparece a dica das etiquetas no cartão da vez")
+    ok(m.evaluate(f"""(()=>{{const c=document.getElementById('ex-{iD}'),t=c.querySelector('.tut').getBoundingClientRect();
+        return [...c.querySelectorAll('.figbtns>*')].every(x=>{{const r=x.getBoundingClientRect();return r.right<=t.left||t.right<=r.left||r.bottom<=t.top||t.bottom<=r.top}})}})()"""),
+       "a dica não cobre os botões ao lado do desenho")
+    m.click(f"#ex-{iD} [data-t=dose]")
+    m.wait_for_timeout(300)
+    m.click("#modal .mx")
+    m.wait_for_timeout(300)
+    ok(m.evaluate(f"!!document.querySelector('#ex-{iD} .tut.tlat')"), "tocando numa etiqueta, a 1ª dica conta como vista e vem a 2ª")
+    m.click(f"#ex-{iD} .tutok")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("document.querySelectorAll('.tut').length") == 0, "depois do 'Entendi', as dicas somem")
+    m.reload()
+    m.wait_for_timeout(700)
+    ok(m.evaluate("document.querySelectorAll('.tut').length") == 0, "as dicas não voltam ao abrir de novo")
+
     # --- cartão enxuto: botões nas laterais do desenho e janelas flutuantes ---
     iC = m.evaluate("planOf(dayById('A')).order[0]")
     ok(m.locator(f"#ex-{iC} .sethead").count() == 0, "o cartão não repete 'Série 1 de 3'")

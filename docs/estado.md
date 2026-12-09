@@ -71,6 +71,7 @@ Atualizado em 08/12/2026.
 - **A janela fecha** no ×, tocando fora, com Esc, e sozinha depois de você escolher uma ação dentro dela.
 - A etiqueta "Fazendo agora" virou **"Fazendo"**.
 - Em tela baixa (360×640), com o tempo grande do descanso no canto, a coluna da direita desce para o rodapé do desenho e o tempo fica um pouco menor, para nada encostar.
+- **Dicas rápidas ao abrir o app** (uma vez cada, no cartão da vez, num balão sobre o desenho que não cobre botões): 1) "Toque nas etiquetas acima para ver os detalhes"; 2) o que faz cada botão ao lado do desenho. Somem no "Entendi" (tocar numa etiqueta também conta) e não voltam. Ficam guardadas em `S.tut`.
 
 
 ## Em ramo (nada pendente)
