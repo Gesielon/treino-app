@@ -1946,7 +1946,6 @@ function guideHTML(){
   const last=[...S.hist].reverse().find(x=>ROT.includes(x.d));
   const days=[['Seg','A/B',1],['Ter','A/B',1],['Qua','A/B',1],['Qui','A/B',1],['Sex','A/B',1],['Sáb','Casa + bike',0],['Dom','Descanso',0]];
   return `<section class="list"><div class="dayhead"><div><h2>Guia</h2><p>${last?`Último treino: ${last.d} em ${br(last.date)} · `:''}Próximo: ${nextGym()}</p></div></div>
-  ${notices('G')}
   ${evoHTML()}
   <div class="note"><h3>Como o app ajusta a carga</h3><ul>
   <li>Cada exercício tem uma faixa de repetições (ex.: 8–12). Em cada série, ajuste o peso e quantas repetições você fez e toque no <b>✓</b>.</li>

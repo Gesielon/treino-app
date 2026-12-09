@@ -666,6 +666,7 @@ with sync_playwright() as p:
     m4.click("#tab-G")
     m4.wait_for_timeout(200)
     ok(m4.evaluate("document.getElementById('bDia').hidden&&document.getElementById('modal').hidden"), "no Guia não tem botão Hoje nem janela")
+    ok(m4.locator("#content .ev").count() == 0, "o Guia não repete os avisos do dia")
     m4.click("#tab-H")
     m4.wait_for_timeout(300)
     ok(m4.evaluate("(()=>{const m=document.getElementById('modal');return m.hidden||!m.querySelector('[data-act=warm]')})()"), "no treino em casa a janela não pede aquecimento")

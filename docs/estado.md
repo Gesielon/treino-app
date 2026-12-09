@@ -96,7 +96,8 @@ Ramo `ccr-b32a4aa5-6h7v9x`, será a treino-v15:
 - Corrigido o texto "estas 1 série ajudam" → "esta série ajuda".
 - Botões da barra de baixo (Ir ao atual, Hoje, Som, Vibrar) só com ícone, sem palavras; ícones um pouco maiores. Som e vibração desligados aparecem com o risco no ícone.
 - Cronômetro parado sem a palavra "Cronômetro" (o nome só aparece com o tempo correndo: Descanso, Aquecimento).
-- 185 testes OK.
+- Aba Guia não repete mais os avisos (ficam só na janela do dia).
+- 186 testes OK.
 
 ## Próximas etapas
 - Desenhos mais sofisticados para os exercícios (combinado para depois; ver `plano_proximos.md`).
