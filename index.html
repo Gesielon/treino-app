@@ -1722,7 +1722,7 @@ function card(d,i){
   h+=`<div class="dose"><button type="button" class="pill tap" data-act="mop" data-t="dose" data-i="${i}" aria-label="${it.sets} séries de ${it.reps}: como está indo">${it.sets} × ${it.reps}</button>`
    +`${extra&&!sb?`<button type="button" class="pill tap ${extra>0?'plus':'minus'}" data-act="mop" data-t="hoje" data-i="${i}" aria-label="${extra>0?extra+' série a mais':Math.abs(extra)+' série a menos'} só hoje: por quê">${extra>0?'+':''}${extra}</button>`:''}`
    +`<span class="pill rest" title="Descanso entre as séries" aria-label="Descanso de ${it.rest} segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>${it.rest}s</span>`
-   +`<button type="button" class="pill tap fail f${failOf(key,d)}" data-act="mop" data-t="tips" data-i="${i}" aria-label="${fl[0]}: ver a explicação">${fl[0]}</button></div>`;
+   +`<button type="button" class="pill tap fail f${failOf(key,d)}" data-act="mop" data-t="falha" data-i="${i}" aria-label="${fl[0]}: ver a explicação">${fl[0]}</button></div>`;
   if(done){
     const l=last&&last.date===today()?last:null;
     if(l)h+=`<div class="ev ${l.ev.dir}"><b>${DIR[l.ev.dir][0]} ${DIR[l.ev.dir][1]}</b> ${l.ev.msg}<div class="evsets">Hoje: ${l.sets.map(s=>(bw?'':kg(s.w)+' kg × ')+s.r+(sec?' s':'')).join(' · ')}</div></div>`;
@@ -1774,6 +1774,7 @@ function modalHTML(){
   let t='',b='';
   if(_mod.t==='tips'){t=e.n;
     b=`<ul>${e.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="flag"><b>${fl[0]}.</b> ${fl[1]}</p><a class="vid" href="${yt(e.q)}" target="_blank" rel="noopener">Ver vídeo ↗</a>`}
+  else if(_mod.t==='falha'){t=fl[0];b=`<p class="mline">${fl[1]}</p>`}
   else if(_mod.t==='dose'){const last=lastLog(key,d.id);t='Como está indo';
     b=`<p class="mline"><b>Hoje:</b> ${it.sets} ${it.sets>1?'séries':'série'} de ${it.reps}${sec?'':' repetições'}.</p>`;
     if(last){const dr=DIR[last.ev.dir];

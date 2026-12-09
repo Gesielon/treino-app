@@ -245,6 +245,12 @@ with sync_playwright() as p:
     m.keyboard.press("Escape")
     m.wait_for_timeout(250)
     ok(m.evaluate("document.getElementById('modal').hidden"), "a tecla Esc fecha a janela")
+    m.click(f"#ex-{iC} .pill.fail")
+    m.wait_for_timeout(300)
+    ok(m.evaluate("(()=>{const b=document.querySelector('#modal .mbody');return !!b&&!b.querySelector('ul')&&b.textContent.trim().length>20})()"),
+       "a etiqueta da falha abre só a explicação da falha")
+    m.click("#modal .mx")
+    m.wait_for_timeout(200)
     m.evaluate("S.exlog={};_pc={};render()")
     m.wait_for_timeout(250)
     # sugestão de troca: só a melhor no cartão, o resto na janela
