@@ -1,7 +1,8 @@
 // Versão publicada (gravada por scripts/montar.sh) e o que mudou nela.
 const APPV='__VERSAO__';
 const NOVO={'treino-v11':'O app agora se atualiza sozinho quando você abre fora do treino, sem precisar fechar e abrir. Durante o treino ele não mexe em nada.',
- 'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás. O cartão ficou mais enxuto: botões maiores, o ✓ no lugar de "Feita" e série, descanso e falha numa linha só.'};
+ 'treino-v12':'O desenho volta a animar depois de trocar a variação; as perguntas de ajuste fino vêm em sequência; quando um músculo fecha a meta da semana, entra no lugar um exercício do que está mais atrás. O cartão ficou mais enxuto: botões maiores, o ✓ no lugar de "Feita" e série, descanso e falha numa linha só.',
+ 'treino-v13':'Cartão mais enxuto: os botões foram para os lados do desenho; o "?" abre o Como fazer; tocando nas etiquetas de cima você vê como está indo (Manter e Meta), o motivo da mudança de hoje e a regra da falha. O + fica ao lado do ✓ e o Desfazer na linha das feitas.'};
 // Treino começado (academia ou casa) ou descanso rodando: a atualização espera.
 const treinando=()=>!!(S.timer||DAYS.some(d=>S.prog[d.id]&&S.prog[d.id].start));
 

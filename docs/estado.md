@@ -1,9 +1,9 @@
 # Estado do app
 
-Atualizado em 08/12/2026.
+Atualizado em 09/12/2026.
 
 ## Publicado (main / GitHub Pages)
-- Versão do cache (`sw.js`): `treino-v12` — publicada em 08/12/2026 (commit "Publicar treino-v12"; o SHA está no histórico do `main`).
+- Versão do cache (`sw.js`): `treino-v13` — publicada em 09/12/2026 (commit "Publicar treino-v13"; o SHA está no histórico do `main`).
 - Endereço: `https://gesielon.github.io/treino-app/` (endereço padrão do GitHub Pages; repositório público e Pages ligado — não abri o endereço para conferir).
 - Nesta versão: código em partes (`src/` + `scripts/montar.sh`), app só instalado (saiu o código da versão do Claude; backup por arquivo), `CLAUDE.md`, `docs/`, skills em `.claude/skills/` e testes em `testes/`.
 - A versão do app que ficava dentro do Claude foi apagada (05/12/2026), com autorização do usuário.
@@ -62,7 +62,7 @@ Atualizado em 08/12/2026.
 - **Botão da série virou só um ✓**, sem a palavra "Feita".
 - **Cronômetro sem explicação embaixo:** saiu a frase "Terminou uma série? Toque no ✓ dela…"; durante o descanso a linha continua mostrando a próxima série.
 - **Botão de trocar o aparelho só com ícone:** ficou "↻" ao lado do "☰" (saíram a palavra "Trocar" e o contador 1/4, que continuam no toque e para o leitor de tela).
-## Em ramo (ccr-b32a4aa5-6h7v9x, esperando autorização)
+## Publicado nesta versão (treino-v13)
 - **Cartão do exercício reorganizado para caber na tela.** Os botões saíram das linhas e foram para as laterais do desenho, centralizados e sem ocupar linha: à esquerda ↻ (trocar aparelho), ☰ (lista de opções) e ? (como fazer); à direita o modo de execução e o estilo do desenho.
 - **"Como fazer" virou janela flutuante**, aberta pelo "?" ao lado do desenho (antes era um bloco no fim do cartão). Traz as dicas, a regra da falha daquele exercício e o link do vídeo. Saiu a pergunta do perfil "Quer o Como fazer já aberto?" (o perfil foi de 16 para 15 perguntas).
 - **Etiquetas do topo abrem janela:** tocar em "3 × 8–12" mostra **Último**, **Manter** e **Meta**, cada um na sua linha; tocar no "−1"/"+1" explica a mudança de hoje e traz o botão de voltar ao plano. Tocar na etiqueta da falha ("Pare 2–3 antes") abre só o motivo da regra de falha daquele exercício. As duas explicações saíram do corpo do cartão.
