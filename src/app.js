@@ -352,7 +352,7 @@ function tick(){
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
   if(sc){const el=pr&&pr.start?(Date.now()-pr.start)/1000:0,txt='Treino '+fmt(el)+' / 55:00';if(sc.textContent!==txt)sc.textContent=txt;const late=el>55*60;if(sc.classList.contains('late')!==late)sc.classList.toggle('late',late)}
-  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
+  if(!t){put('timer','timer idle','className');put('tLabel','');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
   put('tBtns',false,'hidden');
   const rem=(t.end-Date.now())/1000;
   if(rem>0){put('timer','timer','className');put('tLabel',t.label);put('tSub',t.sub);put('tBig',fmt(Math.ceil(rem)));

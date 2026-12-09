@@ -370,6 +370,7 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
 .tin{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .tinfo{flex:1;min-width:0}
 .tlabel{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.tlabel:empty{display:none}
 .tsub{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbig{font-family:var(--display);font-weight:700;font-size:2.9rem;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
 .tbar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
@@ -421,7 +422,7 @@ ul.adj{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5
     <button type="button" class="tb" id="bVib" aria-pressed="true" aria-label="Vibração do alarme do descanso"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/><path class="x" d="M3 3l18 18"/></svg></button>
   </div>
   <div class="tin">
-    <div class="tinfo"><div class="tlabel" id="tLabel">Cronômetro</div><div class="tsub" id="tSub"></div><div class="tbar"><i id="tBar"></i></div></div>
+    <div class="tinfo"><div class="tlabel" id="tLabel"></div><div class="tsub" id="tSub"></div><div class="tbar"><i id="tBar"></i></div></div>
     <div class="tbig" id="tBig">--:--</div>
     <div class="tbtns" id="tBtns" hidden><button type="button" id="tPlus">+15 s</button><button type="button" id="tSkip">Pular</button></div>
   </div>
@@ -1489,7 +1490,7 @@ function tick(){
   {const bt=$('bigT');if(bt){let txt='--:--',cls='bigt idle';if(t){const rem=(t.end-Date.now())/1000;if(rem>0){txt=fmt(Math.ceil(rem));cls='bigt'}else{txt='+'+fmt(-rem);cls='bigt over'}}
     if(bt.textContent!==txt)bt.textContent=txt;if(bt.className!==cls)bt.className=cls}}
   if(sc){const el=pr&&pr.start?(Date.now()-pr.start)/1000:0,txt='Treino '+fmt(el)+' / 55:00';if(sc.textContent!==txt)sc.textContent=txt;const late=el>55*60;if(sc.classList.contains('late')!==late)sc.classList.toggle('late',late)}
-  if(!t){put('timer','timer idle','className');put('tLabel','Cronômetro');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
+  if(!t){put('timer','timer idle','className');put('tLabel','');put('tSub','');put('tBig','--:--');if(_t.bar!=='scaleX(0)'){_t.bar='scaleX(0)';$('tBar').style.transform='scaleX(0)'}put('tBtns',true,'hidden');return}
   put('tBtns',false,'hidden');
   const rem=(t.end-Date.now())/1000;
   if(rem>0){put('timer','timer','className');put('tLabel',t.label);put('tSub',t.sub);put('tBig',fmt(Math.ceil(rem)));

@@ -95,6 +95,7 @@ Ramo `ccr-b32a4aa5-6h7v9x`, será a treino-v15:
 - 3ª dica rápida: ensina o botão Hoje.
 - Corrigido o texto "estas 1 série ajudam" → "esta série ajuda".
 - Botões da barra de baixo (Ir ao atual, Hoje, Som, Vibrar) só com ícone, sem palavras; ícones um pouco maiores. Som e vibração desligados aparecem com o risco no ícone.
+- Cronômetro parado sem a palavra "Cronômetro" (o nome só aparece com o tempo correndo: Descanso, Aquecimento).
 - 185 testes OK.
 
 ## Próximas etapas
