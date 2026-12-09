@@ -70,6 +70,7 @@ Atualizado em 08/12/2026.
 - **Linha da série:** saíram o título "Série 1 de 3" e a etiqueta "S1"; o "+" (uma série a mais) passou para a mesma linha do peso, ao lado do ✓; o "−" foi removido (para fazer menos séries, use Desfazer); o "↶ Desfazer" fica na linha das séries feitas, que já existia. Medido em 360, 375, 390, 400 e 430 px: tudo numa linha e o peso "142,5" cabe.
 - **A janela fecha** no ×, tocando fora, com Esc, e sozinha depois de você escolher uma ação dentro dela.
 - A etiqueta "Fazendo agora" virou **"Fazendo"**.
+- Em tela baixa (360×640), com o tempo grande do descanso no canto, a coluna da direita desce para o rodapé do desenho e o tempo fica um pouco menor, para nada encostar.
 
 
 ## Em ramo (nada pendente)

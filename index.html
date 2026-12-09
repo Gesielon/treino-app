@@ -124,6 +124,9 @@ html.snapon .card:not(.done)>.figwrap{flex:1 1 0;min-height:110px}
 .figbtns{position:absolute;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px}
 .figbtns.l{left:6px}
 .figbtns.r{right:6px}
+/* Com o tempo grande no canto de cima, a coluna da direita desce para não encostar nele. */
+.card.cur .figbtns.r{top:auto;bottom:6px;transform:none}
+@media (max-height:700px){.figrow .bigt{font-size:3rem}}
 .mini{position:relative;width:44px;height:44px;flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;
  display:grid;place-items:center;color:var(--accent);padding:0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .mini svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

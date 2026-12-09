@@ -97,6 +97,14 @@ with sync_playwright() as p:
         ok(m.evaluate("[...document.querySelectorAll('.dose')].every(d=>{const t=new Set([...d.querySelectorAll('.pill')].map(p=>Math.round(p.getBoundingClientRect().top)));return t.size===1})"),
            f"série, descanso e falha na mesma linha em {w}px")
         ok(m.evaluate("[...document.querySelectorAll('.card')].every(c=>c.scrollWidth<=c.clientWidth+1)"), f"nada passa da largura em {w}px")
+    m.set_viewport_size({"width": 360, "height": 640})
+    m.wait_for_timeout(400)
+    ok(m.evaluate("""(()=>{const c=document.querySelector('.card.cur');if(!c)return true;const fw=c.querySelector('.figwrap').getBoundingClientRect();
+        const bt=c.querySelector('.bigt'),B=bt&&bt.textContent?bt.getBoundingClientRect():null;
+        const bs=[...c.querySelectorAll('.figbtns>*')].map(x=>x.getBoundingClientRect());
+        const sob=(a,b)=>!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);
+        return bs.every(r=>r.top>=fw.top-1&&r.bottom<=fw.bottom+1&&(!B||!sob(B,r)))})()"""),
+       "em 360x640, os botões das laterais cabem no desenho e não encostam no tempo")
     m.set_viewport_size({"width": 400, "height": 860})
     m.wait_for_timeout(300)
     ok(m.evaluate("(()=>{const b=document.querySelector('.chk');return !!b&&!!b.querySelector('svg')&&!b.textContent.trim()})()"),
